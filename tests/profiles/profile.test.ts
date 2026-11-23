@@ -1,0 +1,200 @@
+import { env } from "cloudflare:workers";
+import { beforeAll, expect, it } from "vitest";
+import { profileRoutes } from "../../workers/modules/profiles/routes";
+import {
+  readOwnProfile,
+  readProfileContactTarget,
+  readSearchableProfile,
+  readSearchableProfiles,
+  saveOwnProfile,
+} from "../../workers/modules/profiles/profiles";
+import { account, migrate, minimum } from "./fixture";
+beforeAll(migrate);
+it("exige una cuenta verificada, guarda borradores privados y detecta revisiones obsoletas", async () => {
+  expect((await profileRoutes.request("/me/profile", {}, env)).status).toBe(401);
+  const { userId } = await account();
+  const draft = await saveOwnProfile(env, userId, 0, { displayName: "Sol" });
+  expect(draft).toMatchObject({ revision: 1, visibility: "private", contactAllowed: false });
+  expect(await readSearchableProfile(env, draft.id)).toBeNull();
+  await expect(saveOwnProfile(env, userId, 0, minimum)).rejects.toMatchObject({ status: 409 });
+  await expect(
+    saveOwnProfile(env, userId, 1, { expectedProfileId: draft.id, visibility: "visible" }),
+  ).rejects.toMatchObject({
+    status: 400,
+  });
+  await env.DB.prepare("UPDATE user SET emailVerified=0 WHERE id=?").bind(userId).run();
+  expect(await readOwnProfile(env, userId)).toBeNull();
+  await expect(saveOwnProfile(env, userId, 1, { ...minimum, expectedProfileId: draft.id })).rejects.toThrow();
+});
+it("normaliza filtros, preserva el orden e invalida acceso y contacto al guardar", async () => {
+  const [a, b, c] = await Promise.all([account(), account(), account()]);
+  const input = {
+    ...minimum,
+    languages: [{ code: "EN", level: "C1" }],
+    timeZone: "America/Havana",
+    availableFrom: "2026-12-01",
+    salaryExpectation: "privado",
+    links: [{ kind: "github" as const, url: "https://github.com/sol" }],
+  };
+  const [p, q, r] = await Promise.all([a, b, c].map((actor) => saveOwnProfile(env, actor.userId, 0, input)));
+  expect(
+    await env.DB.prepare("SELECT * FROM searchable_profile_fields WHERE profile_id=?").bind(p.id).first(),
+  ).toMatchObject({
+    primary_role: "ingeniera de datos",
+    skills_json: '["sql"]',
+    languages_json: '[{"code":"en","level":"c1"}]',
+    time_zone: "America/Havana",
+    available_from: "2026-12-01",
+  });
+  expect(await readProfileContactTarget(env, p.id)).toEqual(a);
+  await saveOwnProfile(env, b.userId, 1, { ...input, expectedProfileId: q.id, visibility: "paused" });
+  const projected = await readSearchableProfiles(env, [r.id, q.id, p.id]);
+  expect(projected.map((row) => row.id)).toEqual([r.id, p.id]);
+  expect(projected[0].links).toEqual([]);
+  expect(JSON.stringify(projected)).not.toContain("privado");
+  expect(JSON.stringify(projected)).not.toContain(a.userId);
+  await saveOwnProfile(env, a.userId, 1, { ...input, expectedProfileId: p.id, contactAllowed: false });
+  expect(await readProfileContactTarget(env, p.id)).toBeNull();
+  expect(await readSearchableProfile(env, p.id)).toMatchObject({ contactAllowed: false });
+  expect(await readSearchableProfile(env, q.id)).toBeNull();
+});
+it("vincula las operaciones a la sesión actual y limita el adjunto a su dueño", async () => {
+  const { createAuth } = await import("../../workers/auth/auth");
+  const { createExecutionContext } = await import("cloudflare:test");
+  const { hashPassword } = await import("better-auth/crypto");
+  const password = "Clave-local-de-prueba";
+  const hash = await hashPassword(password);
+  async function signIn() {
+    const user = await account();
+    await env.DB.prepare(
+      "INSERT INTO account(id,accountId,providerId,userId,password,createdAt,updatedAt) VALUES(?,?,'credential',?,?,0,0)",
+    )
+      .bind(crypto.randomUUID(), user.userId, user.userId, hash)
+      .run();
+    const response = await createAuth(env, createExecutionContext()).handler(
+      new Request(env.APP_ORIGIN + "/api/auth/sign-in/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: env.APP_ORIGIN },
+        body: JSON.stringify({ email: user.email, password }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    return {
+      userId: user.userId,
+      headers: {
+        Cookie: response.headers
+          .getSetCookie()
+          .map((v) => v.split(";", 1)[0])
+          .join("; "),
+        Origin: env.APP_ORIGIN,
+      },
+    };
+  }
+  const owner = await signIn(),
+    other = await signIn();
+  const get = (path: string, headers: HeadersInit) => profileRoutes.request(path, { headers }, env);
+  const put = async (headers: HeadersInit, revision: number) =>
+    profileRoutes.request(
+      "/me/profile",
+      {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...minimum, revision }),
+      },
+      env,
+    );
+  expect((await put({ ...owner.headers, Origin: "https://other.example" }, 0)).status).toBe(403);
+  expect((await put({ ...owner.headers, "X-Profile-Account": "cuenta-anterior" }, 0)).status).toBe(403);
+  const created = await put(owner.headers, 0);
+  expect(created.status).toBe(200);
+  const { profile } = await created.json<{ profile: { id: string } }>();
+  expect((await put(owner.headers, 1)).status).toBe(400);
+  expect((await put(owner.headers, 0)).status).toBe(409);
+  for (const [method, path] of [
+    ["DELETE", "/me/profile/cv"],
+    ["POST", "/me/profile/removal"],
+    ["PUT", "/me/profile/cv"],
+  ]) {
+    const res = await profileRoutes.request(
+      path,
+      {
+        method,
+        headers: { ...owner.headers, "X-Expected-Version": "0" },
+        body: method === "PUT" ? "%PDF-" : undefined,
+      },
+      env,
+    );
+    expect(res.status).toBe(400);
+  }
+  const uploadResponse = await profileRoutes.request(
+    "/me/profile/cv",
+    {
+      method: "PUT",
+      headers: {
+        ...owner.headers,
+        "Content-Type": "application/pdf",
+        "X-Expected-Version": "0",
+        "X-Expected-Profile-Id": profile.id,
+        "X-Upload-Id": crypto.randomUUID(),
+        "X-File-Name": "curriculo.pdf",
+      },
+      body: "%PDF-1.7 adjunto",
+    },
+    env,
+  );
+  expect(uploadResponse.status).toBe(200);
+  expect(await uploadResponse.json()).not.toHaveProperty("objectKey");
+  const downloaded = await get("/me/profile/cv", owner.headers);
+  expect(downloaded.headers.get("Cache-Control")).toBe("private, no-store");
+  expect(downloaded.headers.get("Content-Disposition")).toContain("attachment");
+  expect(await downloaded.text()).toBe("%PDF-1.7 adjunto");
+  expect((await get("/me/profile/cv", other.headers)).status).toBe(404);
+  expect((await get("/admin/profiles/removals", owner.headers)).status).toBe(403);
+  await env.DB.prepare("UPDATE user SET emailVerified=0 WHERE id=?").bind(owner.userId).run();
+  expect((await get("/me/profile", owner.headers)).status).toBe(401);
+  expect((await get("/me/profile/cv", owner.headers)).status).toBe(401);
+});
+it("solo proyecta enlaces y proyectos autorizados y devuelve un error de campo para una URL inválida", async () => {
+  const { userId } = await account();
+  const link = { kind: "website" as const, url: "https://example.test" };
+  const project = {
+    id: crypto.randomUUID(),
+    name: "Caso",
+    url: "https://example.test/proyecto",
+    contribution: "Diseño",
+    technologies: ["SQL"],
+    outcome: "Lanzamiento",
+  };
+  const p = await saveOwnProfile(env, userId, 0, { ...minimum, links: [link], projects: [project] });
+  expect(await readSearchableProfile(env, p.id)).toMatchObject({ links: [], projects: [] });
+  await saveOwnProfile(env, userId, 1, {
+    expectedProfileId: p.id,
+    ...minimum,
+    shareProjects: true,
+    shareLinks: true,
+    links: [link],
+    projects: [project],
+  });
+  expect(await readSearchableProfile(env, p.id)).toMatchObject({ links: [link], projects: [project] });
+  await expect(
+    saveOwnProfile(env, userId, 2, {
+      ...minimum,
+      expectedProfileId: p.id,
+      links: [{ ...link, url: "malformada" }],
+    }),
+  ).rejects.toMatchObject({ status: 400 });
+  await env.DB.prepare("UPDATE user SET status='suspended' WHERE id=?").bind(userId).run();
+  expect(await readSearchableProfile(env, p.id)).toBeNull();
+  expect(await readProfileContactTarget(env, p.id)).toBeNull();
+});
+it("registra una sola vez que se alcanzó el mínimo, sin copiar los campos en auditoría", async () => {
+  const { userId } = await account();
+  const p = await saveOwnProfile(env, userId, 0, { displayName: "Sol" });
+  await saveOwnProfile(env, userId, 1, { ...minimum, expectedProfileId: p.id });
+  await saveOwnProfile(env, userId, 2, { ...minimum, expectedProfileId: p.id });
+  const events = await env.DB.prepare("SELECT action FROM audit_event WHERE entity_id=?")
+    .bind(p.id)
+    .all<{ action: string }>();
+  expect(events.results.filter((e) => e.action === "profile.minimum_reached")).toHaveLength(1);
+  expect(JSON.stringify(events.results)).not.toContain("Sol");
+});

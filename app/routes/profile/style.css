@@ -1,0 +1,114 @@
+.profile-page {
+  max-width: 62rem;
+  padding-block: clamp(1.5rem, 5vw, 4rem);
+}
+.profile-page h1,
+.profile-page h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.profile-page h1 {
+  font-size: clamp(2.3rem, 7vw, 4.8rem);
+  margin: 0 0 1.2rem;
+}
+.profile-page h2 {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  margin: 0.35em 0 0.6em;
+}
+.profile-tabs,
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.2rem;
+  align-items: center;
+}
+.profile-tabs {
+  border-block: 1px solid var(--rule);
+  padding: 0.85rem 0;
+  margin-bottom: 1.5rem;
+}
+.profile-tabs [aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
+.profile-page fieldset,
+.profile-section {
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: 1.2rem 0;
+  margin: 1.3rem 0;
+}
+.profile-page legend {
+  padding-right: 0.8rem;
+  font-weight: 650;
+  font-size: 1.2rem;
+}
+.profile-page label {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.85rem;
+}
+.profile-page :is(input:not([type="checkbox"]), textarea, select) {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #778d7d;
+  background: #fcfdf8;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.25rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.profile-page textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+.profile-page button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  background: var(--forest);
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--forest);
+  border-radius: 0.25rem;
+}
+.profile-page button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.profile-page button.secondary {
+  color: var(--forest);
+  background: transparent;
+}
+.profile-page label.check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.profile-page .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0 1.2rem;
+}
+.profile-card {
+  border: 1px solid var(--rule);
+  padding: 1rem;
+  margin: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+.profile-page [role="alert"],
+.profile-status {
+  border-left: 3px solid #486c48;
+  padding: 0.5rem 1rem;
+}
+.profile-page pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-page dd {
+  margin: 0 0 0.5rem;
+}

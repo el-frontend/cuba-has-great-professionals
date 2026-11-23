@@ -1,0 +1,91 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "elfrontend-talento",
+  "main": "./workers/app.ts",
+  // Shared by development, CI and the deployed Worker. The pinned Vite
+  // integration embeds an older workerd than the Wrangler CLI.
+  "compatibility_date": "2026-10-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "run_worker_first": ["/api", "/api/*"] },
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": {
+    "logs": { "enabled": true, "invocation_logs": false, "head_sampling_rate": 0.1 }
+  },
+  "vars": {
+    "APP_ORIGIN": "http://127.0.0.1:5173",
+    "EMAIL_FROM": "ElFrontend Talento <talento@example.test>"
+  },
+  "secrets": {
+    "required": [
+      "BETTER_AUTH_SECRET",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "RESEND_API_KEY",
+      "MAIL_ENCRYPTION_KEY"
+    ]
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "elfrontend-talento-local",
+    "database_id": "00000000-0000-0000-0000-000000000001",
+    "migrations_dir": "migrations"
+  }],
+  "r2_buckets": [{
+    "binding": "DOCUMENTS",
+    "bucket_name": "elfrontend-talento-documentos-local"
+  }],
+  "env": {
+    "production": {
+      "name": "elfrontend-talento",
+      "workers_dev": false,
+      "routes": [{ "pattern": "talento.elfrontend.com", "custom_domain": true }],
+      "triggers": { "crons": ["* * * * *"] },
+      "vars": {
+        "APP_ORIGIN": "https://talento.elfrontend.com",
+        "EMAIL_FROM": "Talento <notificaciones@talento.elfrontend.com>"
+      },
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET",
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET",
+          "RESEND_API_KEY",
+          "MAIL_ENCRYPTION_KEY"
+        ]
+      },
+      "d1_databases": [{
+        "binding": "DB",
+        "database_name": "elfrontend-talento",
+        "migrations_dir": "migrations"
+      }],
+      "r2_buckets": [{
+        "binding": "DOCUMENTS",
+        "bucket_name": "elfrontend-talento-documentos"
+      }]
+    },
+    "test": {
+      "name": "elfrontend-talento-test",
+      "triggers": { "crons": ["* * * * *"] },
+      "secrets": { "required": [] },
+      "vars": {
+        "APP_ORIGIN": "http://127.0.0.1:4173",
+        "EMAIL_FROM": "ElFrontend Talento <talento@example.test>",
+        "BETTER_AUTH_SECRET": "test-fixture-for-elfrontend-talento-only",
+        "GOOGLE_CLIENT_ID": "test-google-client",
+        "GOOGLE_CLIENT_SECRET": "test-google-secret",
+        "RESEND_API_KEY": "test-resend-key",
+        "MAIL_ENCRYPTION_KEY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      },
+      "d1_databases": [{
+        "binding": "DB",
+        "database_name": "elfrontend-talento-test",
+        "database_id": "00000000-0000-0000-0000-000000000002",
+        "migrations_dir": "migrations"
+      }],
+      "r2_buckets": [{
+        "binding": "DOCUMENTS",
+        "bucket_name": "elfrontend-talento-documentos-test"
+      }]
+    }
+  }
+}

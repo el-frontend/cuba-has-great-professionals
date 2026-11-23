@@ -1,0 +1,5 @@
+BETTER_AUTH_SECRET="local-fixture-for-elfrontend-talento-only"
+GOOGLE_CLIENT_ID="local-google-client"
+GOOGLE_CLIENT_SECRET="local-google-secret"
+RESEND_API_KEY="local-resend-key"
+MAIL_ENCRYPTION_KEY="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="

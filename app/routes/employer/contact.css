@@ -1,0 +1,9 @@
+.contact-transcript { display: grid; gap: .75rem; list-style: none; margin: 0; padding: 0; }
+.contact-transcript li { border: 1px solid var(--te-line); border-radius: var(--te-radius); background: var(--te-paper); padding: .75rem .9rem; min-width: 0; }
+.contact-transcript [data-author="company"] { background: #eef3df; }
+.contact-transcript p { margin: .55rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.contact-transcript time { font-size: .77rem; color: var(--te-muted); }
+.contact-report summary { min-height: 44px; padding-block: .65rem; cursor: pointer; font-weight: 700; }
+@media (min-width: 850px) {
+  .contact-workspace { grid-template-columns: minmax(15rem, .7fr) minmax(0, 1.3fr); }
+}

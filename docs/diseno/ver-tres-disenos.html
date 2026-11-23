@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>ElFrontend Talento | Tres propuestas de diseño</title>
+  <style>
+    :root { color: #182721; background: #fff; font: 400 1rem/1.5 system-ui, sans-serif; }
+    body { margin: 0; }
+    .comparison { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: 1.25rem 2rem; }
+    .comparison-header { margin-block-end: 1rem; }
+    .comparison-header h1 { margin: 0; color: #173f35; font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.15; }
+    .comparison-header p { margin: .3rem 0 0; color: #495c52; }
+    .comparison-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: center; margin-block-start: .95rem; }
+    .comparison-controls nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .comparison-controls button { padding: .48rem .78rem; border: 1px solid #bac8bc; border-radius: .28rem; background: #fff; color: #173f35; font: inherit; min-height: 44px; }
+    .comparison-controls button[aria-pressed="true"] { background: #173f35; border-color: #173f35; color: #e0f6ad; }
+    .comparison-controls button:focus-visible, .comparison-controls input:focus-visible { outline: 2px solid #173f35; outline-offset: 3px; }
+    .comparison-controls label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+    @media (max-width: 30rem) { .comparison { width: min(100% - 1rem, 72rem); } }
+  </style>
+</head>
+<body>
+<div class="comparison">
+  <header class="comparison-header">
+    <h1>Tres diseños para buscar talento</h1>
+    <p>ElFrontend Talento · Datos de ejemplo</p>
+    <div class="comparison-controls">
+      <nav aria-label="Elegir diseño">
+        <button type="button" data-design="Editorial" aria-pressed="true">Editorial</button>
+        <button type="button" data-design="Mesa de selección" aria-pressed="false">Mesa de selección</button>
+        <button type="button" data-design="Portafolios" aria-pressed="false">Portafolios</button>
+      </nav>
+      <label><input type="checkbox" id="compact-view"> Vista móvil</label>
+    </div>
+  </header>
+<div id="el-talent-designs" lang="es">
+  <div class="local-designs" aria-label="Tres diseños para buscar talento" data-previous-label="Diseño anterior" data-next-label="Diseño siguiente">
+    <section class="tal-variant tal-editorial" data-variant="Editorial" aria-label="Editorial">
+      <div class="tal-viewport">
+        <header class="tal-top" data-top></header>
+        <main>
+          <div class="tal-editorial-intro">
+            <div class="tal-rail">
+              <h1>Talento en Cuba.</h1>
+              <p>Encuentra profesionales y revisa su experiencia antes de contactarlos.</p>
+            </div>
+          </div>
+          <div class="tal-rail tal-editorial-body">
+            <search data-filters aria-label="Buscar talento"></search>
+            <p class="tal-result-count" aria-live="polite" data-count></p>
+            <div class="tal-rows" data-results></div>
+            <div data-detail></div>
+          </div>
+        </main>
+      </div>
+    </section>
+    <section class="tal-variant tal-workspace" data-variant="Mesa de selección" aria-label="Mesa de selección" hidden>
+      <div class="tal-viewport">
+        <header class="tal-top" data-top></header>
+        <main class="tal-desk">
+          <div class="tal-desk-heading">
+            <h1>Buscar talento</h1>
+            <p>Revisa perfiles para tu equipo.</p>
+          </div>
+          <div class="tal-desk-grid">
+            <search class="tal-desk-filters" data-filters aria-label="Buscar talento">
+              <h2>Filtros</h2>
+            </search>
+            <section class="tal-desk-results" aria-label="Resultados de búsqueda">
+              <p class="tal-result-count" aria-live="polite" data-count></p>
+              <div data-results></div>
+            </section>
+            <div class="tal-desk-detail" data-detail></div>
+          </div>
+        </main>
+      </div>
+    </section>
+    <section class="tal-variant tal-portfolio" data-variant="Portafolios" aria-label="Portafolios" hidden>
+      <div class="tal-viewport">
+        <header class="tal-top" data-top></header>
+        <main>
+          <div class="tal-portfolio-intro">
+            <div class="tal-rail">
+              <h1>Conoce su trabajo.</h1>
+              <p>Explora proyectos y abre el perfil de la persona que los hizo.</p>
+            </div>
+          </div>
+          <div class="tal-rail tal-portfolio-body">
+            <search data-filters aria-label="Buscar talento"></search>
+            <p class="tal-result-count" aria-live="polite" data-count></p>
+            <div class="tal-portfolio-list" data-results></div>
+            <div data-detail></div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <template id="tal-top-template">
+    <div class="tal-brand">ElFrontend <strong>Talento</strong></div>
+    <nav aria-label="Talento">
+      <button type="button" data-action="search" aria-pressed="true">Buscar talento</button>
+      <button type="button" data-action="saved" aria-pressed="false">Guardados</button>
+    </nav>
+    <div class="tal-organization">
+      <strong>Estudio Marea</strong>
+      <span>Empresa verificada</span>
+    </div>
+  </template>
+
+  <template id="tal-filters-template">
+    <form class="tal-filter-form" method="get" aria-label="Filtros de talento">
+      <label>
+        Habilidad o rol
+        <input type="search" name="query" value="React" placeholder="Ej. React" maxlength="80" spellcheck="false">
+      </label>
+      <label>
+        Nivel
+        <select name="level">
+          <option value="">Todos los niveles</option>
+          <option value="senior">Senior</option>
+          <option value="mid">Intermedio</option>
+        </select>
+      </label>
+      <label>
+        Idioma
+        <select name="language">
+          <option value="">Todos los idiomas</option>
+          <option value="en" selected>Inglés</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+      <label>
+        Modalidad
+        <select name="mode">
+          <option value="">Todas las modalidades</option>
+          <option value="remote" selected>Remoto desde Cuba</option>
+          <option value="visa">Patrocinio de visa</option>
+        </select>
+      </label>
+      <button class="tal-primary" type="submit">Aplicar filtros</button>
+    </form>
+  </template>
+
+  <template id="tal-editorial-result">
+    <article class="tal-result tal-editorial-row">
+      <div class="tal-identity">
+        <h2 data-name></h2>
+        <p class="tal-muted" data-role></p>
+        <ul class="tal-skills" aria-label="Habilidades" data-skills></ul>
+      </div>
+      <div class="tal-row-project">
+        <p class="tal-muted">Proyecto</p>
+        <h3 data-project></h3>
+        <p data-project-copy></p>
+      </div>
+      <div class="tal-row-action">
+        <p class="tal-status" data-language></p>
+        <p class="tal-muted" data-availability></p>
+        <div class="tal-actions">
+          <button type="button" class="tal-primary" data-action="profile">Ver perfil</button>
+          <button type="button" class="tal-secondary" data-action="save" aria-pressed="false">Guardar</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="tal-workspace-result">
+    <article class="tal-result tal-desk-row">
+      <h3><button type="button" class="tal-person-button" data-action="profile" aria-pressed="false"><span data-name></span><span class="tal-muted" data-role></span></button></h3>
+      <p class="tal-status" data-language></p>
+      <p class="tal-muted" data-availability></p>
+    </article>
+  </template>
+
+  <template id="tal-portfolio-result">
+    <article class="tal-result tal-project-card">
+      <div class="tal-project-cover" aria-hidden="true">
+        <div class="tal-cover-window">
+          <div class="tal-cover-head"></div>
+          <div class="tal-cover-space"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="tal-project-content">
+        <h2 data-project></h2>
+        <p class="tal-project-copy" data-project-copy></p>
+        <div class="tal-project-person">
+          <strong data-name></strong>
+          <span class="tal-muted" data-role></span>
+        </div>
+        <p class="tal-status" data-language></p>
+        <div class="tal-actions">
+          <button type="button" class="tal-primary" data-action="profile">Ver perfil</button>
+          <button type="button" class="tal-secondary" data-action="save" aria-pressed="false">Guardar</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="tal-detail-template">
+    <section class="tal-person-detail" aria-label="Perfil profesional">
+      <div class="tal-person-heading">
+        <div>
+          <h2 data-name></h2>
+          <p class="tal-muted" data-role></p>
+        </div>
+        <button type="button" class="tal-text" data-action="close">Cerrar ficha</button>
+      </div>
+      <ul class="tal-skills" aria-label="Habilidades" data-skills></ul>
+      <dl class="tal-facts">
+        <div><dt>Idioma</dt><dd data-language></dd></div>
+        <div><dt>Disponibilidad</dt><dd data-availability></dd></div>
+        <div><dt>Modalidad</dt><dd data-mode></dd></div>
+      </dl>
+      <section class="tal-evidence" aria-label="Proyecto">
+        <h3 data-project></h3>
+        <p data-project-copy></p>
+        <p class="tal-muted" data-evidence></p>
+      </section>
+      <div class="tal-actions">
+        <button type="button" class="tal-primary" data-action="contact">Contactar</button>
+        <button type="button" class="tal-secondary" data-action="save" aria-pressed="false">Guardar</button>
+      </div>
+      <p class="tal-muted" data-contact-off hidden>La persona tiene el contacto en pausa.</p>
+      <form class="tal-compose" method="post" aria-label="Escribir un mensaje" hidden>
+        <label>Mensaje
+          <textarea name="message" required maxlength="600" rows="3" placeholder="Preséntate y cuéntale sobre el puesto."></textarea>
+        </label>
+        <p class="tal-feedback" role="alert" hidden></p>
+        <div class="tal-actions">
+          <button type="submit" class="tal-primary">Simular envío</button>
+          <button type="button" class="tal-secondary" data-action="cancel">Cancelar</button>
+        </div>
+      </form>
+      <p class="tal-feedback" role="status" data-sent hidden></p>
+    </section>
+  </template>
+</div>
+<style>
+#el-talent-designs [hidden] { display: none !important; }
+#el-talent-designs .tal-viewport {
+  --tal-ink: #182721;
+  --tal-forest: #173f35;
+  --tal-lime: #e0f6ad;
+  --tal-paper: #f2f5ec;
+  --tal-surface: #fcfdf8;
+  --tal-muted: #495c52;
+  --tal-line: #bac8bc;
+  --tal-pale: #e5ede1;
+  --tal-hint: #6b4a18;
+  --tal-hint-bg: #f6eccc;
+  --tal-safe: 2rem;
+  --tal-caption: max(.77rem, 12px);
+  --tal-serif: Georgia, "Times New Roman", serif;
+  --tal-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  inline-size: min(100%, var(--tal-preview-width, 100%));
+  min-block-size: 46rem;
+  margin-inline: auto;
+  container: talent-layout / inline-size;
+  color-scheme: light;
+  background: var(--tal-paper);
+  color: var(--tal-ink);
+  font: 400 1rem/1.52 var(--tal-sans);
+  -webkit-font-smoothing: antialiased;
+}
+#el-talent-designs .tal-viewport *, #el-talent-designs .tal-viewport *::before, #el-talent-designs .tal-viewport *::after { box-sizing: border-box; }
+#el-talent-designs .tal-viewport :is(h1,h2,h3,p,dl,dd,ul) { margin: 0; }
+#el-talent-designs .tal-viewport :is(h1,h2,h3) { text-wrap: balance; overflow-wrap: anywhere; }
+#el-talent-designs .tal-viewport :is(button,input,select,textarea) { font: inherit; min-inline-size: 0; }
+#el-talent-designs .tal-viewport :focus-visible { outline: .15rem solid currentColor; outline-offset: .2rem; }
+#el-talent-designs .tal-viewport button { color: inherit; }
+#el-talent-designs .tal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: .25rem;
+  min-block-size: 4.25rem;
+  padding: .5rem var(--tal-safe);
+  background: var(--tal-forest);
+  color: var(--tal-lime);
+}
+#el-talent-designs .tal-brand { font-size: 1.03rem; white-space: nowrap; letter-spacing: -.035em; }
+#el-talent-designs .tal-brand strong { margin-inline-start: .15rem; }
+#el-talent-designs .tal-top nav { display: flex; flex-wrap: wrap; gap: .85rem; }
+#el-talent-designs .tal-top nav button {
+  border: 0;
+  padding: .4rem 0;
+  background: transparent;
+  color: var(--tal-lime);
+  font-size: .875rem;
+  text-underline-offset: .4em;
+}
+#el-talent-designs .tal-top nav button[aria-pressed="true"] { text-decoration: underline; font-weight: 650; }
+#el-talent-designs .tal-organization {
+  display: grid;
+  text-align: end;
+  font-size: .81rem;
+  line-height: 1.45;
+  color: #e7f1e4;
+}
+#el-talent-designs .tal-organization strong { font-size: .89rem; }
+#el-talent-designs .tal-rail { max-inline-size: 71rem; padding-inline: var(--tal-safe); margin-inline: auto; }
+#el-talent-designs .tal-viewport search { display: block; min-inline-size: 0; }
+#el-talent-designs .tal-filter-form {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 1.40fr) repeat(3, minmax(8.2rem, 1fr)) auto;
+  align-items: end;
+  gap: .68rem;
+}
+#el-talent-designs .tal-filter-form label, #el-talent-designs .tal-compose label { display: grid; gap: .28rem; min-inline-size: 0; font-weight: 600; font-size: .82rem; }
+#el-talent-designs .tal-viewport :is(input,select,textarea) {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  padding: .55rem .60rem;
+  min-block-size: 2.65rem;
+  color: var(--tal-ink);
+  background: var(--tal-surface);
+  border: 1px solid var(--tal-line);
+  border-radius: .25rem;
+  font-size: .9rem;
+  font-weight: 400;
+}
+#el-talent-designs .tal-viewport textarea { resize: vertical; }
+#el-talent-designs .tal-viewport :is(.tal-primary,.tal-secondary) {
+  min-block-size: 2.65rem;
+  padding: .50rem .75rem;
+  border: 1px solid var(--tal-forest);
+  border-radius: .28rem;
+  font-size: .82rem;
+  font-weight: 640;
+  line-height: 1.4;
+}
+#el-talent-designs .tal-viewport .tal-primary { color: var(--tal-lime); background: var(--tal-forest); }
+#el-talent-designs .tal-viewport .tal-secondary { color: var(--tal-forest); background: transparent; border-color: var(--tal-line); }
+#el-talent-designs .tal-viewport .tal-secondary[aria-pressed="true"] { background: var(--tal-pale); border-color: var(--tal-forest); }
+#el-talent-designs .tal-viewport .tal-primary:focus-visible { outline-color: var(--tal-forest); }
+#el-talent-designs .tal-viewport .tal-text { background: transparent; border: 0; padding: .25rem 0; color: var(--tal-forest); font-size: .82rem; text-decoration: underline; text-underline-offset: .2em; }
+#el-talent-designs .tal-viewport .tal-muted { color: var(--tal-muted); font-size: .86rem; }
+#el-talent-designs .tal-viewport .tal-result-count { color: var(--tal-muted); font-size: .86rem; font-weight: 620; font-variant-numeric: tabular-nums; padding-block: 1.18rem .58rem; }
+#el-talent-designs .tal-viewport .tal-status { color: var(--tal-forest); font-size: .82rem; font-weight: 650; }
+#el-talent-designs .tal-viewport .tal-status[data-missing="true"] { color: var(--tal-hint); }
+#el-talent-designs .tal-viewport .tal-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+#el-talent-designs .tal-viewport .tal-skills { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; padding: 0; }
+#el-talent-designs .tal-viewport .tal-skills li { padding: .03rem .44rem; border-radius: .15rem; background: var(--tal-pale); font-size: var(--tal-caption); overflow-wrap: anywhere; }
+#el-talent-designs .tal-viewport .tal-empty { min-block-size: 6rem; padding: 1.1rem 0; border-block-start: 1px solid var(--tal-line); }
+#el-talent-designs .tal-viewport .tal-empty h2 { font-size: 1.1rem; }
+#el-talent-designs .tal-viewport .tal-empty p { margin-block-start: .25rem; color: var(--tal-muted); font-size: .86rem; }
+#el-talent-designs .tal-person-detail {
+  display: grid;
+  gap: .72rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--tal-line);
+  border-radius: .35rem;
+  background: var(--tal-surface);
+}
+#el-talent-designs .tal-person-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .45rem .9rem; align-items: start; }
+#el-talent-designs .tal-person-heading h2 { font-size: 1.22rem; line-height: 1.15; letter-spacing: -.025em; }
+#el-talent-designs .tal-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; padding-block: .55rem; border-block: 1px solid var(--tal-line); }
+#el-talent-designs .tal-facts dt { font-size: var(--tal-caption); color: var(--tal-muted); }
+#el-talent-designs .tal-facts dd { font-size: .82rem; overflow-wrap: anywhere; }
+#el-talent-designs .tal-evidence h3 { font-size: 1rem; }
+#el-talent-designs .tal-evidence p:not(.tal-muted) { font-size: .86rem; }
+#el-talent-designs .tal-evidence .tal-muted { margin-block-start: .25rem; font-size: var(--tal-caption); }
+#el-talent-designs .tal-compose { display: grid; gap: .55rem; border-block-start: 1px solid var(--tal-line); padding-block-start: .65rem; }
+#el-talent-designs .tal-feedback { color: var(--tal-ink); background: var(--tal-pale); padding: .40rem .55rem; font-size: .83rem; }
+#el-talent-designs .tal-feedback[role="alert"] { color: var(--tal-hint); background: var(--tal-hint-bg); }
+
+#el-talent-designs .tal-editorial-intro { padding-block: 1.75rem 1.6rem; }
+#el-talent-designs .tal-editorial-intro h1 {
+  font: 400 clamp(2.35rem, 7.2cqi, 4.65rem)/.99 var(--tal-serif);
+  color: var(--tal-forest);
+  letter-spacing: -.063em;
+}
+#el-talent-designs .tal-editorial-intro p { max-inline-size: 56ch; margin-block-start: .75rem; text-wrap: pretty; color: var(--tal-muted); }
+#el-talent-designs .tal-editorial-body { padding-block-end: 1.4rem; }
+#el-talent-designs .tal-editorial-body search { padding-block: .9rem; border-block: 1px solid var(--tal-line); }
+#el-talent-designs .tal-editorial-row {
+  border-block-start: 1px solid var(--tal-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1.25fr) minmax(0, .9fr);
+  align-items: start;
+  gap: .8rem 1.2rem;
+  padding-block: .85rem;
+}
+#el-talent-designs .tal-editorial-row:last-child { border-block-end: 1px solid var(--tal-line); }
+#el-talent-designs .tal-identity h2 { color: var(--tal-forest); font: 400 1.47rem/1.12 var(--tal-serif); letter-spacing: -.035em; }
+#el-talent-designs .tal-identity .tal-skills { margin-block-start: .45rem; }
+#el-talent-designs .tal-row-project h3 { font-size: 1rem; line-height: 1.2; }
+#el-talent-designs .tal-row-project p:not(.tal-muted) { font-size: .87rem; margin-block-start: .27rem; max-inline-size: 38ch; text-wrap: pretty; }
+#el-talent-designs .tal-row-action .tal-actions { margin-block-start: .6rem; }
+#el-talent-designs :is(.tal-editorial-body,.tal-portfolio-body) > [data-detail]:not(:empty) { margin-block-start: .95rem; }
+#el-talent-designs .tal-inline-detail { grid-column: 1 / -1; }
+
+#el-talent-designs .tal-workspace .tal-viewport { background: var(--tal-surface); }
+#el-talent-designs .tal-desk { padding: 1.25rem var(--tal-safe) 1.45rem; }
+#el-talent-designs .tal-desk-heading { margin-block-end: 1rem; }
+#el-talent-designs .tal-desk-heading h1 { font: 690 clamp(1.78rem, 4.1cqi, 2.7rem)/1.15 var(--tal-sans); letter-spacing: -.055em; }
+#el-talent-designs .tal-desk-heading p { color: var(--tal-muted); font-size: .9rem; margin-block-start: .2rem; }
+#el-talent-designs .tal-desk-grid { display: grid; grid-template-columns: minmax(9.9rem, .71fr) minmax(11.5rem, .87fr) minmax(15.2rem, 1.5fr); gap: .85rem; align-items: start; }
+#el-talent-designs .tal-desk-filters { background: var(--tal-paper); padding: .78rem; border: 1px solid var(--tal-line); border-radius: .3rem; }
+#el-talent-designs .tal-desk-filters h2 { font-size: .98rem; margin-block-end: .65rem; }
+#el-talent-designs .tal-desk-filters .tal-filter-form { grid-template-columns: minmax(0, 1fr); }
+#el-talent-designs .tal-desk-results { border: 1px solid var(--tal-line); border-radius: .3rem; }
+#el-talent-designs .tal-desk-results .tal-result-count { padding: .65rem .72rem; font-size: var(--tal-caption); }
+#el-talent-designs .tal-desk-row { background: var(--tal-surface); border-block-start: 1px solid var(--tal-line); padding: .5rem .68rem .65rem; }
+#el-talent-designs .tal-desk-row[data-selected="true"] { background: var(--tal-pale); box-shadow: inset .18rem 0 var(--tal-forest); }
+#el-talent-designs .tal-desk-row h3 { font-size: initial; }
+#el-talent-designs .tal-person-button { display: grid; gap: .05rem; width: 100%; border: 0; padding: .17rem 0 .3rem; background: transparent; text-align: start; }
+#el-talent-designs .tal-person-button [data-name] { color: var(--tal-forest); font-size: .98rem; font-weight: 670; }
+#el-talent-designs .tal-person-button [data-role] { font-weight: 400; }
+#el-talent-designs .tal-desk-row > p { font-size: var(--tal-caption); }
+#el-talent-designs .tal-desk-detail .tal-person-detail { background: var(--tal-paper); }
+#el-talent-designs .tal-desk-detail [data-action="close"] { display: none; }
+#el-talent-designs .tal-desk-results .tal-empty { padding-inline: .75rem; }
+
+#el-talent-designs .tal-portfolio-intro { background: var(--tal-forest); color: var(--tal-lime); padding-block: 1.45rem 1.55rem; border-block-start: 1px solid #638676; }
+#el-talent-designs .tal-portfolio-intro h1 { font: 650 clamp(2rem, 5.4cqi, 3.6rem)/1.02 var(--tal-sans); letter-spacing: -.068em; }
+#el-talent-designs .tal-portfolio-intro p { max-inline-size: 55ch; margin-block-start: .52rem; color: #edf5e8; font-size: .97rem; text-wrap: pretty; }
+#el-talent-designs .tal-portfolio-body { padding-block: .95rem 1.4rem; }
+#el-talent-designs .tal-portfolio-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; align-items: start; }
+#el-talent-designs .tal-portfolio-list .tal-empty { grid-column: 1 / -1; }
+#el-talent-designs .tal-project-card { border: 1px solid var(--tal-line); border-radius: .42rem; overflow: hidden; background: var(--tal-surface); }
+#el-talent-designs .tal-project-cover { display: grid; place-items: center; min-block-size: clamp(5.2rem, 13.6cqi, 8.8rem); padding: .72rem 1rem; background: #d9e8c2; }
+#el-talent-designs .tal-project-card[data-person="mateo"] .tal-project-cover { background: #ccdcd2; }
+#el-talent-designs .tal-project-card[data-person="lucia"] .tal-project-cover { background: #e7eacb; }
+#el-talent-designs .tal-cover-window { inline-size: min(100%, 11rem); aspect-ratio: 2.1; border: 1px solid var(--tal-forest); border-radius: .3rem; overflow: hidden; background: var(--tal-surface); transform: rotate(-4deg); }
+#el-talent-designs .tal-project-card[data-person="mateo"] .tal-cover-window { transform: none; }
+#el-talent-designs .tal-project-card[data-person="lucia"] .tal-cover-window { transform: rotate(4deg); }
+#el-talent-designs .tal-cover-head { block-size: 23%; background: var(--tal-forest); }
+#el-talent-designs .tal-cover-space { display: grid; grid-template-columns: 1.25fr .83fr .8fr; gap: .25rem; block-size: 77%; padding: .28rem; }
+#el-talent-designs .tal-cover-space i { border-radius: .12rem; background: var(--tal-pale); }
+#el-talent-designs .tal-cover-space i:first-child { background: #89ad90; }
+#el-talent-designs .tal-project-card[data-person="mateo"] .tal-cover-space { grid-template-columns: .58fr 1.28fr; grid-template-rows: .5fr 1fr; }
+#el-talent-designs .tal-project-card[data-person="mateo"] .tal-cover-space i:first-child { grid-row: span 2; }
+#el-talent-designs .tal-project-card[data-person="lucia"] .tal-cover-space i:nth-child(2) { background: #b4c894; }
+#el-talent-designs .tal-project-content { display: grid; gap: .48rem; padding: .76rem; }
+#el-talent-designs .tal-project-content h2 { color: var(--tal-forest); font-size: clamp(1.08rem, 2.3cqi, 1.32rem); line-height: 1.12; letter-spacing: -.035em; }
+#el-talent-designs .tal-project-copy { color: var(--tal-muted); font-size: .84rem; text-wrap: pretty; }
+#el-talent-designs .tal-project-person { display: grid; color: var(--tal-ink); padding-block-start: .5rem; border-block-start: 1px solid var(--tal-line); font-size: .86rem; line-height: 1.4; }
+#el-talent-designs .tal-project-person .tal-muted { font-size: var(--tal-caption); }
+#el-talent-designs .tal-portfolio-list .tal-inline-detail { grid-column: 1 / -1; }
+
+@container talent-layout (max-width: 48rem) {
+  #el-talent-designs .tal-rail, #el-talent-designs .tal-top, #el-talent-designs .tal-desk { --tal-safe: 1.25rem; }
+  #el-talent-designs .tal-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #el-talent-designs .tal-filter-form > button { grid-column: 1 / -1; justify-self: start; }
+  #el-talent-designs .tal-editorial-row { grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); }
+  #el-talent-designs .tal-row-action { grid-column: 1 / -1; display: flex; align-items: center; gap: .35rem .7rem; flex-wrap: wrap; }
+  #el-talent-designs .tal-row-action .tal-actions { margin-block-start: 0; }
+  #el-talent-designs .tal-desk-grid { grid-template-columns: minmax(10rem, .75fr) minmax(0, 1.25fr); }
+  #el-talent-designs .tal-desk-results { grid-row: 1; grid-column: 2; }
+  #el-talent-designs .tal-desk-detail { grid-column: 1 / -1; }
+  #el-talent-designs .tal-portfolio-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container talent-layout (max-width: 34rem) {
+  #el-talent-designs .tal-rail, #el-talent-designs .tal-top, #el-talent-designs .tal-desk { --tal-safe: 1rem; }
+  #el-talent-designs .tal-top { column-gap: .6rem; }
+  #el-talent-designs .tal-top nav { order: 3; inline-size: 100%; gap: 1.1rem; }
+  #el-talent-designs .tal-organization { font-size: var(--tal-caption); }
+  #el-talent-designs .tal-organization strong { font-size: .80rem; }
+  #el-talent-designs .tal-editorial-intro { padding-block: 1.45rem; }
+  #el-talent-designs .tal-editorial-intro p { margin-block-start: .58rem; font-size: .91rem; }
+  #el-talent-designs .tal-filter-form label:first-child { grid-column: 1 / -1; }
+  #el-talent-designs .tal-filter-form label:nth-child(4) { grid-column: 1 / -1; }
+  #el-talent-designs .tal-filter-form > button { justify-self: stretch; min-block-size: 2.85rem; }
+  #el-talent-designs .tal-viewport :is(input,select,textarea) { font-size: 1rem; }
+  #el-talent-designs .tal-editorial-row, #el-talent-designs .tal-desk-grid, #el-talent-designs .tal-portfolio-list { grid-template-columns: minmax(0, 1fr); }
+  #el-talent-designs .tal-desk-results, #el-talent-designs .tal-desk-detail { grid-row: auto; grid-column: 1; }
+  #el-talent-designs .tal-row-project { padding-inline-start: .6rem; border-inline-start: 1px solid var(--tal-line); }
+  #el-talent-designs .tal-row-action { display: grid; justify-items: start; }
+  #el-talent-designs .tal-project-cover { min-block-size: 6.4rem; }
+  #el-talent-designs .tal-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (pointer: coarse) {
+  #el-talent-designs .tal-viewport :is(button,input,select) { min-block-size: max(2.75rem, 48px); }
+}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('el-talent-designs');
+  const profiles = [
+    {
+      id: 'ana', name: 'Ana Cabrera', role: 'Frontend', level: 'senior', levelLabel: 'Senior',
+      skills: ['React', 'TypeScript', 'Accesibilidad'], languages: { en: 'B2', es: 'Nativo' },
+      availability: 'En dos semanas', modes: ['remote'],
+      project: 'Aula Abierta', copy: 'Construyó el catálogo de cursos y la navegación por teclado.',
+      evidence: 'Proyecto comprobado por ElFrontend.', canContact: true,
+    },
+    {
+      id: 'mateo', name: 'Mateo Peña', role: 'Frontend', level: 'senior', levelLabel: 'Senior',
+      skills: ['React', 'Next.js', 'Pruebas'], languages: { en: 'C1', es: 'Nativo' },
+      availability: 'Inmediata', modes: ['remote', 'visa'],
+      project: 'Faro Retail', copy: 'Diseñó la gestión de pedidos y los estados de error del tablero.',
+      evidence: 'Proyecto compartido por el profesional.', canContact: true,
+    },
+    {
+      id: 'lucia', name: 'Lucía Acosta', role: 'Desarrollo web', level: 'mid', levelLabel: 'Intermedio',
+      skills: ['React', 'MapLibre', 'CSS'], languages: { es: 'Nativo' },
+      availability: 'En un mes', modes: ['remote', 'visa'],
+      project: 'Mapa Vivo', copy: 'Desarrolló el editor de puntos y adaptó el mapa a pantallas móviles.',
+      evidence: 'Proyecto compartido por la profesional.', canContact: false,
+    },
+  ];
+  const clone = (id) => root.querySelector('#' + id).content.cloneNode(true);
+  const modeLabels = { remote: 'Remoto desde Cuba', visa: 'Patrocinio de visa' };
+  const languageLabels = { en: 'Inglés', es: 'Español' };
+  const normalize = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+
+  for (const [index, variant] of [...root.querySelectorAll('[data-variant]')].entries()) {
+    const layout = ['editorial', 'workspace', 'portfolio'][index];
+    const top = variant.querySelector('[data-top]');
+    const search = variant.querySelector('[data-filters]');
+    const list = variant.querySelector('[data-results]');
+    const detail = variant.querySelector('[data-detail]');
+    const count = variant.querySelector('[data-count]');
+    top.append(clone('tal-top-template'));
+    search.append(clone('tal-filters-template'));
+    const form = search.querySelector('form');
+    const saved = new Set();
+    const messages = new Set();
+    let showSaved = false;
+    let selected = layout === 'workspace' ? 'ana' : null;
+    let criteria = new FormData(form);
+
+    function language(profile) {
+      const key = criteria.get('language') || 'en';
+      const label = languageLabels[key];
+      return profile.languages[key] ? label + ' ' + profile.languages[key] : label + ' por confirmar';
+    }
+    function missingLanguage(profile) {
+      const key = criteria.get('language') || 'en';
+      return !profile.languages[key];
+    }
+    function fill(node, profile) {
+      const values = {
+        name: profile.name, role: profile.role + ' · ' + profile.levelLabel,
+        project: profile.project, 'project-copy': profile.copy, language: language(profile),
+        availability: profile.availability, mode: profile.modes.map((mode) => modeLabels[mode]).join(' / '),
+        evidence: profile.evidence,
+      };
+      for (const [key, value] of Object.entries(values)) {
+        for (const element of node.querySelectorAll('[data-' + key + ']')) element.textContent = value;
+      }
+      for (const text of node.querySelectorAll('[data-language]')) text.dataset.missing = String(missingLanguage(profile));
+      const skills = node.querySelector('[data-skills]');
+      if (skills) {
+        for (const name of profile.skills) {
+          const skill = document.createElement('li');
+          skill.textContent = name;
+          skills.append(skill);
+        }
+      }
+      for (const control of node.querySelectorAll('button[data-action]')) {
+        control.dataset.person = profile.id;
+        if (['profile', 'save', 'contact'].includes(control.dataset.action)) {
+          const verb = { profile: 'Ver perfil de ', save: 'Guardar perfil de ', contact: 'Contactar a ' }[control.dataset.action];
+          control.setAttribute('aria-label', verb + profile.name);
+        }
+      }
+    }
+    function matching() {
+      if (showSaved) return profiles.filter((profile) => saved.has(profile.id));
+      const query = normalize(criteria.get('query') || '');
+      const level = criteria.get('level');
+      const mode = criteria.get('mode');
+      return profiles.filter((profile) => (!query || normalize([profile.name, profile.role, ...profile.skills].join(' ')).includes(query))
+        && (!level || profile.level === level) && (!mode || profile.modes.includes(mode)));
+    }
+    function showDetail(profile, target) {
+      if (!profile) return;
+      const panel = clone('tal-detail-template');
+      fill(panel, profile);
+      panel.querySelector('[data-action="contact"]').hidden = !profile.canContact;
+      panel.querySelector('[data-contact-off]').hidden = profile.canContact;
+      if (messages.has(profile.id)) {
+        const sent = panel.querySelector('[data-sent]');
+        sent.textContent = 'Mensaje de ejemplo enviado.';
+        sent.hidden = false;
+      }
+      if (target !== detail) panel.querySelector('section').classList.add('tal-inline-detail');
+      target.append(panel);
+    }
+    function updateSaved() {
+      for (const button of variant.querySelectorAll('[data-action="save"]')) {
+        const active = saved.has(button.dataset.person);
+        const person = profiles.find((profile) => profile.id === button.dataset.person);
+        const label = active ? 'Quitar de guardados' : 'Guardar';
+        button.textContent = active ? 'Guardado' : label;
+        button.setAttribute('aria-label', label + ' · ' + person.name);
+        button.setAttribute('aria-pressed', String(active));
+      }
+      top.querySelector('[data-action="search"]').setAttribute('aria-pressed', String(!showSaved));
+      const savedButton = top.querySelector('[data-action="saved"]');
+      savedButton.setAttribute('aria-pressed', String(showSaved));
+      savedButton.textContent = saved.size ? 'Guardados (' + saved.size + ')' : 'Guardados';
+    }
+    function render() {
+      search.hidden = showSaved;
+      list.replaceChildren();
+      detail.replaceChildren();
+      const results = matching();
+      if (!results.some((profile) => profile.id === selected)) selected = layout === 'workspace' ? results[0]?.id : null;
+      const lang = criteria.get('language');
+      const incomplete = lang && !showSaved ? results.filter((person) => !person.languages[lang]).length : 0;
+      const summary = results.length + (results.length === 1 ? ' perfil' : ' perfiles');
+      count.textContent = showSaved ? summary + ' guardados' : summary + (incomplete ? ' · ' + incomplete + ' por confirmar' : '');
+      if (!results.length) {
+        const empty = document.createElement('div');
+        empty.className = 'tal-empty';
+        const heading = document.createElement('h2');
+        heading.textContent = showSaved ? 'Todavía no guardaste perfiles' : 'Sin coincidencias';
+        const hint = document.createElement('p');
+        hint.textContent = showSaved ? 'Abre un perfil de la búsqueda y guárdalo aquí.' : 'Prueba otra habilidad o quita un filtro.';
+        empty.append(heading, hint);
+        list.append(empty);
+      }
+      for (const profile of results) {
+        const item = clone('tal-' + layout + '-result');
+        const article = item.querySelector('article');
+        fill(item, profile);
+        article.dataset.person = profile.id;
+        article.dataset.selected = String(profile.id === selected);
+        const button = item.querySelector('[data-action="profile"]');
+        if (layout === 'workspace') button.setAttribute('aria-pressed', String(profile.id === selected));
+        else button.setAttribute('aria-expanded', String(profile.id === selected));
+        list.append(item);
+        if (layout === 'editorial' && profile.id === selected) showDetail(profile, article);
+      }
+      if (layout !== 'editorial') showDetail(results.find((profile) => profile.id === selected), detail);
+      updateSaved();
+    }
+    function focusPerson(person) {
+      variant.querySelector('[data-action="profile"][data-person="' + person + '"]')?.focus();
+    }
+
+    variant.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const { action, person } = button.dataset;
+      if (action === 'search' || action === 'saved') {
+        showSaved = action === 'saved';
+        selected = null;
+        render();
+      } else if (action === 'profile') {
+        selected = layout !== 'workspace' && selected === person ? null : person;
+        render();
+        if (selected && layout !== 'workspace') variant.querySelector('.tal-person-detail [data-action="close"]')?.focus();
+        else focusPerson(person);
+      } else if (action === 'close') {
+        selected = null;
+        render();
+        focusPerson(person);
+      } else if (action === 'save') {
+        if (saved.has(person)) saved.delete(person);
+        else saved.add(person);
+        if (showSaved) {
+          render();
+          top.querySelector('[data-action="saved"]').focus();
+        } else updateSaved();
+      } else if (action === 'contact' || action === 'cancel') {
+        const panel = button.closest('.tal-person-detail');
+        const composer = panel.querySelector('.tal-compose');
+        const profile = profiles.find((candidate) => candidate.id === person);
+        if (action === 'contact' && !profile?.canContact) return;
+        composer.hidden = action === 'cancel';
+        if (action === 'contact') composer.querySelector('textarea').focus();
+        else panel.querySelector('[data-action="contact"]').focus();
+      }
+    });
+    variant.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (event.target === form) {
+        criteria = new FormData(form);
+        render();
+        return;
+      }
+      const composer = event.target;
+      const textarea = composer.querySelector('textarea');
+      if (!textarea.value.trim()) {
+        const feedback = composer.querySelector('[role="alert"]');
+        feedback.textContent = 'Escribe un mensaje antes de simular el envío.';
+        feedback.hidden = false;
+        textarea.focus();
+        return;
+      }
+      messages.add(selected);
+      render();
+      focusPerson(selected);
+    });
+    render();
+  }
+
+  if (globalThis.Tweak) {
+    const device = { width: 'Escritorio' };
+    const showDevice = () => root.style.setProperty('--tal-preview-width', device.width === 'Móvil' ? '390px' : '100%');
+    const tweak = new Tweak({ container: root, onChange: showDevice });
+    tweak.addSelect(device, 'width', { label: 'Vista', options: ['Escritorio', 'Móvil'] });
+  }
+})();
+</script>
+<script>
+(() => {
+  const root = document.getElementById('el-talent-designs');
+  const buttons = Array.from(document.querySelectorAll('[data-design]'));
+  const variants = Array.from(root.querySelectorAll('[data-variant]'));
+  const mobile = document.getElementById('compact-view');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const design = button.dataset.design;
+      for (const variant of variants) variant.hidden = variant.dataset.variant !== design;
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+    });
+  }
+  mobile.addEventListener('change', () => {
+    root.style.setProperty('--tal-preview-width', mobile.checked ? '390px' : '100%');
+  });
+})();
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,1850 @@
+<div id="elfrontend-review">
+  <div class="elf-review-controls">
+    <label id="elf-review-label" class="elf-review-picker">Pantalla
+      <select id="elf-review-screen"><option value="home">Inicio</option>
+<option value="companies">Directorio de empresas</option>
+<option value="company-0">Nube Taller</option>
+<option value="company-1">Órbita Estudio</option>
+<option value="company-2">Río Claro Sistemas</option>
+<option value="contribution">Aporte anónimo</option>
+<option value="received">Aporte recibido</option>
+<option value="access">Acceso</option>
+<option value="register">Registro</option>
+<option value="recovery">Recuperar acceso</option>
+<option value="account">Cuenta del profesional</option>
+<option value="profile">Editar perfil y CV</option>
+<option value="preview">Vista previa del perfil</option>
+<option value="privacy">Privacidad del perfil</option>
+<option value="ops-account">Cuenta de operador</option>
+<option value="moderation">Moderación del directorio</option>
+<option value="review">Revisión de perfiles</option></select>
+    </label>
+    <fieldset class="elf-review-width" aria-label="Tamaño de la pantalla">
+      <label><input type="radio" name="elf-mode" value="desktop" checked><span>Escritorio</span></label>
+      <label><input type="radio" name="elf-mode" value="mobile"><span>Móvil</span></label>
+    </fieldset>
+    <span class="elf-review-fixture">Datos de ejemplo</span>
+  </div>
+  <p id="elf-review-status" role="status" hidden></p>
+  <div id="elf-review-canvas" data-view-mode="desktop"><section class="elf-site" id="elf-screen-home" data-preview-screen="home" aria-label="Inicio">
+<a class="skip-link" href="#home-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="home-contenido">
+<section class="hero" aria-labelledby="home-portada-titulo">
+<div class="shell hero-inner">
+<h1 id="home-portada-titulo">Talento cubano, nuevas oportunidades.</h1>
+<div class="hero-intro">
+<p>Encuentra empresas que contratan desde Cuba o patrocinan visas de trabajo.</p>
+<a class="hero-link" href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Consultar el directorio</a>
+</div>
+</div>
+</section>
+<section class="shell project" id="home-proyecto" aria-labelledby="home-proyecto-titulo">
+<h2 id="home-proyecto-titulo">Participa</h2>
+<dl class="project-details">
+<div>
+<dt>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aporta una referencia</a>
+</dt>
+<dd>Comparte el dato de una empresa que conozcas. Puedes hacerlo de forma anónima.</dd>
+</div>
+<div>
+<dt>
+<a href="#elf-screen-profile" data-discover="true" data-screen-link="profile">Crea tu perfil profesional</a>
+</dt>
+<dd>Reúne tus proyectos y tu experiencia. Tú decides qué compartes con las empresas verificadas.</dd>
+</div>
+</dl>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-companies" data-preview-screen="companies" aria-label="Directorio de empresas" hidden>
+<a class="skip-link" href="#companies-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="companies-contenido">
+<section class="shell directory">
+<header class="directory-heading">
+<div>
+<h1>Directorio de empresas</h1>
+<p>Consulta empresas con referencias de trabajo remoto desde Cuba o patrocinio de visa.</p>
+</div>
+<a class="directory-button directory-secondary" href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar una referencia</a>
+</header>
+<search>
+<form class="directory-filters" aria-label="Filtros del directorio" method="get">
+<label>País de la empresa<select name="countryCode">
+<option value="" selected="">Todos los países</option>
+<option value="CO">Colombia</option>
+<option value="ES">España</option>
+<option value="MX">México</option>
+</select>
+</label>
+<label>Sector<select name="sector">
+<option value="" selected="">Todos los sectores</option>
+<option>Diseño y producto</option>
+<option>Tecnología</option>
+</select>
+</label>
+<label>Modalidad<select name="kind">
+<option value="" selected="">Todas las modalidades</option>
+<option value="remote_cuba">Remoto desde Cuba</option>
+<option value="visa_sponsorship">Patrocinio de visa</option>
+</select>
+</label>
+<div class="directory-actions">
+<button type="submit">Aplicar filtros</button>
+</div>
+</form>
+</search>
+<ul class="directory-companies" aria-label="Empresas publicadas">
+<li data-country="MX" data-sector="Tecnología" data-kinds="remote_cuba">
+<h2>
+<a href="#elf-screen-company-0" data-discover="true" data-screen-link="company-0">Nube Taller</a>
+</h2>
+<p>México · Tecnología</p>
+<ul aria-label="Modalidades">
+<li>Remoto desde Cuba</li>
+</ul>
+</li>
+<li data-country="ES" data-sector="Diseño y producto" data-kinds="visa_sponsorship">
+<h2>
+<a href="#elf-screen-company-1" data-discover="true" data-screen-link="company-1">Órbita Estudio</a>
+</h2>
+<p>España · Diseño y producto</p>
+<ul aria-label="Modalidades">
+<li>Patrocinio de visa</li>
+</ul>
+</li>
+<li data-country="CO" data-sector="Tecnología" data-kinds="remote_cuba">
+<h2>
+<a href="#elf-screen-company-2" data-discover="true" data-screen-link="company-2">Río Claro Sistemas</a>
+</h2>
+<p>Colombia · Tecnología</p>
+<ul aria-label="Modalidades">
+<li>Remoto desde Cuba</li>
+</ul>
+</li>
+</ul>
+<section class="directory-empty" data-filter-empty="" hidden="">
+<h2>Sin coincidencias</h2>
+</section>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-company-0" data-preview-screen="company-0" aria-label="Nube Taller" hidden>
+<a class="skip-link" href="#company-0-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="company-0-contenido">
+<article class="shell directory">
+<a class="directory-back" href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Volver al directorio</a>
+<header class="directory-heading">
+<div>
+<h1>Nube Taller</h1>
+<p>México · Tecnología</p>
+</div>
+<div class="directory-actions">
+<a class="directory-button directory-secondary" href="#elf-review-label" rel="noreferrer" data-sample-link="Sitio oficial">Sitio oficial</a>
+<a class="directory-button" href="#elf-review-label" rel="noreferrer" data-sample-link="Empleo oficial">Empleo oficial</a>
+</div>
+</header>
+<section class="directory-card">
+<h2>Remoto desde Cuba</h2>
+<p class="directory-basis">Antecedente de contratación</p>
+<dl class="directory-details">
+<div>
+<dt>Fecha de revisión</dt>
+<dd>
+<time datetime="2026-11-17T18:01:28.949Z">17 de noviembre de 2026</time>
+</dd>
+</div>
+<div>
+<dt>Roles relacionados</dt>
+<dd>Frontend, QA</dd>
+</div>
+</dl>
+<p>El equipo revisó una referencia de contratación remota desde Cuba.</p>
+<h3>Vacantes activas</h3>
+<ul>
+<li>
+<a href="#elf-review-label" rel="noreferrer" data-sample-link="Desarrolladora frontend">Desarrolladora frontend</a>
+</li>
+</ul>
+</section>
+</article>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-company-1" data-preview-screen="company-1" aria-label="Órbita Estudio" hidden>
+<a class="skip-link" href="#company-1-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="company-1-contenido">
+<article class="shell directory">
+<a class="directory-back" href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Volver al directorio</a>
+<header class="directory-heading">
+<div>
+<h1>Órbita Estudio</h1>
+<p>España · Diseño y producto</p>
+</div>
+<div class="directory-actions">
+<a class="directory-button directory-secondary" href="#elf-review-label" rel="noreferrer" data-sample-link="Sitio oficial">Sitio oficial</a>
+<a class="directory-button" href="#elf-review-label" rel="noreferrer" data-sample-link="Empleo oficial">Empleo oficial</a>
+</div>
+</header>
+<section class="directory-card">
+<h2>Patrocinio de visa</h2>
+<p class="directory-basis">Disposición declarada</p>
+<dl class="directory-details">
+<div>
+<dt>Fecha de revisión</dt>
+<dd>
+<time datetime="2026-11-17T18:01:28.949Z">17 de noviembre de 2026</time>
+</dd>
+</div>
+<div>
+<dt>Roles relacionados</dt>
+<dd>Diseño de producto, Frontend</dd>
+</div>
+<div>
+<dt>Países de destino</dt>
+<dd>España</dd>
+</div>
+</dl>
+<p>
+<a href="#elf-review-label" rel="noreferrer" data-sample-link="Consultar la fuente">Consultar la fuente</a>
+</p>
+<h3>Vacantes activas</h3>
+<ul>
+<li>
+<a href="#elf-review-label" rel="noreferrer" data-sample-link="Diseño de producto">Diseño de producto</a>
+</li>
+</ul>
+</section>
+</article>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-company-2" data-preview-screen="company-2" aria-label="Río Claro Sistemas" hidden>
+<a class="skip-link" href="#company-2-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="company-2-contenido">
+<article class="shell directory">
+<a class="directory-back" href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Volver al directorio</a>
+<header class="directory-heading">
+<div>
+<h1>Río Claro Sistemas</h1>
+<p>Colombia · Tecnología</p>
+</div>
+<div class="directory-actions">
+<a class="directory-button directory-secondary" href="#elf-review-label" rel="noreferrer" data-sample-link="Sitio oficial">Sitio oficial</a>
+<a class="directory-button" href="#elf-review-label" rel="noreferrer" data-sample-link="Empleo oficial">Empleo oficial</a>
+</div>
+</header>
+<section class="directory-card">
+<h2>Remoto desde Cuba</h2>
+<p class="directory-basis">Disposición declarada</p>
+<dl class="directory-details">
+<div>
+<dt>Fecha de revisión</dt>
+<dd>
+<time datetime="2026-11-17T18:01:28.949Z">17 de noviembre de 2026</time>
+</dd>
+</div>
+<div>
+<dt>Roles relacionados</dt>
+<dd>Backend, DevOps</dd>
+</div>
+</dl>
+<p>El equipo revisó la modalidad de contratación que declara la empresa.</p>
+</section>
+</article>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-contribution" data-preview-screen="contribution" aria-label="Aporte anónimo" hidden>
+<a class="skip-link" href="#contribution-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="contribution-contenido">
+<section class="shell directory directory-narrow">
+<a class="directory-back" href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Volver al directorio</a>
+<header class="directory-heading">
+<div>
+<h1>Aportar una referencia</h1>
+<p>Comparte una referencia de contratación para que ElFrontend la revise.</p>
+</div>
+</header>
+<form class="directory-form directory-card" aria-label="Aportar una referencia" method="post">
+<input type="hidden" name="submissionId" value="6995721a-6889-4400-8d04-3935e0862d35">
+<label>Empresa<input required="" maxlength="120" autocomplete="organization" name="companyName" value="">
+</label>
+<label>Modalidad<select name="kind" required="">
+<option value="remote_cuba" selected="">Remoto desde Cuba</option>
+<option value="visa_sponsorship">Patrocinio de visa</option>
+</select>
+</label>
+<fieldset class="directory-form">
+<legend>Referencia o explicación</legend>
+<p id="contribution-aportar-fuente">Completa al menos uno de estos campos.</p>
+<label>Enlace de referencia<input type="url" maxlength="2048" aria-describedby="contribution-aportar-fuente" autocapitalize="none" spellcheck="false" name="sourceUrl" value="">
+</label>
+<label>Explicación<textarea name="explanation" rows="4" maxlength="1500" aria-describedby="contribution-aportar-fuente">
+</textarea>
+</label>
+</fieldset>
+<label>Correo de seguimiento (opcional)<input type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" name="followUpEmail">
+</label>
+<div class="directory-actions">
+<button type="submit">Enviar aporte</button>
+</div>
+</form>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-received" data-preview-screen="received" aria-label="Aporte recibido" hidden>
+<a class="skip-link" href="#received-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="received-contenido">
+<section class="shell directory directory-narrow">
+<a class="directory-back" href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Volver al directorio</a>
+<header class="directory-heading">
+<div>
+<h1>Aportar una referencia</h1>
+<p>Comparte una referencia de contratación para que ElFrontend la revise.</p>
+</div>
+</header>
+<div class="directory-card">
+<p class="directory-notice" role="status">Recibimos tu aporte. Gracias por compartirlo.</p>
+<a class="directory-button directory-secondary" href="#elf-screen-contribution" data-screen-link="contribution">Enviar otro aporte</a>
+</div>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-access" data-preview-screen="access" aria-label="Acceso" hidden>
+<a class="skip-link" href="#access-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="access-contenido">
+<section class="shell account" aria-labelledby="access-account-heading">
+<h1 id="access-account-heading">Iniciar sesión</h1>
+<form class="account-form" aria-labelledby="access-account-heading" data-discover="true" method="post">
+<input type="hidden" name="intent" value="acceso">
+<div class="account-field">
+<label for="access-account-email">Correo electrónico</label>
+<input id="access-account-email" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required="" name="email">
+</div>
+<div class="account-field">
+<label for="access-account-password">Contraseña</label>
+<input id="access-account-password" type="password" autocomplete="current-password" maxlength="128" required="" name="password">
+</div>
+<button class="account-button" type="submit">Iniciar sesión</button>
+</form>
+<form class="account-google" aria-label="Acceso con Google" data-discover="true" method="post">
+<button class="account-button account-button-secondary" type="submit" value="google" name="intent">Continuar con Google</button>
+</form>
+<div class="account-links">
+<a href="#elf-screen-register" data-discover="true" data-screen-link="register">Crear cuenta</a>
+<a href="#elf-screen-recovery" data-discover="true" data-screen-link="recovery">Olvidé mi contraseña</a>
+</div>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-register" data-preview-screen="register" aria-label="Registro" hidden>
+<a class="skip-link" href="#register-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="register-contenido">
+<section class="shell account" aria-labelledby="register-account-heading">
+<h1 id="register-account-heading">Crear cuenta</h1>
+<form class="account-form" aria-labelledby="register-account-heading" data-discover="true" method="post">
+<input type="hidden" name="intent" value="registro">
+<div class="account-field">
+<label for="register-account-name">Nombre</label>
+<input id="register-account-name" autocomplete="name" maxlength="100" required="" name="name">
+</div>
+<div class="account-field">
+<label for="register-account-email">Correo electrónico</label>
+<input id="register-account-email" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required="" name="email">
+</div>
+<div class="account-field">
+<label for="register-account-password">Contraseña</label>
+<input id="register-account-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="register-account-password-length" required="" name="password">
+<p class="account-hint" id="register-account-password-length">Usa al menos 12 caracteres.</p>
+</div>
+<button class="account-button" type="submit">Crear cuenta</button>
+</form>
+<form class="account-google" aria-label="Acceso con Google" data-discover="true" method="post">
+<button class="account-button account-button-secondary" type="submit" value="google" name="intent">Continuar con Google</button>
+</form>
+<div class="account-links">
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Volver a iniciar sesión</a>
+</div>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-recovery" data-preview-screen="recovery" aria-label="Recuperar acceso" hidden>
+<a class="skip-link" href="#recovery-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="recovery-contenido">
+<section class="shell account" aria-labelledby="recovery-account-heading">
+<h1 id="recovery-account-heading">Recuperar acceso</h1>
+<form class="account-form" aria-labelledby="recovery-account-heading" data-discover="true" method="post">
+<input type="hidden" name="intent" value="recuperar">
+<div class="account-field">
+<label for="recovery-account-email">Correo electrónico</label>
+<input id="recovery-account-email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" required="" name="email">
+</div>
+<button class="account-button" type="submit">Enviar enlace</button>
+</form>
+<div class="account-links">
+<a href="#elf-screen-access" data-discover="true" data-screen-link="access">Volver a iniciar sesión</a>
+</div>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-account" data-preview-screen="account" aria-label="Cuenta del profesional" hidden>
+<a class="skip-link" href="#account-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-account" data-discover="true" data-screen-link="account">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="account-contenido">
+<section class="shell account" aria-labelledby="account-account-heading">
+<h1 id="account-account-heading">Mi cuenta</h1>
+<p class="account-email">ana@example.test</p>
+<div class="account-links">
+<a href="#elf-screen-profile" data-discover="true" data-screen-link="profile">Mi perfil profesional</a>
+</div>
+<form aria-labelledby="account-account-heading" data-discover="true" method="post">
+<button class="account-button" type="submit" value="salir" name="intent">Cerrar sesión</button>
+</form>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-profile" data-preview-screen="profile" aria-label="Editar perfil y CV" hidden>
+<a class="skip-link" href="#profile-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-account" data-discover="true" data-screen-link="account">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="profile-contenido">
+<section class="shell profile-page">
+<h1>Mi perfil profesional</h1>
+<nav aria-label="Mi perfil" class="profile-tabs">
+<a aria-current="page" class="active" href="#elf-screen-profile" data-discover="true" data-screen-link="profile">Editar perfil</a>
+<a class="" href="#elf-screen-preview" data-discover="true" data-screen-link="preview">Vista previa</a>
+<a class="" href="#elf-screen-privacy" data-discover="true" data-screen-link="privacy">Privacidad</a>
+</nav>
+<form method="post">
+<fieldset style="border:0;margin:0;padding:0">
+<fieldset>
+<legend>Perfil profesional</legend>
+<p>Para aparecer en búsquedas, completa tu nombre, rol y al menos una habilidad.</p>
+<div class="grid">
+<label>Nombre profesional<input maxlength="120" value="Ana Cabrera">
+</label>
+<label>Rol principal<input maxlength="120" value="Desarrolladora frontend">
+</label>
+</div>
+<label>Habilidades (separadas por comas)<input maxlength="4800" value="React, TypeScript, Accesibilidad web">
+</label>
+<label>Nivel<select>
+<option value="">Sin indicar</option>
+<option value="junior">Junior</option>
+<option value="mid">Intermedio</option>
+<option value="senior" selected="">Senior</option>
+<option value="lead">Lead</option>
+</select>
+</label>
+<label>Experiencia<textarea maxlength="3000">Desarrollo interfaces accesibles y herramientas internas para equipos de producto. He trabajado con React y TypeScript en proyectos de educación y comercio.</textarea>
+</label>
+</fieldset>
+<fieldset>
+<legend>Idiomas</legend>
+<div class="profile-card">
+<div class="grid">
+<label>Idioma 1 (código)<input placeholder="es" maxlength="35" value="es">
+</label>
+<label>Dominio del idioma 1<input placeholder="C1" maxlength="32" value="Nativo">
+</label>
+</div>
+<button class="secondary" type="button">Quitar idioma 1</button>
+</div>
+<div class="profile-card">
+<div class="grid">
+<label>Idioma 2 (código)<input placeholder="es" maxlength="35" value="en">
+</label>
+<label>Dominio del idioma 2<input placeholder="C1" maxlength="32" value="B2">
+</label>
+</div>
+<button class="secondary" type="button">Quitar idioma 2</button>
+</div>
+<button type="button" class="secondary">Añadir idioma</button>
+</fieldset>
+<fieldset>
+<legend>Disponibilidad y preferencias</legend>
+<div class="grid">
+<label>Disponible desde<input type="date" value="2026-12-13">
+</label>
+<label>Zona horaria<input placeholder="America/Havana" maxlength="80" value="America/Havana">
+</label>
+</div>
+<label>Expectativas salariales (opcional)<input maxlength="160" value="">
+</label>
+<label class="check">
+<input type="checkbox" checked="">Trabajo remoto desde Cuba</label>
+<label class="check">
+<input type="checkbox">Patrocinio de visa</label>
+<label class="check">
+<input type="checkbox">Me interesa reubicarme</label>
+</fieldset>
+<fieldset>
+<legend>Enlaces profesionales</legend>
+<div class="grid">
+<label>LinkedIn<input type="url" placeholder="https://" value="">
+</label>
+<label>GitHub<input type="url" placeholder="https://" value="https://repositorio.example.test/ana">
+</label>
+<label>X<input type="url" placeholder="https://" value="">
+</label>
+<label>Sitio personal<input type="url" placeholder="https://" value="https://ana-cabrera.example.test">
+</label>
+</div>
+<label class="check">
+<input type="checkbox" checked="">Compartir estos enlaces en búsquedas</label>
+</fieldset>
+<fieldset>
+<legend>Proyectos</legend>
+<div class="profile-card">
+<h3>Proyecto 1</h3>
+<div class="grid">
+<label>Nombre del proyecto<input maxlength="120" value="Aula Abierta">
+</label>
+<label>URL del proyecto<input type="url" value="https://aula-abierta.example.test">
+</label>
+</div>
+<label>Mi contribución<textarea maxlength="1200">Construí las vistas de cursos y la navegación por teclado.</textarea>
+</label>
+<label>Tecnologías (separadas por comas)<input value="React, TypeScript">
+</label>
+<label>Resultado<textarea maxlength="1200">La primera versión quedó lista para pruebas con estudiantes y docentes.</textarea>
+</label>
+<button class="secondary" type="button">Quitar proyecto 1</button>
+</div>
+<button class="secondary" type="button">Añadir proyecto</button>
+<label class="check">
+<input type="checkbox" checked="">Compartir mis proyectos en búsquedas</label>
+</fieldset>
+<fieldset>
+<legend>Visibilidad y contacto</legend>
+<label>Visibilidad del perfil<select>
+<option value="private">Privado</option>
+<option value="visible" selected="">Visible para empresas verificadas</option>
+<option value="paused">En pausa</option>
+</select>
+</label>
+<label class="check">
+<input type="checkbox" checked="">Permitir que empresas verificadas me contacten cuando mi perfil sea visible</label>
+</fieldset>
+<button type="submit">Guardar perfil</button>
+</fieldset>
+</form>
+<section class="profile-section" aria-labelledby="profile-cv-title">
+<h2 id="profile-cv-title">CV privado</h2>
+<p>Sube un PDF de hasta 5 MiB. Solo tú puedes descargarlo.</p>
+<p>
+<a href="#elf-review-label" download="" data-sample-link="CV-Ana-Cabrera.pdf">CV-Ana-Cabrera.pdf</a> · Versión 1</p>
+<label>Archivo PDF<input type="file" accept="application/pdf,.pdf">
+</label>
+<div class="profile-actions">
+<button type="button" disabled="">Guardar CV</button>
+<button class="secondary">Retirar CV</button>
+</div>
+</section>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-preview" data-preview-screen="preview" aria-label="Vista previa del perfil" hidden>
+<a class="skip-link" href="#preview-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-account" data-discover="true" data-screen-link="account">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="preview-contenido">
+<section class="shell profile-page">
+<h1>Vista previa</h1>
+<nav aria-label="Mi perfil" class="profile-tabs">
+<a class="" href="#elf-screen-profile" data-discover="true" data-screen-link="profile">Editar perfil</a>
+<a aria-current="page" class="active" href="#elf-screen-preview" data-discover="true" data-screen-link="preview">Vista previa</a>
+<a class="" href="#elf-screen-privacy" data-discover="true" data-screen-link="privacy">Privacidad</a>
+</nav>
+<p class="profile-status">Tu perfil es visible para empresas verificadas.</p>
+<article>
+<header>
+<h2>Ana Cabrera</h2>
+<p>Desarrolladora frontend · Senior</p>
+</header>
+<dl>
+<dt>Habilidades</dt>
+<dd>React, TypeScript, Accesibilidad web</dd>
+<dt>Idiomas</dt>
+<dd>ES · Nativo, EN · B2</dd>
+<dt>Disponible desde</dt>
+<dd>2026-12-13</dd>
+<dt>Zona horaria</dt>
+<dd>America/Havana</dd>
+<dt>Modalidades</dt>
+<dd>Trabajo remoto desde Cuba</dd>
+<dt>Contacto</dt>
+<dd>Permitido al publicar</dd>
+</dl>
+<section class="profile-section">
+<h2>Enlaces</h2>
+<ul>
+<li>
+<a href="#elf-review-label" rel="noreferrer" data-sample-link="Sitio personal">Sitio personal</a>
+</li>
+<li>
+<a href="#elf-review-label" rel="noreferrer" data-sample-link="GitHub">GitHub</a>
+</li>
+</ul>
+</section>
+<section class="profile-section">
+<h2>Proyectos</h2>
+<div class="profile-card">
+<h3>
+<a href="#elf-review-label" rel="noreferrer" data-sample-link="Aula Abierta">Aula Abierta</a>
+</h3>
+<p>Construí las vistas de cursos y la navegación por teclado.</p>
+<p>React, TypeScript</p>
+<p>La primera versión quedó lista para pruebas con estudiantes y docentes.</p>
+</div>
+</section>
+<section class="profile-section">
+<h2>Datos comprobados</h2>
+<div>
+<strong>Aula Abierta</strong>
+<p>El proyecto y la contribución descrita fueron revisados. · 2026-11-22</p>
+</div>
+</section>
+</article>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-privacy" data-preview-screen="privacy" aria-label="Privacidad del perfil" hidden>
+<a class="skip-link" href="#privacy-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-account" data-discover="true" data-screen-link="account">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="privacy-contenido">
+<section class="shell profile-page">
+<h1>Privacidad del perfil</h1>
+<nav aria-label="Mi perfil" class="profile-tabs">
+<a class="" href="#elf-screen-profile" data-discover="true" data-screen-link="profile">Editar perfil</a>
+<a class="" href="#elf-screen-preview" data-discover="true" data-screen-link="preview">Vista previa</a>
+<a aria-current="page" class="active" href="#elf-screen-privacy" data-discover="true" data-screen-link="privacy">Privacidad</a>
+</nav>
+<section>
+<h2>Corregir mis datos</h2>
+<p>Puedes actualizar tu información, pausar tu visibilidad y retirar el permiso de contacto en el <a href="#elf-screen-profile" data-discover="true" data-screen-link="profile">editor del perfil</a>.</p>
+</section>
+<section class="profile-section">
+<h2>Comprobaciones</h2>
+<p>Elige qué datos comprobados pueden ver las empresas verificadas cuando tu perfil esté visible.</p>
+<details>
+<summary>Datos para solicitar una comprobación</summary>
+<p>Identificador del perfil · 5aed6562-623d-440e-bc88-27b1f0db1cd5<br>Revisión · 1</p>
+<ul>
+<li>Aula Abierta · eafc68fe-1b24-4910-922f-f4b90b3722e7</li>
+</ul>
+</details>
+<div class="profile-card">
+<h3>Aula Abierta</h3>
+<p>https://aula-abierta.example.test</p>
+<p>El proyecto y la contribución descrita fueron revisados. · 2026-11-22</p>
+<form data-discover="true" method="post">
+<input type="hidden" name="accountScope" value="2ee834136c7d56e30d65f80102167c7b3e82e31a2fa9f27a02f81c959cac3249">
+<input type="hidden" name="intent" value="consent">
+<input type="hidden" name="id" value="09d954c5-4467-4482-92ea-1aa685be0471">
+<input type="hidden" name="consent" value="no">
+<button type="submit">Retirar permiso</button>
+</form>
+</div>
+</section>
+<section class="profile-section">
+<h2>Eliminar mi perfil</h2>
+<p>Al solicitar la eliminación se retira el perfil de las búsquedas y se bloquean el contacto y el acceso al CV. El equipo confirma la limpieza del perfil y sus documentos.</p>
+<form data-discover="true" method="post">
+<input type="hidden" name="accountScope" value="2ee834136c7d56e30d65f80102167c7b3e82e31a2fa9f27a02f81c959cac3249">
+<input type="hidden" name="intent" value="removal">
+<input type="hidden" name="expectedProfileId" value="5aed6562-623d-440e-bc88-27b1f0db1cd5">
+<label class="check">
+<input required="" type="checkbox" name="confirm" value="yes">Quiero eliminar mi perfil profesional</label>
+<button class="secondary">Solicitar eliminación</button>
+</form>
+</section>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-ops-account" data-preview-screen="ops-account" aria-label="Cuenta de operador" hidden>
+<a class="skip-link" href="#ops-account-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-ops-account" data-discover="true" data-screen-link="ops-account">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="ops-account-contenido">
+<section class="shell account" aria-labelledby="ops-account-account-heading">
+<h1 id="ops-account-account-heading">Mi cuenta</h1>
+<p class="account-email">revision@example.test</p>
+<div class="account-links">
+<a href="#elf-screen-profile" data-discover="true" data-screen-link="profile">Mi perfil profesional</a>
+<a href="#elf-screen-moderation" data-discover="true" data-screen-link="moderation">Moderar directorio</a>
+<a href="#elf-screen-review" data-discover="true" data-screen-link="review">Revisar perfiles</a>
+</div>
+<form aria-labelledby="ops-account-account-heading" data-discover="true" method="post">
+<button class="account-button" type="submit" value="salir" name="intent">Cerrar sesión</button>
+</form>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-moderation" data-preview-screen="moderation" aria-label="Moderación del directorio" hidden>
+<a class="skip-link" href="#moderation-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-ops-account" data-discover="true" data-screen-link="ops-account">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="moderation-contenido">
+<section class="shell directory">
+<header class="directory-heading">
+<h1>Moderación del directorio</h1>
+</header>
+<p>1 aportes recibidos · 0 incorporados · 0 clics a empleo</p>
+<div class="directory-review">
+<section aria-labelledby="moderation-directory-queue">
+<h2 id="moderation-directory-queue">Aportes</h2>
+<article class="directory-card" aria-labelledby="moderation-_R_mrn5_">
+<h3 id="moderation-_R_mrn5_">Mapa Colectivo</h3>
+<p>Remoto desde Cuba · Pendiente · <time datetime="2026-11-22T18:01:29.162Z">22 de noviembre de 2026</time> · ID 5dc7dd13</p>
+<p>Su equipo confirmó que está abierto a entrevistar profesionales que viven en Cuba.</p>
+<p>
+<a href="#elf-review-label" rel="noreferrer" data-sample-link="Abrir referencia de Mapa Colectivo">Abrir referencia de Mapa Colectivo</a>
+</p>
+</article>
+<section id="moderation-revisar-aporte" class="directory-card" aria-labelledby="moderation-_R_16rn5_">
+<h3 id="moderation-_R_16rn5_">Decisión sobre Mapa Colectivo</h3>
+<search>
+<form class="directory-form" aria-label="Buscar aportes para agrupar" method="get">
+<input type="hidden" name="aporte" value="5dc7dd13-03e6-426f-8a61-ab78a1f711dd">
+<label>Buscar por nombre de empresa o ID del aporte<input type="search" maxlength="120" name="buscar" value="">
+</label>
+<button class="directory-secondary" type="submit">Buscar aportes</button>
+</form>
+</search>
+<form class="directory-form" aria-labelledby="moderation-_R_16rn5_" data-discover="true" method="post">
+<input type="hidden" name="intent" value="resolve">
+<input type="hidden" name="contributionId" value="5dc7dd13-03e6-426f-8a61-ab78a1f711dd">
+<label>Decisión<select name="resolution" required="">
+<option value="" selected="">Elige una decisión</option>
+<option value="accept">Incorporar a una ficha</option>
+<option value="group" disabled="">Agrupar con otro aporte</option>
+<option value="discard">Descartar</option>
+</select>
+</label>
+<label>Ficha para incorporar el aporte<select name="companyId">
+<option value="" selected="">Selecciona una ficha</option>
+<option value="7c5327b4-90be-4c11-bf97-c54b3051d3fe">Nube Taller (nube-taller-7c5327b4)</option>
+<option value="e97b5954-631a-426f-b4b7-212b5c83ea7d">Río Claro Sistemas (rio-claro-sistemas-e97b5954)</option>
+<option value="92ada1b6-714f-4225-a486-1b6b31cb91a0">Órbita Estudio (orbita-estudio-92ada1b6)</option>
+</select>
+</label>
+<label>Aporte principal para agrupar<select name="groupedIntoId">
+<option value="" selected="">No hay aportes que coincidan</option>
+</select>
+</label>
+<label>Nota de revisión (opcional)<textarea rows="2" maxlength="2000" name="resolutionNote">
+</textarea>
+</label>
+<button type="submit">Guardar decisión</button>
+</form>
+</section>
+<div class="directory-actions">
+</div>
+</section>
+<section aria-labelledby="moderation-directory-cards">
+<div class="directory-actions">
+<h2 id="moderation-directory-cards">Fichas</h2>
+<a href="#elf-screen-moderation" data-discover="true" data-screen-link="moderation">Crear una ficha</a>
+</div>
+<ul>
+<li>
+<a href="#elf-screen-moderation" data-discover="true" data-screen-link="moderation">Nube Taller</a> · Publicada · Revisada el <time datetime="2026-11-17T18:01:28.949Z">17 de noviembre de 2026</time>
+</li>
+<li>
+<a href="#elf-screen-moderation" data-discover="true" data-screen-link="moderation">Río Claro Sistemas</a> · Publicada · Revisada el <time datetime="2026-11-17T18:01:28.949Z">17 de noviembre de 2026</time>
+</li>
+<li>
+<a href="#elf-screen-moderation" data-discover="true" data-screen-link="moderation">Órbita Estudio</a> · Publicada · Revisada el <time datetime="2026-11-17T18:01:28.949Z">17 de noviembre de 2026</time>
+</li>
+</ul>
+</section>
+</div>
+<section class="directory-card" id="moderation-editor-ficha">
+<h2 id="moderation-directory-editor-heading">Crear borrador de ficha</h2>
+<form class="directory-form" aria-labelledby="moderation-directory-editor-heading" data-discover="true" method="post">
+<input type="hidden" name="intent" value="create">
+<input type="hidden" name="companyId" value="">
+<input type="hidden" name="revision" value="">
+<label>Nombre de la empresa<input autocomplete="organization" required="" maxlength="120" name="name" value="">
+</label>
+<div class="directory-edit-grid">
+<label>País (código de dos letras)<input autocapitalize="characters" pattern="[A-Za-z]{2}" required="" maxlength="2" name="countryCode" value="">
+</label>
+<label>Sector<input required="" maxlength="100" name="sector" value="">
+</label>
+</div>
+<div class="directory-edit-grid">
+<label>Sitio oficial<input type="url" required="" maxlength="2048" name="siteUrl" value="">
+</label>
+<label>Empleo oficial (opcional)<input type="url" maxlength="2048" name="careersUrl" value="">
+</label>
+</div>
+<label>Nota interna (opcional)<textarea name="note" rows="2" maxlength="2000">
+</textarea>
+</label>
+<fieldset class="directory-form">
+<legend>Remoto desde Cuba</legend>
+<label class="directory-check">
+<input type="checkbox" name="remote_cuba-enabled"> Incluir esta modalidad</label>
+<div class="directory-edit-grid">
+<label>Tipo de evidencia<select name="remote_cuba-basis">
+<option value="declared" selected="">Disposición declarada</option>
+<option value="prior_hire">Antecedente de contratación</option>
+</select>
+</label>
+<label>Fecha de revisión<input type="date" name="remote_cuba-reviewedAt" value="">
+</label>
+</div>
+<label>Enlace de la fuente<input type="url" maxlength="2048" name="remote_cuba-sourceUrl" value="">
+</label>
+<label class="directory-check">
+<input type="checkbox" name="remote_cuba-sourcePublic"> Aprobar el enlace para que aparezca en la ficha pública</label>
+<label>Resumen revisado para fuente confidencial<textarea name="remote_cuba-publicSummary" maxlength="1000" rows="2">
+</textarea>
+</label>
+<label>Roles separados por comas<input maxlength="1200" name="remote_cuba-roles" value="">
+</label>
+<details>
+<summary>Vacantes de Remoto desde Cuba</summary>
+<fieldset class="directory-form">
+<legend>Vacante 1</legend>
+<label>Puesto<input maxlength="120" name="remote_cuba-title-0" value="">
+</label>
+<label>Enlace<input type="url" maxlength="2048" name="remote_cuba-url-0" value="">
+</label>
+<div class="directory-edit-grid">
+<label>Fecha de confirmación<input type="date" name="remote_cuba-reviewed-0" value="">
+</label>
+<label>Vencimiento (opcional)<input type="date" name="remote_cuba-expires-0" value="">
+</label>
+</div>
+</fieldset>
+<button type="button" class="directory-secondary">Añadir otra vacante</button>
+</details>
+</fieldset>
+<fieldset class="directory-form">
+<legend>Patrocinio de visa</legend>
+<label class="directory-check">
+<input type="checkbox" name="visa_sponsorship-enabled"> Incluir esta modalidad</label>
+<div class="directory-edit-grid">
+<label>Tipo de evidencia<select name="visa_sponsorship-basis">
+<option value="declared" selected="">Disposición declarada</option>
+<option value="prior_hire">Antecedente de contratación</option>
+</select>
+</label>
+<label>Fecha de revisión<input type="date" name="visa_sponsorship-reviewedAt" value="">
+</label>
+</div>
+<label>Enlace de la fuente<input type="url" maxlength="2048" name="visa_sponsorship-sourceUrl" value="">
+</label>
+<label class="directory-check">
+<input type="checkbox" name="visa_sponsorship-sourcePublic"> Aprobar el enlace para que aparezca en la ficha pública</label>
+<label>Resumen revisado para fuente confidencial<textarea name="visa_sponsorship-publicSummary" maxlength="1000" rows="2">
+</textarea>
+</label>
+<label>Roles separados por comas<input maxlength="1200" name="visa_sponsorship-roles" value="">
+</label>
+<label>Países de destino (códigos de dos letras separados por comas)<input maxlength="100" name="visa_sponsorship-destinationCountries" value="">
+</label>
+<details>
+<summary>Vacantes de Patrocinio de visa</summary>
+<fieldset class="directory-form">
+<legend>Vacante 1</legend>
+<label>Puesto<input maxlength="120" name="visa_sponsorship-title-0" value="">
+</label>
+<label>Enlace<input type="url" maxlength="2048" name="visa_sponsorship-url-0" value="">
+</label>
+<div class="directory-edit-grid">
+<label>Fecha de confirmación<input type="date" name="visa_sponsorship-reviewed-0" value="">
+</label>
+<label>Vencimiento (opcional)<input type="date" name="visa_sponsorship-expires-0" value="">
+</label>
+</div>
+</fieldset>
+<button type="button" class="directory-secondary">Añadir otra vacante</button>
+</details>
+</fieldset>
+<button type="submit">Guardar borrador</button>
+</form>
+</section>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section>
+<section class="elf-site" id="elf-screen-review" data-preview-screen="review" aria-label="Revisión de perfiles" hidden>
+<a class="skip-link" href="#review-contenido">Ir al contenido</a>
+<header class="site-header">
+<div class="shell header-inner">
+<a class="site-name" aria-label="ElFrontend Talento, inicio" href="#elf-screen-home" data-discover="true" data-screen-link="home">ElFrontend <strong>Talento</strong>
+</a>
+<nav aria-label="Navegación principal">
+<a href="#elf-screen-companies" data-discover="true" data-screen-link="companies">Empresas</a>
+<a href="#elf-screen-contribution" data-discover="true" data-screen-link="contribution">Aportar</a>
+<a href="#elf-screen-ops-account" data-discover="true" data-screen-link="ops-account">Mi cuenta</a>
+</nav>
+</div>
+</header>
+<main id="review-contenido">
+<section class="shell profile-page">
+<h1>Revisión de perfiles</h1>
+<section>
+<h2>Registrar comprobación</h2>
+<form data-discover="true" method="post">
+<input type="hidden" name="intent" value="evidence">
+<div class="grid">
+<label>Identificador del perfil<input required="" name="profileId">
+</label>
+<label>Revisión comprobada<input type="number" min="1" required="" name="revision">
+</label>
+</div>
+<label>Dato comprobado<select name="field">
+<option value="displayName">Nombre</option>
+<option value="primaryRole">Rol</option>
+<option value="skills">Habilidad</option>
+<option value="projects">Proyecto (identificador o URL única)</option>
+<option value="links">URL profesional</option>
+<option value="level">Nivel</option>
+<option value="languages">Idioma y dominio</option>
+<option value="timeZone">Zona horaria</option>
+<option value="availableFrom">Disponibilidad</option>
+<option value="modalities">Modalidad</option>
+</select>
+</label>
+<label>Valor tal como aparece en el perfil<input required="" name="value">
+</label>
+<label>Alcance de la comprobación<textarea name="scope" maxlength="600" required="">
+</textarea>
+</label>
+<button>Registrar comprobación</button>
+</form>
+</section>
+<section class="profile-section">
+<h2>Solicitudes de eliminación</h2>
+<p>No hay solicitudes.</p>
+</section>
+</section>
+</main>
+<footer class="shell site-footer">
+<p>Una iniciativa de ElFrontend.</p>
+</footer>
+</section></div>
+</div>
+<style>
+#elfrontend-review [hidden] { display: none !important; }
+#elfrontend-review .elf-review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .5rem 1rem;
+  margin-block-end: .75rem;
+  padding-inline-end: min(6rem, 9%);
+  color: var(--foreground);
+}
+#elfrontend-review .elf-review-picker { display: grid; gap: .25rem; min-width: 0; font-weight: 500; }
+#elfrontend-review #elf-review-screen {
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  padding: .4rem .55rem;
+  font: inherit;
+  max-width: 100%;
+}
+#elfrontend-review .elf-review-width { display: flex; flex-wrap: wrap; gap: .55rem; border: 0; padding: .25rem 0; margin: 0; }
+#elfrontend-review .elf-review-width label { display: inline-flex; align-items: center; gap: .25rem; }
+#elfrontend-review .elf-review-fixture { color: var(--muted-foreground); margin-inline-start: auto; align-self: center; }
+#elfrontend-review #elf-review-status { color: var(--foreground); margin: 0 0 .75rem; }
+#elfrontend-review #elf-review-canvas { container: elfviewport / inline-size; margin: 0 auto; width: 100%; }
+#elfrontend-review #elf-review-canvas[data-view-mode="mobile"] { width: min(100%, 390px); }
+#elfrontend-review .elf-site { position: relative; line-height: 1.6; isolation: isolate; }
+#elfrontend-review .elf-site p { margin-block: 1em; }
+#elfrontend-review .elf-site a, #elfrontend-review .elf-site button, #elfrontend-review .elf-site input,
+#elfrontend-review .elf-site select, #elfrontend-review .elf-site textarea { font-size: inherit; }
+#elfrontend-review .elf-site main { display: block; overflow-wrap: anywhere; }
+#elfrontend-review .elf-site h1 { font-size: revert; }
+#elfrontend-review .elf-site h2 { font-size: revert; }
+#elfrontend-review .elf-site h3 { font-size: revert; }
+#elfrontend-review .elf-site {
+  color-scheme: light;
+  color: #182721;
+  background: #f2f5ec;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  --ink: #182721;
+  --forest: #173f35;
+  --paper: #f2f5ec;
+  --lime: #e0f6ad;
+  --rule: #b9c6b9;
+  --measure: 72rem;
+}
+
+#elfrontend-review .elf-site * {
+  box-sizing: border-box;
+}
+
+#elfrontend-review .elf-site {
+  margin: 0;
+}
+
+#elfrontend-review .elf-site a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+#elfrontend-review .elf-site :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+#elfrontend-review .elf-site .skip-link {
+  background: var(--paper);
+  color: var(--ink);
+  left: 1rem;
+  padding: 0.5rem 1rem;
+  position: absolute;
+  top: 1rem;
+  transform: translateY(-180%);
+  z-index: 2;
+}
+
+#elfrontend-review .elf-site .skip-link:focus {
+  transform: none;
+}
+
+#elfrontend-review .elf-site .shell {
+  width: min(var(--measure), calc(100% - clamp(2.25rem, 9vw, 8rem)));
+  margin-inline: auto;
+}
+
+#elfrontend-review .elf-site .site-header {
+  color: var(--lime);
+  background: var(--forest);
+}
+
+#elfrontend-review .elf-site .header-inner {
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1.25rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid #709583;
+}
+
+#elfrontend-review .elf-site .site-name {
+  font-size: 1.05rem;
+  text-decoration: none;
+  letter-spacing: -0.03em;
+}
+
+#elfrontend-review .elf-site .site-name strong {
+  margin-inline-start: 0.2em;
+}
+
+#elfrontend-review .elf-site .site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  font-size: 0.95rem;
+}
+
+#elfrontend-review .elf-site .hero {
+  color: var(--lime);
+  background: var(--forest);
+}
+
+#elfrontend-review .elf-site .hero-inner {
+  padding-block: clamp(3.5rem, 9vw, 8rem) clamp(3rem, 7vw, 5.25rem);
+}
+
+#elfrontend-review .elf-site .hero h1,
+#elfrontend-review .elf-site .project h2,
+#elfrontend-review .elf-site .error-page h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+
+#elfrontend-review .elf-site .hero h1 {
+  font-size: clamp(3rem, 8.7vw, 7.45rem);
+  max-width: 13ch;
+  text-wrap: balance;
+}
+
+#elfrontend-review .elf-site .hero-intro {
+  margin-top: clamp(1.75rem, 5vw, 3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1.25rem clamp(2rem, 6vw, 5rem);
+}
+
+#elfrontend-review .elf-site .hero-intro p {
+  color: #f0f6e8;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  max-width: 38ch;
+  margin: 0;
+}
+
+#elfrontend-review .elf-site .hero-link {
+  display: inline-block;
+  border-block-end: 1px solid currentColor;
+  padding-block: 0.35rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+#elfrontend-review .elf-site .hero-link:hover {
+  border-block-end-width: 3px;
+  padding-block-end: calc(0.35rem - 2px);
+}
+
+#elfrontend-review .elf-site .project {
+  padding-block: clamp(2.75rem, 6vw, 5.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 2rem clamp(2rem, 8vw, 7rem);
+}
+
+#elfrontend-review .elf-site .project h2,
+#elfrontend-review .elf-site .error-page h1 {
+  font-size: clamp(2.3rem, 5.3vw, 4.2rem);
+  max-width: 13ch;
+}
+
+#elfrontend-review .elf-site .project-details {
+  margin: 0;
+}
+
+#elfrontend-review .elf-site .project-details div {
+  border-block-start: 1px solid var(--rule);
+  padding-block: 0.95rem 1.1rem;
+}
+
+#elfrontend-review .elf-site .project-details dt {
+  font-weight: 700;
+  margin-block-end: 0.35rem;
+}
+
+#elfrontend-review .elf-site .project-details dd {
+  max-width: 49ch;
+  margin: 0;
+}
+
+#elfrontend-review .elf-site .site-footer {
+  color: #42574d;
+  border-block-start: 1px solid var(--rule);
+  padding-block: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+#elfrontend-review .elf-site .error-page {
+  padding-block: clamp(3rem, 9vw, 7rem);
+}
+
+@container elfviewport (max-width: 42rem) {
+  #elfrontend-review .elf-site .project {
+    grid-template-columns: 1fr;
+  }
+}
+
+#elfrontend-review .elf-site .account {
+  max-width: 28rem;
+  padding-block: clamp(2.75rem, 8vw, 6rem);
+}
+
+#elfrontend-review .elf-site .account h1 {
+  margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.45rem, 6vw, 4.3rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+#elfrontend-review .elf-site .account-form,
+#elfrontend-review .elf-site .account-field {
+  display: grid;
+}
+
+#elfrontend-review .elf-site .account-form {
+  gap: 1.15rem;
+}
+
+#elfrontend-review .elf-site .account-field {
+  gap: 0.3rem;
+}
+
+#elfrontend-review .elf-site .account-field label {
+  font-weight: 650;
+}
+
+#elfrontend-review .elf-site .account-field input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #718579;
+  border-radius: 0.2rem;
+  background: #fcfdf9;
+  color: var(--ink);
+  font: inherit;
+}
+
+#elfrontend-review .elf-site .account-field input[aria-invalid="true"] {
+  border-color: #942f2d;
+}
+
+#elfrontend-review .elf-site .account-button {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--forest);
+  border-radius: 0.2rem;
+  background: var(--forest);
+  color: var(--lime);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+#elfrontend-review .elf-site .account-button:hover {
+  background: #275546;
+}
+
+#elfrontend-review .elf-site .account-button:focus-visible {
+  outline-color: var(--forest);
+}
+
+#elfrontend-review .elf-site .account-button-secondary {
+  background: transparent;
+  color: var(--forest);
+}
+
+#elfrontend-review .elf-site .account-button-secondary:hover {
+  background: #e3ebdf;
+}
+
+#elfrontend-review .elf-site .account-google {
+  margin-block-start: 0.8rem;
+}
+
+#elfrontend-review .elf-site .account-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.5rem;
+  margin-block-start: 1.5rem;
+  color: var(--forest);
+}
+
+#elfrontend-review .elf-site .account-notice {
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--forest);
+  background: #e3ebdf;
+}
+
+#elfrontend-review .elf-site .account-error {
+  color: #8b2a27;
+}
+
+#elfrontend-review .elf-site .account-hint,
+#elfrontend-review .elf-site .account-field .account-error {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+#elfrontend-review .elf-site .account-hint {
+  color: #42574d;
+}
+
+#elfrontend-review .elf-site .account-email {
+  overflow-wrap: anywhere;
+}
+
+#elfrontend-review .elf-site .directory {
+  padding-block: clamp(2rem, 6vw, 4.75rem);
+  overflow-wrap: anywhere;
+}
+
+#elfrontend-review .elf-site .directory-narrow { max-width: 42rem; }
+
+#elfrontend-review .elf-site .directory-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.25rem 2rem;
+  margin-block: 0.65rem 2rem;
+}
+
+#elfrontend-review .elf-site .directory h1 {
+  margin: 0;
+  font: 400 clamp(2.6rem, 6vw, 5rem) / 1.04 Georgia, serif;
+  letter-spacing: -0.045em;
+}
+
+#elfrontend-review .elf-site .directory h2 { line-height: 1.2; margin-block: 0 0.5rem; }
+#elfrontend-review .elf-site .directory h3 { line-height: 1.3; margin-block: 1.15rem 0.4rem; }
+#elfrontend-review .elf-site .directory-heading p { max-width: 58ch; margin-block: 0.8rem 0; }
+#elfrontend-review .elf-site .directory-back { display: inline-block; padding-block: 0.55rem; }
+
+#elfrontend-review .elf-site .directory button,
+#elfrontend-review .elf-site .directory-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-block-size: 3rem;
+  padding: 0.55rem 1rem;
+  background: var(--forest);
+  color: #f6f7ef;
+  border: 1px solid var(--forest);
+  border-radius: 0.35rem;
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#elfrontend-review .elf-site .directory button:hover:not(:disabled), #elfrontend-review .elf-site .directory-button:hover { background: #285345; color: #fff; }
+#elfrontend-review .elf-site .directory button:disabled { opacity: 0.72; cursor: wait; }
+#elfrontend-review .elf-site .directory .directory-secondary { background: transparent; color: var(--forest); }
+#elfrontend-review .elf-site .directory .directory-secondary:hover { background: #e4eddd; color: var(--forest); }
+
+#elfrontend-review .elf-site .directory-filters,
+#elfrontend-review .elf-site .directory-actions,
+#elfrontend-review .elf-site .directory-edit-grid {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+#elfrontend-review .elf-site .directory-filters { border-block: 1px solid var(--rule); padding-block: 1rem; }
+#elfrontend-review .elf-site .directory-filters label { flex: 1 1 11rem; }
+#elfrontend-review .elf-site .directory-edit-grid label { flex: 1 1 12rem; }
+
+#elfrontend-review .elf-site .directory label:not(.directory-check) {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 640;
+}
+
+#elfrontend-review .elf-site .directory :is(input:not([type="checkbox"], [type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-block-size: 3rem;
+  border: 1px solid #596f65;
+  border-radius: 0.3rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  padding: 0.5rem 0.65rem;
+}
+
+#elfrontend-review .elf-site .directory textarea { resize: vertical; }
+#elfrontend-review .elf-site .directory :is(input, select, textarea):user-invalid { border-color: #9d2e23; }
+#elfrontend-review .elf-site .directory fieldset { min-inline-size: 0; border: 1px solid var(--rule); padding: 0.75rem; }
+#elfrontend-review .elf-site .directory legend { padding-inline: 0.3rem; font-weight: 650; }
+#elfrontend-review .elf-site .directory fieldset p { margin-block: 0; }
+
+#elfrontend-review .elf-site .directory-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+}
+#elfrontend-review .elf-site .directory-check input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--forest); }
+
+#elfrontend-review .elf-site .directory-companies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin-block: 1.5rem;
+  list-style: none;
+}
+
+#elfrontend-review .elf-site .directory-companies > li,
+#elfrontend-review .elf-site .directory-card {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: #fafbf7;
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+}
+
+#elfrontend-review .elf-site .directory-companies h2 { font: 400 1.65rem / 1.1 Georgia, serif; }
+#elfrontend-review .elf-site .directory-companies p { margin-block: 0.55rem; }
+#elfrontend-review .elf-site .directory-companies ul { padding-inline-start: 1rem; }
+#elfrontend-review .elf-site .directory-card { margin-block: 1rem; }
+#elfrontend-review .elf-site .directory-empty { padding-block: 1.5rem; }
+#elfrontend-review .elf-site .directory-basis { font-weight: 650; }
+#elfrontend-review .elf-site .directory-details { display: grid; gap: 0.55rem; }
+#elfrontend-review .elf-site .directory-details :is(dt, dd) { margin: 0; }
+#elfrontend-review .elf-site .directory-details dt { font-weight: 650; }
+
+#elfrontend-review .elf-site .directory-form {
+  display: grid;
+  align-items: start;
+  gap: 0.9rem;
+}
+
+#elfrontend-review .elf-site .directory-form > button { justify-self: start; }
+#elfrontend-review .elf-site .directory-alert, #elfrontend-review .elf-site .directory-notice { border-inline-start: 3px solid currentColor; padding-inline: 0.8rem; }
+#elfrontend-review .elf-site .directory-alert { color: #8d281e; }
+#elfrontend-review .elf-site .directory-notice { color: var(--forest); }
+
+#elfrontend-review .elf-site .directory-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.75rem;
+}
+
+#elfrontend-review .elf-site .directory-review :is(ul, ol) { padding-inline-start: 1.15rem; }
+#elfrontend-review .elf-site .directory-review summary { cursor: pointer; padding-block: 0.45rem; font-weight: 650; }
+#elfrontend-review .elf-site .directory-review + section { margin-block-start: 2rem; }
+
+@container elfviewport (max-width: 49rem) {
+  #elfrontend-review .elf-site .directory-review { grid-template-columns: minmax(0, 1fr); }
+}
+
+#elfrontend-review .elf-site .directory-status-form { margin-block-start: 1rem; border-block-start: 1px solid var(--rule); padding-block-start: 1rem; }
+#elfrontend-review .elf-site .directory-status-form a { align-self: center; }
+#elfrontend-review .elf-site .directory-history { margin-block-start: 1rem; }
+#elfrontend-review .elf-site .directory-history summary { cursor: pointer; font-weight: 650; padding-block: 0.45rem; }
+
+#elfrontend-review .elf-site .profile-page {
+  max-width: 62rem;
+  padding-block: clamp(1.5rem, 5vw, 4rem);
+}
+#elfrontend-review .elf-site .profile-page h1,
+#elfrontend-review .elf-site .profile-page h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+#elfrontend-review .elf-site .profile-page h1 {
+  font-size: clamp(2.3rem, 7vw, 4.8rem);
+  margin: 0 0 1.2rem;
+}
+#elfrontend-review .elf-site .profile-page h2 {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  margin: 0.35em 0 0.6em;
+}
+#elfrontend-review .elf-site .profile-tabs,
+#elfrontend-review .elf-site .profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.2rem;
+  align-items: center;
+}
+#elfrontend-review .elf-site .profile-tabs {
+  border-block: 1px solid var(--rule);
+  padding: 0.85rem 0;
+  margin-bottom: 1.5rem;
+}
+#elfrontend-review .elf-site .profile-tabs [aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
+#elfrontend-review .elf-site .profile-page fieldset,
+#elfrontend-review .elf-site .profile-section {
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: 1.2rem 0;
+  margin: 1.3rem 0;
+}
+#elfrontend-review .elf-site .profile-page legend {
+  padding-right: 0.8rem;
+  font-weight: 650;
+  font-size: 1.2rem;
+}
+#elfrontend-review .elf-site .profile-page label {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.85rem;
+}
+#elfrontend-review .elf-site .profile-page :is(input:not([type="checkbox"]), textarea, select) {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #778d7d;
+  background: #fcfdf8;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.25rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+#elfrontend-review .elf-site .profile-page textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+#elfrontend-review .elf-site .profile-page button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  background: var(--forest);
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--forest);
+  border-radius: 0.25rem;
+}
+#elfrontend-review .elf-site .profile-page button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+#elfrontend-review .elf-site .profile-page button.secondary {
+  color: var(--forest);
+  background: transparent;
+}
+#elfrontend-review .elf-site .profile-page label.check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+#elfrontend-review .elf-site .profile-page .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0 1.2rem;
+}
+#elfrontend-review .elf-site .profile-card {
+  border: 1px solid var(--rule);
+  padding: 1rem;
+  margin: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+#elfrontend-review .elf-site .profile-page [role="alert"],
+#elfrontend-review .elf-site .profile-status {
+  border-left: 3px solid #486c48;
+  padding: 0.5rem 1rem;
+}
+#elfrontend-review .elf-site .profile-page pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#elfrontend-review .elf-site .profile-page dd {
+  margin: 0 0 0.5rem;
+}
+
+#elfrontend-review .elf-site .hero h1 { font-size: clamp(2.65rem, 8.7cqi, 7.45rem); }
+#elfrontend-review .elf-site .hero-inner { padding-block: clamp(3rem, 9cqi, 8rem) clamp(2.65rem, 7cqi, 5.25rem); }
+#elfrontend-review .elf-site .project h2 { font-size: clamp(2.15rem, 5.3cqi, 4.2rem); }
+#elfrontend-review .elf-site .shell { width: min(var(--measure), calc(100% - clamp(2rem, 9cqi, 8rem))); }
+#elfrontend-review .elf-site input, #elfrontend-review .elf-site textarea, #elfrontend-review .elf-site select { min-width: 0; max-width: 100%; }
+@container elfviewport (max-width: 27rem) {
+  #elfrontend-review .elf-site .site-header nav { gap: .25rem .65rem; }
+  #elfrontend-review .elf-site .account h1 { font-size: 2.45rem; }
+  #elfrontend-review .elf-site .directory h1 { font-size: clamp(2rem, 8.3cqi, 3rem); }
+}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('elfrontend-review');
+  const picker = root.querySelector('#elf-review-screen');
+  const canvas = root.querySelector('#elf-review-canvas');
+  const status = root.querySelector('#elf-review-status');
+  const modes = Array.from(root.querySelectorAll('input[name="elf-mode"]'));
+  const screens = Array.from(canvas.querySelectorAll('[data-preview-screen]'));
+
+  function announce(message) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+  function selectScreen(id) {
+    if (!screens.some((screen) => screen.dataset.previewScreen === id)) return;
+    picker.value = id;
+    for (const screen of screens) screen.hidden = screen.dataset.previewScreen !== id;
+    announce('');
+  }
+  function setMode(mode) {
+    if (mode !== 'mobile' && mode !== 'desktop') return;
+    canvas.dataset.viewMode = mode;
+    for (const option of modes) option.checked = option.value === mode;
+  }
+  function remember() {
+    window.openai?.setWidgetState?.({ modelContent: { pantalla: picker.selectedOptions[0].textContent },
+      privateContent: { screen: picker.value, mode: canvas.dataset.viewMode } })?.catch(() => {});
+  }
+  function restore(state) {
+    state = state?.privateContent ?? state;
+    if (!state) return;
+    selectScreen(state.screen);
+    setMode(state.mode);
+  }
+  restore(window.openai?.widgetState);
+  window.addEventListener('openai:set_globals', (event) => restore(event.detail?.globals?.widgetState));
+  picker.addEventListener('change', () => { selectScreen(picker.value); remember(); });
+  for (const option of modes) option.addEventListener('change', () => { setMode(option.value); remember(); });
+
+  root.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-screen-link], [data-sample-link]');
+    if (!link) return;
+    event.preventDefault();
+    if (link.dataset.screenLink) {
+      selectScreen(link.dataset.screenLink);
+      picker.focus();
+      remember();
+    } else {
+      announce(`${link.dataset.sampleLink} es un enlace de ejemplo.`);
+    }
+  });
+  root.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const screen = form.closest('[data-preview-screen]');
+    if (!screen) return;
+    const { previewScreen } = screen.dataset;
+    const data = new FormData(form);
+    if (previewScreen === 'companies') {
+      const entries = Array.from(screen.querySelectorAll('[data-country]'));
+      for (const row of entries) {
+        const country = data.get('countryCode'), sector = data.get('sector'), kind = data.get('kind');
+        row.hidden = Boolean((country && row.dataset.country !== country) || (sector && row.dataset.sector !== sector)
+          || (kind && !row.dataset.kinds.split(' ').includes(kind)));
+      }
+      const visible = entries.filter((row) => !row.hidden).length;
+      screen.querySelector('[data-filter-empty]').hidden = visible !== 0;
+      announce(visible === 1 ? '1 empresa de ejemplo.' : `${visible} empresas de ejemplo.`);
+    } else if (previewScreen === 'contribution') {
+      if (!String(data.get('sourceUrl') || '').trim() && !String(data.get('explanation') || '').trim()) {
+        announce('Añade una referencia o explica cómo conoces la oportunidad.');
+        return;
+      }
+      form.reset();
+      selectScreen('received');
+      picker.focus();
+      remember();
+    } else if (['access', 'register', 'recovery'].includes(previewScreen)) {
+      if (previewScreen === 'recovery') announce('En la app, recibirías un enlace para recuperar el acceso.');
+      else { form.reset(); selectScreen('account'); picker.focus(); remember(); }
+    } else if (['account', 'ops-account'].includes(previewScreen)) {
+      selectScreen('access'); picker.focus(); remember();
+    } else {
+      announce('Acción simulada para revisar la pantalla.');
+    }
+  });
+})();
+
+</script>

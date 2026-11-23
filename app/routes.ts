@@ -1,0 +1,28 @@
+import { index, route, type RouteConfig } from "@react-router/dev/routes";
+
+export default [
+  index("routes/inicio.tsx"),
+  route("cuenta/:vista?", "routes/cuenta.tsx"),
+  route("empresas", "routes/directory/list.tsx"),
+  route("empresas/:slug", "routes/directory/company.tsx"),
+  route("aportar", "routes/directory/contribute.tsx"),
+  route("admin/directorio", "routes/directory/review.tsx"),
+  route("perfil", "routes/profile/edit.tsx"),
+  route("perfil/vista-previa", "routes/profile/preview.tsx"),
+  route("perfil/privacidad", "routes/profile/privacy.tsx"),
+  route("admin/perfiles", "routes/profile/review.tsx"),
+  route("organizaciones", "routes/employer/organizations.tsx"),
+  route("organizaciones/:orgId", "routes/employer/organization.tsx"),
+  route("organizaciones/:orgId/talento", "routes/employer/talent.tsx"),
+  route("organizaciones/:orgId/vacantes", "routes/employer/vacancies.tsx"),
+  route("admin/empresas", "routes/employer/review.tsx"),
+  route("organizaciones/:orgId/contactos/:threadId?", "routes/employer/contact-company.tsx"),
+  route("perfil/contactos/:threadId?", "routes/employer/contact-professional.tsx"),
+  route("admin/contactos", "routes/employer/contact-review.tsx"),
+  route("organizaciones/:orgId/evaluaciones/:caseId?", "routes/evaluations/company.tsx"),
+  route("empresas/:orgId/evaluaciones/:caseId?", "routes/evaluations/company-link.tsx"),
+  route("operaciones/evaluaciones/:caseId?", "routes/evaluations/operations.tsx"),
+  route("perfil/evaluaciones", "routes/evaluations/inbox.tsx"),
+  route("evaluaciones/invitacion/:caseId", "routes/evaluations/invitation.tsx"),
+  route("evaluaciones/:caseId", "routes/evaluations/candidate.tsx"),
+] satisfies RouteConfig;

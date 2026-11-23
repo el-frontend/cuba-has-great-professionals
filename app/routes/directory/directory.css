@@ -1,0 +1,154 @@
+.directory {
+  padding-block: clamp(2rem, 6vw, 4.75rem);
+  overflow-wrap: anywhere;
+}
+
+.directory-narrow { max-width: 42rem; }
+
+.directory-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.25rem 2rem;
+  margin-block: 0.65rem 2rem;
+}
+
+.directory h1 {
+  margin: 0;
+  font: 400 clamp(2.6rem, 6vw, 5rem) / 1.04 Georgia, serif;
+  letter-spacing: -0.045em;
+}
+
+.directory h2 { line-height: 1.2; margin-block: 0 0.5rem; }
+.directory h3 { line-height: 1.3; margin-block: 1.15rem 0.4rem; }
+.directory-heading p { max-width: 58ch; margin-block: 0.8rem 0; }
+.directory-back { display: inline-block; padding-block: 0.55rem; }
+
+.directory button,
+.directory-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-block-size: 3rem;
+  padding: 0.55rem 1rem;
+  background: var(--forest);
+  color: #f6f7ef;
+  border: 1px solid var(--forest);
+  border-radius: 0.35rem;
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.directory button:hover:not(:disabled), .directory-button:hover { background: #285345; color: #fff; }
+.directory button:disabled { opacity: 0.72; cursor: wait; }
+.directory .directory-secondary { background: transparent; color: var(--forest); }
+.directory .directory-secondary:hover { background: #e4eddd; color: var(--forest); }
+
+.directory-filters,
+.directory-actions,
+.directory-edit-grid {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.directory-filters { border-block: 1px solid var(--rule); padding-block: 1rem; }
+.directory-filters label { flex: 1 1 11rem; }
+.directory-edit-grid label { flex: 1 1 12rem; }
+
+.directory label:not(.directory-check) {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 640;
+}
+
+.directory :is(input:not([type="checkbox"], [type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-block-size: 3rem;
+  border: 1px solid #596f65;
+  border-radius: 0.3rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  padding: 0.5rem 0.65rem;
+}
+
+.directory textarea { resize: vertical; }
+.directory :is(input, select, textarea):user-invalid { border-color: #9d2e23; }
+.directory fieldset { min-inline-size: 0; border: 1px solid var(--rule); padding: 0.75rem; }
+.directory legend { padding-inline: 0.3rem; font-weight: 650; }
+.directory fieldset p { margin-block: 0; }
+
+.directory-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+}
+.directory-check input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--forest); }
+
+.directory-companies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin-block: 1.5rem;
+  list-style: none;
+}
+
+.directory-companies > li,
+.directory-card {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: #fafbf7;
+  border: 1px solid var(--rule);
+  border-radius: 0.4rem;
+}
+
+.directory-companies h2 { font: 400 1.65rem / 1.1 Georgia, serif; }
+.directory-companies p { margin-block: 0.55rem; }
+.directory-companies ul { padding-inline-start: 1rem; }
+.directory-card { margin-block: 1rem; }
+.directory-empty { padding-block: 1.5rem; }
+.directory-basis { font-weight: 650; }
+.directory-details { display: grid; gap: 0.55rem; }
+.directory-details :is(dt, dd) { margin: 0; }
+.directory-details dt { font-weight: 650; }
+
+.directory-form {
+  display: grid;
+  align-items: start;
+  gap: 0.9rem;
+}
+
+.directory-form > button { justify-self: start; }
+.directory-alert, .directory-notice { border-inline-start: 3px solid currentColor; padding-inline: 0.8rem; }
+.directory-alert { color: #8d281e; }
+.directory-notice { color: var(--forest); }
+
+.directory-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.75rem;
+}
+
+.directory-review :is(ul, ol) { padding-inline-start: 1.15rem; }
+.directory-review summary { cursor: pointer; padding-block: 0.45rem; font-weight: 650; }
+.directory-review + section { margin-block-start: 2rem; }
+
+@media (max-width: 49rem) {
+  .directory-review { grid-template-columns: minmax(0, 1fr); }
+}
+
+.directory-status-form { margin-block-start: 1rem; border-block-start: 1px solid var(--rule); padding-block-start: 1rem; }
+.directory-status-form a { align-self: center; }
+.directory-history { margin-block-start: 1rem; }
+.directory-history summary { cursor: pointer; font-weight: 650; padding-block: 0.45rem; }
