@@ -1,4 +1,4 @@
-import { Form } from "react-router";
+import { Form, useNavigation } from "react-router";
 import { Badge, Notice, TextAreaField, TextField } from "../../components/ui";
 import type { Route } from "./+types/operations";
 import { ActionLink, FormSelect, SubmitButton } from "../employer/ui";
@@ -199,6 +199,7 @@ function AgendaEditor({ item, interview, seed }: { item: BusinessCase; interview
 function ReportEditor({ item, seed, draft, internalNotes }: {
   item: BusinessCase; seed: string; draft: ReportDraft | null; internalNotes: string | null;
 }) {
+  const pending = useNavigation().state !== "idle";
   return <Panel title="Redactar el informe" aside={<Badge>Borrador interno</Badge>}>
     <Form method="post" className="ev-form" aria-label="Redactar el informe">
       <input type="hidden" name="version" value={item.version} />
@@ -224,8 +225,8 @@ function ReportEditor({ item, seed, draft, internalNotes }: {
       <FormSelect label="Recomendación para esta vacante" name="recommendation" initialValue={draft?.recommendation ?? ""}
         options={[{ value: "", label: "Selecciona una recomendación" }, ...recommendationOptions]} />
       <Actions>
-        <SubmitButton variant="secondary" name="intent" value="draft">Guardar borrador</SubmitButton>
-        <SubmitButton name="intent" value="publish">Publicar informe</SubmitButton>
+        <SubmitButton variant="secondary" name="intent" value="draft" disabled={pending}>Guardar borrador</SubmitButton>
+        <SubmitButton name="intent" value="publish" disabled={pending}>Publicar informe</SubmitButton>
       </Actions>
     </Form>
   </Panel>;

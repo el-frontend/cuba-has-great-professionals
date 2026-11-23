@@ -285,10 +285,26 @@ test("el invitado recupera un envío, coordina la entrevista y la empresa recibe
   await evaluator.getByLabel("Hecho que puede revisar el profesional").fill(privateFact);
   await evaluator.getByLabel("Notas internas del evaluador").fill(internalNotes);
   await chooseOption(evaluator, "Recomendación para esta vacante", "Avanzar a la siguiente ronda");
-  await evaluator.getByRole("button", { name: "Guardar borrador" }).click();
-  await expect.poll(async () => (await (await operator.request.get(`${evaluatorCase}/informe`)).json()).internalNotes).toBe(internalNotes);
+  const publish = evaluator.getByRole("button", { name: "Publicar informe" });
+  const refreshUrl = (url: URL) => url.pathname === `${evaluatorView}.data`;
+  let resumeRefresh = () => {};
+  const refresh = new Promise<void>((resolve) => { resumeRefresh = resolve; });
+  await evaluator.route(refreshUrl, async (route) => {
+    if (route.request().method() === "GET") await refresh;
+    await route.continue();
+  });
+  try {
+    await Promise.all([
+      evaluator.waitForRequest((request) => request.method() === "GET" && refreshUrl(new URL(request.url()))),
+      evaluator.getByRole("button", { name: "Guardar borrador" }).click(),
+    ]);
+    await expect.poll(async () => (await (await operator.request.get(`${evaluatorCase}/informe`)).json()).internalNotes).toBe(internalNotes);
+    await expect(publish).toBeDisabled();
+  } finally {
+    resumeRefresh();
+  }
   expect((await page.request.get(`${companyCase}/informe`)).status()).toBe(404);
-  await evaluator.getByRole("button", { name: "Publicar informe" }).click();
+  await publish.click();
   await expectStatus(evaluator, "Informe entregado");
   await expect(evaluator.getByText(internalNotes, { exact: true })).toBeVisible();
   expect((await guest.request.get(`${companyCase}/informe`)).status()).toBe(404);
