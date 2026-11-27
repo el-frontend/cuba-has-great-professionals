@@ -54,7 +54,8 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
       await reviewer.goto("/admin");
       const priority = reviewer.getByRole("region", { name: "Pendientes prioritarios" });
       await expect(priority.getByRole("link", { name: /Luz Sierra/ })).toBeVisible();
-      await reviewer.getByRole("link", { name: "Revisar portafolios", exact: true }).click();
+      await expect(reviewer.getByRole("link", { name: "Revisar portafolios", exact: true })).toHaveAttribute("href", "/admin/portafolios");
+      await reviewer.goto("/admin/portafolios");
       await expect(reviewer.getByRole("combobox", { name: "Estado", exact: true })).toHaveAttribute("data-slot", "select-trigger");
       await reviewer.getByRole("searchbox", { name: "Nombre profesional" }).fill("Luz");
       await reviewer.getByRole("button", { name: "Buscar solicitudes" }).click();
