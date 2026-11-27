@@ -1,4 +1,6 @@
 import type { ProfileDraft, ProfileFields } from "../../../workers/modules/profiles/model";
+import { Button, Card, SelectField } from "../../components/ui";
+
 export const modalities = {
   remote_cuba: "Trabajo remoto desde Cuba",
   visa_sponsorship: "Patrocinio de visa",
@@ -21,6 +23,7 @@ const empty: ProfileFields = {
   projects: [],
   shareLinks: false,
   shareProjects: false,
+  publishPublic: false,
   visibility: "private",
   contactAllowed: false,
 };
@@ -30,7 +33,7 @@ const list = (value: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 export function toEditor(profile: ProfileDraft | null) {
-  const { id, revision, ...p } = profile ?? { ...empty, id: null, revision: 0 };
+  const { id, revision, publishPublic: _legacy, ...p } = profile ?? { ...empty, id: null, revision: 0 };
   return {
     ...p,
     revision,
@@ -40,12 +43,16 @@ export function toEditor(profile: ProfileDraft | null) {
   };
 }
 export type EditorState = ReturnType<typeof toEditor>;
-export const toPayload = (p: EditorState) => ({
-  ...p,
-  skills: list(p.skills),
-  projects: p.projects.map((pr) => ({ ...pr, technologies: list(pr.technologies) })),
-  links: p.links.filter((l) => l.url.trim()),
-});
+export function toPayload(draft: EditorState) {
+  // Local drafts from before the moderation change can contain this legacy preference.
+  const { publishPublic: _legacy, ...p } = draft as EditorState & { publishPublic?: boolean };
+  return {
+    ...p,
+    skills: list(p.skills),
+    projects: p.projects.map((pr) => ({ ...pr, technologies: list(pr.technologies) })),
+    links: p.links.filter((l) => l.url.trim()),
+  };
+}
 export function EditorFields({ p, change }: { p: EditorState; change: (p: EditorState) => void }) {
   function update<K extends keyof EditorState>(k: K, v: EditorState[K]) {
     change({ ...p, [k]: v });
@@ -82,20 +89,9 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
           {label("Rol principal", "primaryRole", 120)}
         </div>
         {label("Habilidades (separadas por comas)", "skills", 4800)}
-        <label>
-          Nivel
-          <select
-            value={p.level ?? ""}
-            onChange={(e) => update("level", (e.target.value as EditorState["level"]) || null)}
-          >
-            <option value="">Sin indicar</option>
-            {Object.entries(levels).map(([v, s]) => (
-              <option key={v} value={v}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectField label="Nivel" value={p.level ?? ""}
+          onChange={(level) => update("level", (level || null) as EditorState["level"])}
+          options={[{ value: "", label: "Sin indicar" }, ...Object.entries(levels).map(([value, label]) => ({ value, label }))]} />
         <label>
           Experiencia
           <textarea
@@ -139,8 +135,8 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
                 />
               </label>
             </div>
-            <button
-              className="secondary"
+            <Button
+              variant="secondary"
               type="button"
               onClick={() =>
                 update(
@@ -150,17 +146,17 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
               }
             >
               Quitar idioma {i + 1}
-            </button>
+            </Button>
           </div>
         ))}
         {p.languages.length < 20 && (
-          <button
+          <Button
             type="button"
-            className="secondary"
+            variant="secondary"
             onClick={() => update("languages", [...p.languages, { code: "", level: "" }])}
           >
             Añadir idioma
-          </button>
+          </Button>
         )}
       </fieldset>
       <fieldset>
@@ -232,13 +228,13 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
             checked={p.shareLinks}
             onChange={(e) => update("shareLinks", e.target.checked)}
           />
-          Compartir estos enlaces en búsquedas
+          Mostrar estos enlaces según la visibilidad elegida
         </label>
       </fieldset>
       <fieldset>
         <legend>Proyectos</legend>
         {p.projects.map((pr, i) => (
-          <div key={pr.id} className="profile-card">
+          <Card as="div" key={pr.id} className="profile-card">
             <h3>Proyecto {i + 1}</h3>
             <div className="grid">
               <label>
@@ -281,9 +277,8 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
                 onChange={(e) => editProject(pr.id, "outcome", e.target.value)}
               />
             </label>
-            <button
-              className="secondary"
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() =>
                 update(
                   "projects",
@@ -292,12 +287,12 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
               }
             >
               Quitar proyecto {i + 1}
-            </button>
-          </div>
+            </Button>
+          </Card>
         ))}
         {p.projects.length < 20 && (
-          <button
-            className="secondary"
+          <Button
+            variant="secondary"
             type="button"
             onClick={() =>
               update("projects", [
@@ -314,7 +309,7 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
             }
           >
             Añadir proyecto
-          </button>
+          </Button>
         )}
         <label className="check">
           <input
@@ -322,22 +317,23 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
             checked={p.shareProjects}
             onChange={(e) => update("shareProjects", e.target.checked)}
           />
-          Compartir mis proyectos en búsquedas
+          Mostrar mis proyectos según la visibilidad elegida
         </label>
       </fieldset>
       <fieldset>
         <legend>Visibilidad y contacto</legend>
-        <label>
-          Visibilidad del perfil
-          <select
-            value={p.visibility}
-            onChange={(e) => update("visibility", e.target.value as EditorState["visibility"])}
-          >
-            <option value="private">Privado</option>
-            <option value="visible">Visible para empresas verificadas</option>
-            <option value="paused">En pausa</option>
-          </select>
-        </label>
+        <SelectField label="Visibilidad del perfil" value={p.visibility}
+          onChange={(value) => {
+            if (value === "private" || value === "visible" || value === "paused") {
+              update("visibility", value);
+            }
+          }}
+          options={[
+            { value: "private", label: "Privado" },
+            { value: "visible", label: "Visible para empresas verificadas" },
+            { value: "paused", label: "En pausa" },
+          ]} />
+        <p>Revisa qué proyectos y enlaces quieres compartir antes de enviar tu portafolio público.</p>
         <label className="check">
           <input
             type="checkbox"

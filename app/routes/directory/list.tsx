@@ -1,5 +1,7 @@
+import { PageTrail } from "../../components/editorial/navigation";
 import { data, Link } from "react-router";
 import { DirectoryError, directoryFilterOptions, directoryFilters, listPublishedCompanies, type DirectoryFilters } from "../../../workers/modules/directory/directory";
+import { Button, ButtonLink, Card, FormSelect } from "../../components/ui";
 import { cloudflareContext } from "../../worker-context.server";
 import type { Route } from "./+types/list";
 import { countryName, modalityLabels } from "./shared";
@@ -35,36 +37,25 @@ export default function DirectoryList({ loaderData }: Route.ComponentProps) {
   return (
     <section className="shell directory">
       <title>Directorio de empresas | ElFrontend Talento</title>
+        <PageTrail title="Directorio de empresas" />
       <header className="directory-heading">
         <div>
           <h1>Directorio de empresas</h1>
           <p>Consulta empresas con referencias de trabajo remoto desde Cuba o patrocinio de visa.</p>
         </div>
-        <Link className="directory-button directory-secondary" to="/aportar">Aportar una referencia</Link>
+        <ButtonLink to="/aportar">Aportar una referencia</ButtonLink>
       </header>
       <search>
         <form key={JSON.stringify([filters.countryCode, filters.sector, filters.kind])} className="directory-filters" action="/empresas" method="get" aria-label="Filtros del directorio">
-          <label>País de la empresa
-            <select name="countryCode" defaultValue={filters.countryCode ?? ""}>
-              <option value="">Todos los países</option>
-              {countries.map((code) => <option key={code} value={code}>{countryName(code)}</option>)}
-            </select>
-          </label>
-          <label>Sector
-            <select name="sector" defaultValue={filters.sector ?? ""}>
-              <option value="">Todos los sectores</option>
-              {sectors.map((sector) => <option key={sector}>{sector}</option>)}
-            </select>
-          </label>
-          <label>Modalidad
-            <select name="kind" defaultValue={filters.kind ?? ""}>
-              <option value="">Todas las modalidades</option>
-              {Object.entries(modalityLabels).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
-            </select>
-          </label>
+          <FormSelect label="País de la empresa" name="countryCode" initialValue={filters.countryCode ?? ""}
+            options={[{ value: "", label: "Todos los países" }, ...countries.map(code => ({ value: code, label: countryName(code) }))]} />
+          <FormSelect label="Sector" name="sector" initialValue={filters.sector ?? ""}
+            options={[{ value: "", label: "Todos los sectores" }, ...sectors.map(sector => ({ value: sector, label: sector }))]} />
+          <FormSelect label="Modalidad" name="kind" initialValue={filters.kind ?? ""}
+            options={[{ value: "", label: "Todas las modalidades" }, ...Object.entries(modalityLabels).map(([value, label]) => ({ value, label }))]} />
           <div className="directory-actions">
-            <button type="submit">Aplicar filtros</button>
-            {hasFilters && <Link className="directory-button directory-secondary" to="/empresas">Quitar filtros</Link>}
+            <Button type="submit">Aplicar filtros</Button>
+            {hasFilters && <ButtonLink to="/empresas">Quitar filtros</ButtonLink>}
           </div>
         </form>
       </search>
@@ -77,17 +68,17 @@ export default function DirectoryList({ loaderData }: Route.ComponentProps) {
       {items.length > 0 && (
         <ul className="directory-companies" aria-label="Empresas publicadas">
           {items.map((company) => (
-            <li key={company.id}>
+            <Card as="li" key={company.id}>
               <h2><Link to={`/empresas/${company.slug}`}>{company.name}</Link></h2>
               <p>{countryName(company.countryCode)} · {company.sector}</p>
               <ul aria-label="Modalidades">
                 {company.modalities.map(({ kind }) => <li key={kind}>{modalityLabels[kind]}</li>)}
               </ul>
-            </li>
+            </Card>
           ))}
         </ul>
       )}
-      {next && <Link className="directory-button directory-secondary" to={next} rel="next">Ver más empresas</Link>}
+      {next && <ButtonLink to={next} rel="next">Ver más empresas</ButtonLink>}
     </section>
   );
 }

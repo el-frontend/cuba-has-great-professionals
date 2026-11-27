@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, expect, it } from "vitest";
 import { listPublishedCompanies, readPublishedCompany } from "../../workers/modules/directory/directory";
-import { createDirectoryCompany, publishDirectoryCompany, setDirectoryCompanyStatus, submitContribution } from "../../workers/modules/directory/contributions";
+import { approveDirectoryModality, createDirectoryCompany, publishDirectoryCompany, setDirectoryCompanyStatus, submitContribution } from "../../workers/modules/directory/contributions";
 import { directoryRoutes } from "../../workers/modules/directory/routes";
 import { afterDays, createOperator, draft, env, migrateDirectory, remote, resetDirectory, reviewed } from "./fixtures";
 
@@ -18,9 +18,11 @@ it("combina filtros, pagina sin repetir y excluye borradores y fichas archivadas
   const differentSector = await create("Firma Editorial", { sector: "Editorial" });
   const differentKind = await create("Firma visas", { modalities: [{ ...remote, kind: "visa_sponsorship", destinationCountries: ["ES"] }] });
   for (const company of [winner, second, archived, differentCountry, differentSector, differentKind]) {
+    await approveDirectoryModality(env, actor, company.id, company.revision,
+      company.id === differentKind.id ? "visa_sponsorship" : "remote_cuba", reviewed);
     await publishDirectoryCompany(env, actor, company.id, company.revision, reviewed);
   }
-  await setDirectoryCompanyStatus(env, actor, archived.id, { revision: archived.revision, status: "published", statusVersion: 1 }, "archived", reviewed);
+  await setDirectoryCompanyStatus(env, actor, archived.id, { revision: archived.revision, status: "published", statusVersion: 1 }, "archived", reviewed, "Referencia caducada");
 
   const filter = { countryCode: "es", sector: "Tecnología", kind: "remote_cuba", limit: 1 } as const;
   const page = await listPublishedCompanies(env, filter, reviewed);
@@ -41,6 +43,7 @@ it("expone solo campos aprobados y retira vacantes al alcanzar el primer vencimi
   await submitContribution(env, { submissionId: crypto.randomUUID(), companyName: draft.name, kind: "remote_cuba",
     explanation: "Tengo más detalles", followUpEmail: "aportante@example.test",
   });
+  await approveDirectoryModality(env, actor, company.id, company.revision, "remote_cuba", reviewed);
   await publishDirectoryCompany(env, actor, company.id, company.revision, reviewed);
 
   const request = await directoryRoutes.request(`/directory/${company.slug}`, {}, env);
@@ -62,6 +65,7 @@ it("redirecciona al enlace de empleo aprobado y registra solo un total por ficha
   const company = await createDirectoryCompany(env, actor, draft, reviewed);
   const href = `/directory/${company.slug}/careers`;
   expect((await directoryRoutes.request(href, {}, env)).status).toBe(404);
+  await approveDirectoryModality(env, actor, company.id, company.revision, "remote_cuba", reviewed);
   await publishDirectoryCompany(env, actor, company.id, company.revision, reviewed);
   const response = await directoryRoutes.request(href, { headers: { Cookie: "private=value" } }, env);
   expect(response.status).toBe(302);

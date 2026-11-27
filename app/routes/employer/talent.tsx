@@ -1,3 +1,4 @@
+import { PageTrail, Workspace } from "../../components/editorial/navigation";
 import { useRef, useState } from "react";
 import { data, Form, Link, redirect, useFetcher, useLocation, useNavigate } from "react-router";
 import { Badge, Button, EmptyState, Icon, Notice, SearchField, Sheet, TextField } from "../../components/ui";
@@ -8,7 +9,7 @@ import type { SearchCriterion } from "../../../workers/modules/search/criteria";
 import type { SearchResults } from "../../../workers/modules/search/search";
 import type { Route } from "./+types/talent";
 import { employerApi, EmployerApiError, employerError, employerForm, employerSession, formValue, organizationApiPath, privateHeaders } from "./shared.server";
-import { ActionLink, EmployerNav, FormSelect, languageOptions, levelOptions, modalityOptions, SubmitButton, useEnhancedControls } from "./ui";
+import { ActionLink, FormSelect, languageOptions, levelOptions, modalityOptions, SubmitButton, useEnhancedControls } from "./ui";
 import "../../components/portafolios/gallery.css";
 import "./talent.css";
 
@@ -299,10 +300,12 @@ export default function TalentRoute({ loaderData, actionData }: Route.ComponentP
   }
 
   return (
+    <Workspace area="company" organization={organization}>
     <section className="talento-ui portfolio-app">
       <title>Portafolios | ElFrontend Talento</title>
+      <PageTrail title={saved ? "Perfiles guardados" : "Portafolios"}
+        parent={saved ? { label: "Portafolios", to: base } : undefined} />
       <div className="portfolio-top">
-        <EmployerNav orgId={organization.id} name={organization.name} />
         <ActionLink to={saved ? base : `${base}?vista=guardados`}>
           <Icon name={saved ? "search" : "bookmark"} /> {saved ? "Explorar" : "Guardados"}
         </ActionLink>
@@ -363,6 +366,7 @@ export default function TalentRoute({ loaderData, actionData }: Route.ComponentP
         </section>
       ))}
     </section>
+    </Workspace>
   );
 }
 

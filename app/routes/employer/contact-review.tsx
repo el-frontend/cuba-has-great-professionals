@@ -1,10 +1,11 @@
+import { EditorialResult } from "../../components/editorial/cards";
 import { data, Form, redirect } from "react-router";
-import { Badge, EmptyState, Notice, TextAreaField } from "../../components/ui";
+import { Card, Badge, EmptyState, Notice, TextAreaField } from "../../components/ui";
 import type { Message, ContactReport } from "../../../workers/modules/contact/threads";
 import type { Route } from "./+types/contact-review";
 import { Transcript } from "./contact-ui";
 import { employerApi, employerError, employerForm, employerSession, formValue, privateHeaders } from "./shared.server";
-import { ActionLink, EmployerSection, SubmitButton } from "./ui";
+import { EmployerSection, SubmitButton } from "./ui";
 
 const path = "/admin/contactos";
 const api = "/operaciones/reportes-contacto";
@@ -38,24 +39,26 @@ export { EmployerErrorPage as ErrorBoundary } from "./ui";
 export default function ContactReview({ loaderData, actionData }: Route.ComponentProps) {
   const { reports, detail } = loaderData;
   return (
-    <EmployerSection title="Reportes de contacto">
-      <div className="employer-grid">
-        <section className="employer-panel">
-          <h2>Reportes recibidos</h2>
-          {reports.length ? <ul className="employer-list">
-            {reports.map((report) => <li key={report.id} className="employer-between">
-              <ActionLink variant="quiet" to={`${path}?reporte=${report.id}`}>{report.organizationName}</ActionLink>
-              <Badge tone="muted">{statuses[report.status]}</Badge>
-            </li>)}
-          </ul> : <EmptyState title="Sin reportes" description="Las conversaciones reportadas aparecerán aquí." />}
-        </section>
-        {detail && (
-          <section className="employer-panel">
-            <h2>{detail.report.organizationName}</h2>
+    <EmployerSection title="Reportes de contacto" detail={detail?.report.organizationName}
+      intro={detail ? "Revisa el motivo y los mensajes antes de registrar una decisión." : "Consulta las conversaciones reportadas y registra una resolución."}>
+      {!detail ? <Card className="editorial-panel" as="section" aria-labelledby="contact-reports-heading">
+        <h2 id="contact-reports-heading">Reportes recibidos</h2>
+        {reports.length ? <ul className="editorial-results">
+          {reports.map(report => <EditorialResult key={report.id} to={`${path}?reporte=${report.id}`}
+            label={report.organizationName} description={`Reporte #${report.id.slice(0, 8)}`}
+            status={statuses[report.status]} tone={report.status === "pending" ? "muted" : "neutral"} />)}
+        </ul> : <EmptyState title="Sin reportes" description="Las conversaciones reportadas aparecerán aquí." />}
+      </Card> : (
+        <div className="editorial-columns">
+          <Card className="employer-panel">
+            <h2>Conversación reportada</h2>
+            <Transcript thread={detail.report} messages={detail.messages} />
+          </Card>
+          <Card className="employer-panel">
+            <h2>Detalle del reporte</h2>
             <div className="te-tag-row"><Badge tone="muted">{statuses[detail.report.status]}</Badge></div>
             <p>{detail.report.reason}</p>
             {detail.report.reviewReason && <p>{detail.report.reviewReason}</p>}
-            <Transcript thread={detail.report} messages={detail.messages} />
             {actionData?.message && <Notice tone="error">{actionData.message}</Notice>}
             {detail.report.status === "pending" && (
               <Form method="post" action={`${path}?reporte=${detail.report.id}`} className="employer-form" aria-label="Resolver reporte">
@@ -67,9 +70,9 @@ export default function ContactReview({ loaderData, actionData }: Route.Componen
                 </div>
               </Form>
             )}
-          </section>
-        )}
-      </div>
+          </Card>
+        </div>
+      )}
     </EmployerSection>
   );
 }

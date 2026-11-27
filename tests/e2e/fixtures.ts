@@ -9,6 +9,7 @@ export const fixtureAccounts = {
   employer: { id: "10000000-0000-4000-8000-000000000004", email: "empresa@example.test", name: "Empresa de prueba" },
   "search-talent": { id: "10000000-0000-4000-8000-000000000005", email: "talento@example.test", name: "Talento de prueba" },
   "evaluation-talent": { id: "10000000-0000-4000-8000-000000000006", email: "evaluacion@example.test", name: "Candidata de evaluación" },
+  "public-talent": { id: "10000000-0000-4000-8000-000000000007", email: "portafolio@example.test", name: "Portafolio de prueba" },
   operator: { id: "10000000-0000-4000-8000-000000000003", email: "operacion@example.test", name: "Operación de prueba" },
 };
 

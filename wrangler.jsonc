@@ -56,6 +56,7 @@
       "d1_databases": [{
         "binding": "DB",
         "database_name": "elfrontend-talento",
+        "database_id": "9f64e3dd-79fd-414e-bab7-2058f7a16f7a",
         "migrations_dir": "migrations"
       }],
       "r2_buckets": [{

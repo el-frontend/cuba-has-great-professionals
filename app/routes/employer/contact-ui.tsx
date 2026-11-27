@@ -1,10 +1,10 @@
-import { Form, NavLink } from "react-router";
-import { Badge, EmptyState, Notice, TextAreaField } from "../../components/ui";
+import { Form } from "react-router";
+import { Card, Badge, EmptyState, Notice, TextAreaField } from "../../components/ui";
 import type { OrganizationMembership } from "../../../workers/modules/companies/organizations";
 import type { Vacancy } from "../../../workers/modules/companies/vacancies";
 import type { SearchProfile } from "../../../workers/modules/profiles/model";
 import type { Message, ThreadSummary } from "../../../workers/modules/contact/threads";
-import { ActionLink, EmployerNav, EmployerSection, FormSelect, SubmitButton } from "./ui";
+import { ActionLink, EmployerSection, FormSelect, SubmitButton } from "./ui";
 import "./contact.css";
 
 function ThreadStatus({ status }: { status: ThreadSummary["status"] }) {
@@ -45,15 +45,13 @@ export function ContactWorkspace({ organization, threads, selected, toContact, v
   const action = selected ? `${path}/${selected.thread.id}` : toContact ? `${path}?perfil=${toContact.id}` : path;
   const canReply = selected?.thread.status === "open" && selected?.thread.organizationStatus === "verified";
   return (
-    <EmployerSection title="Conversaciones"
-      header={organization ? <EmployerNav orgId={organization.id} name={organization.name} /> : (
-        <nav className="employer-nav" aria-label="Mi perfil">
-          <NavLink to="/perfil" end>Mi perfil profesional</NavLink>
-          <NavLink to="/perfil/contactos">Conversaciones</NavLink>
-        </nav>
-      )}>
+    <EmployerSection title="Conversaciones" organization={organization ?? undefined}
+      intro={selected ? "Historial de la conversación" : "Consulta tus mensajes y responde desde aquí."}
+      detail={selected ? organization ? selected.thread.professionalName : selected.thread.organizationName
+        : toContact ? `Escribir a ${toContact.displayName}` : undefined}
+      parent={toContact ? { label: "Conversaciones", to: path } : undefined}>
       <div className="employer-grid contact-workspace">
-        <section className="employer-panel">
+        <Card className="employer-panel">
           <h2>Mensajes</h2>
           {threads.length > 0 ? (
             <ul className="employer-list">
@@ -69,11 +67,11 @@ export function ContactWorkspace({ organization, threads, selected, toContact, v
           ) : <EmptyState title="Todavía no hay conversaciones"
             description={organization ? "Abre un perfil de Portafolios para escribirle a su titular." : "Aquí recibirás los mensajes de empresas verificadas."}
             action={organization?.status === "verified" && <ActionLink to={`/organizaciones/${organization.id}/talento`}>Explorar portafolios</ActionLink>} />}
-        </section>
+        </Card>
         <div className="employer-stack">
           {message && <Notice tone="error">{message}</Notice>}
           {selected && (
-            <section className="employer-panel">
+            <Card className="employer-panel">
               <div className="employer-between">
                 <h2>{organization ? selected.thread.professionalName : selected.thread.organizationName}</h2>
                 <ThreadStatus status={selected.thread.status} />
@@ -102,10 +100,10 @@ export function ContactWorkspace({ organization, threads, selected, toContact, v
                   </Form>
                 </details>
               )}
-            </section>
+            </Card>
           )}
           {toContact && (
-            <section className="employer-panel">
+            <Card className="employer-panel">
               <h2 id="contact-title">Contactar a {toContact.displayName}</h2>
               <p className="employer-meta">{toContact.primaryRole}</p>
               {toContact.contactAllowed ? (
@@ -119,7 +117,7 @@ export function ContactWorkspace({ organization, threads, selected, toContact, v
                   <SubmitButton name="intent" value="start">Enviar mensaje</SubmitButton>
                 </Form>
               ) : <Notice>El profesional tiene el contacto pausado.</Notice>}
-            </section>
+            </Card>
           )}
         </div>
       </div>

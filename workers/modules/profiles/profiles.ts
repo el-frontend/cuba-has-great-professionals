@@ -1,3 +1,4 @@
+import { portfolioAfterSave } from "./portfolio-review.ts";
 import {
   activeOwner,
   conflict,
@@ -18,6 +19,7 @@ type Row = {
   data_json: string;
   visibility: ProfileFields["visibility"];
   contact_allowed: number;
+  public_portfolio_at: string | null;
 };
 const draft = (row: Row): ProfileDraft => ({
   ...(JSON.parse(row.data_json) as ProfileFields),
@@ -25,6 +27,7 @@ const draft = (row: Row): ProfileDraft => ({
   revision: row.revision,
   visibility: row.visibility,
   contactAllowed: !!row.contact_allowed,
+  publishPublic: row.visibility === "visible" && !!row.public_portfolio_at,
 });
 export async function readOwnProfile(env: Env, userId: string): Promise<ProfileDraft | null> {
   const row = await env.DB.prepare(
@@ -44,13 +47,17 @@ export async function saveOwnProfile(
   const expectedId = revision === 0 ? null : requireProfileId(input?.expectedProfileId);
   if (revision === 0 && input?.expectedProfileId != null) throw conflict();
   const p = validated(input);
+  if (input.publishPublic === true && p.visibility !== "visible")
+    throw invalid("Activa la visibilidad del perfil antes de publicar tu portafolio.");
+  const { publishPublic: _legacy, ...profileData } = p;
+  const withdraw = p.visibility !== "visible" || input.publishPublic === false;
   const nonce = crypto.randomUUID(),
     id = crypto.randomUUID(),
     now = new Date().toISOString();
   const values = [
     p.visibility,
     Number(p.contactAllowed),
-    JSON.stringify(p),
+    JSON.stringify(profileData),
     JSON.stringify(filters(p)),
     nonce,
     now,
@@ -64,11 +71,19 @@ export async function saveOwnProfile(
     ON CONFLICT(user_id) DO NOTHING RETURNING *`,
         ).bind(id, userId, ...values, now, userId)
       : env.DB.prepare(
-          `UPDATE professional_profile SET revision=revision+1,visibility=?,contact_allowed=?,data_json=?,filters_json=?,mutation_id=?,updated_at=?
+          `UPDATE professional_profile SET revision=revision+1,visibility=?,contact_allowed=?,data_json=?,filters_json=?,mutation_id=?,updated_at=?,
+      public_portfolio_at=CASE WHEN ? THEN NULL ELSE public_portfolio_at END
       WHERE user_id=? AND id=? AND revision=? AND removal_id IS NULL AND ${activeOwner} RETURNING *`,
-        ).bind(...values, userId, expectedId, revision);
+        ).bind(
+          ...values,
+          Number(withdraw),
+          userId,
+          expectedId,
+          revision,
+        );
   const [updated] = await env.DB.batch<Row>([
     write,
+    ...(revision > 0 ? portfolioAfterSave(env, userId, nonce, withdraw, now) : []),
     env.DB.prepare(
       `INSERT INTO audit_event(id,actor_id,action,entity_type,entity_id,at)
        SELECT ?,user_id,'profile.minimum_reached','profile',id,? FROM professional_profile p

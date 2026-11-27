@@ -1,23 +1,45 @@
-/* Include the theme once. Portaled elements carry the token scope with them. */
-.talento-ui, .te-layer, .te-backdrop {
-  --te-ink: #19382d;
-  --te-muted: #496053;
-  --te-paper: #f2f4eb;
-  --te-surface: #fffef8;
-  --te-line: #d1dacd;
-  --te-control-line: #84988a;
-  --te-forest: #153e30;
-  --te-lime: #e6f6a9;
-  --te-focus: #3c6d40;
+/* Editorial tokens are shared by the site and portaled shadcn/ui components. */
+:root {
+  --ink: #192d25;
+  --muted: #4e5e53;
+  --forest: #235442;
+  --forest-hover: #193d30;
+  --paper: #f9f7ef;
+  --surface: #fffef8;
+  --linen: #eeeae0;
+  --lime: #e4eadf;
+  --rule: #d4d7ca;
+  --control-rule: #78887b;
+  --focus: #235442;
+  --radius: 0.3rem;
+  --heading-font: Georgia, "Times New Roman", serif;
+  --body-font: Outfit, system-ui, sans-serif;
+  --te-ink: var(--ink);
+  --te-muted: var(--muted);
+  --te-paper: var(--paper);
+  --te-surface: var(--surface);
+  --te-line: var(--rule);
+  --te-control-line: var(--control-rule);
+  --te-forest: var(--forest);
+  --te-lime: var(--lime);
+  --te-focus: var(--focus);
   --te-error: #9a3829;
-  --te-radius: 12px;
-  --te-heading: Georgia, "Times New Roman", serif;
-  --te-body: "Avenir Next", Avenir, system-ui, sans-serif;
-  font-family: var(--te-body);
-  color: var(--te-ink);
+  --te-radius: var(--radius);
+  --te-heading: var(--heading-font);
+  --te-body: var(--body-font);
 }
-.talento-ui *, .te-layer * { box-sizing: border-box; }
-.te-button, .te-control { font: inherit; color: inherit; min-height: 46px; }
+
+:where(.talento-ui, .te-layer) { color: var(--te-ink); }
+
+:where([data-slot="card"]) {
+  min-inline-size: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.te-button, .te-control { font: inherit; min-height: 46px; }
+.te-control { color: var(--te-ink); }
 .te-button {
   display: inline-flex;
   justify-content: center;
@@ -33,7 +55,7 @@
   text-decoration: none;
   cursor: pointer;
 }
-.te-button:not(:disabled):hover { background: #235544; }
+.te-button:not(:disabled):hover { background: var(--forest-hover); }
 .te-button[data-variant="secondary"], .te-button[data-variant="icon"] {
   color: var(--te-ink);
   background: var(--te-surface);
@@ -43,13 +65,14 @@
 .te-button[data-variant="icon"] { width: 46px; padding-inline: 0; flex: 0 0 46px; }
 .te-button:not(:disabled):is([data-variant="secondary"], [data-variant="icon"], [data-variant="quiet"]):hover { background: #e9eee0; }
 .te-button[aria-pressed="true"] { background: var(--te-lime); color: var(--te-forest); border-color: #a1b66f; }
-.te-button:disabled { cursor: not-allowed; background: #e8ece4; color: #5f6b61; border-color: var(--te-line); }
-:where(.talento-ui, .te-layer) :where(button, a, input, textarea):focus-visible {
+.te-button:is(:disabled,[data-disabled]) { cursor: not-allowed; background: #e8ece4; color: #5f6b61; border-color: var(--te-line); }
+:where(.te-button, .te-control, .te-layer :is(button, a, input, textarea)):focus-visible {
   outline: 2px solid var(--te-focus);
   outline-offset: 3px;
 }
 .te-field { display: grid; gap: 7px; align-content: start; min-width: 0; }
-.te-field label { font-size: .8125rem; font-weight: 750; }
+.te-field label { font-size: .9rem; font-weight: 630; }
+.te-field[data-required="true"] label::after { content: " *" / ""; color: var(--te-error); }
 .te-field-feedback { color: var(--te-muted); font-size: .8125rem; line-height: 1.5; }
 .te-field-feedback[data-error="true"] { color: var(--te-error); }
 .te-control {
@@ -61,7 +84,7 @@
 }
 .te-control:hover:not(:disabled) { border-color: var(--te-forest); }
 .te-control:is([aria-invalid="true"], [data-invalid="true"]) { border-color: var(--te-error); }
-.te-control:disabled, .te-combobox:has(input:disabled) { color: #5f6b61; background: #e8ece4; cursor: not-allowed; }
+.te-control:is(:disabled, [data-disabled]), .te-combobox:has(input:disabled) { color: #5f6b61; background: #e8ece4; cursor: not-allowed; }
 .te-select {
   display: flex;
   align-items: center;
@@ -70,6 +93,20 @@
   gap: 10px;
   padding: 8px 12px;
   cursor: pointer;
+}
+.te-select-native { padding: 8px 12px; }
+
+@supports (appearance: base-select) {
+  .te-select-native,
+  .te-select-native::picker(select) { appearance: base-select; }
+  .te-select-native::picker(select) {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .te-select-native option { padding: .55rem .75rem; }
+  .te-select-native option:checked { background: var(--lime); }
 }
 .te-select-value { min-width: 0; overflow-wrap: anywhere; }
 .te-select[data-placeholder] .te-select-value, .te-control::placeholder, .te-combobox input::placeholder { color: var(--te-muted); opacity: 1; }
@@ -106,10 +143,10 @@
 .te-dropdown-position { z-index: 65; }
 .te-dropdown {
   box-sizing: border-box;
-  width: min(max(var(--anchor-width, 0px), 12rem), calc(100vw - 24px));
+  inline-size: min(max(var(--anchor-width, 0px), 12rem), var(--available-width, calc(100vw - 24px)));
   padding: 5px;
   border: 1px solid var(--te-line);
-  border-radius: 14px;
+  border-radius: calc(var(--radius) + 2px);
   background: var(--te-surface);
   box-shadow: 0 14px 34px #152e2230, 0 3px 7px #152e2214;
 }
@@ -121,13 +158,13 @@
   gap: 12px;
   min-height: 44px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 6px 10px;
   font-size: .875rem;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.te-option[data-selected] { font-weight: 750; background: #eff5de; }
+.te-option[data-selected] { font-weight: 700; background: var(--lime); }
 .te-option[data-highlighted] { border-color: #a2b797; background: #e5edda; outline: none; }
 .te-option[data-disabled] { color: #5f6b61; cursor: not-allowed; }
 .te-no-options { padding: 8px 10px; color: var(--te-muted); line-height: 1.5; font-size: .875rem; }

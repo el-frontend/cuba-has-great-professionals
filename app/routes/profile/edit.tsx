@@ -1,3 +1,4 @@
+import { Button, ButtonLink } from "../../components/ui";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { cvState } from "../../../workers/modules/profiles/cv";
@@ -120,7 +121,11 @@ export default function Edit({ loaderData }: Route.ComponentProps) {
     }
   }
   return (
-    <ProfilePage title="Mi perfil profesional">
+    <ProfilePage title="Mi perfil profesional" intro="Actualiza tu experiencia y elige qué compartes."
+      actions={draft.expectedProfileId && !removing ? <div className="profile-actions">
+        <ButtonLink to="/perfil/vista-previa">Vista previa</ButtonLink>
+        <ButtonLink to="/perfil/portafolio" variant="primary">Gestionar portafolio</ButtonLink>
+      </div> : undefined}>
       {removing ? (
         <p>
           Tu solicitud de eliminación está en curso. <Link to="/perfil/privacidad">Ver solicitud</Link>
@@ -128,6 +133,7 @@ export default function Edit({ loaderData }: Route.ComponentProps) {
       ) : (
         <>
           <form
+            className="profile-editor"
             method="post"
             onSubmit={(e) => {
               e.preventDefault();
@@ -160,16 +166,16 @@ export default function Edit({ loaderData }: Route.ComponentProps) {
                     </dl>
                   </details>
                   <div className="profile-actions">
-                    <button
+                    <Button
                       type="button"
                       onClick={() =>
                         save({ ...draft, revision: conflict.revision, expectedProfileId: conflict.id })
                       }
                     >
                       Guardar mi borrador sobre esta revisión
-                    </button>
-                    <button
-                      className="secondary"
+                    </Button>
+                    <Button
+                      variant="secondary"
                       type="button"
                       onClick={() => {
                         setDraft(toEditor(conflict));
@@ -182,14 +188,14 @@ export default function Edit({ loaderData }: Route.ComponentProps) {
                       }}
                     >
                       Usar la versión guardada
-                    </button>
+                    </Button>
                   </div>
                 </section>
               )}
               {!conflict && (
-                <button disabled={busy} type="submit">
+                <Button disabled={busy} type="submit">
                   {busy ? "Guardando…" : "Guardar perfil"}
-                </button>
+                </Button>
               )}
             </fieldset>
           </form>
@@ -199,6 +205,7 @@ export default function Edit({ loaderData }: Route.ComponentProps) {
             </p>
           )}
           {message && <p role="status">{message}</p>}
+
           <CvEditor
             key={scope + (draft.expectedProfileId ?? "")}
             scope={scope}

@@ -5,8 +5,10 @@ import operations from "../../migrations/0003_operations.sql?raw";
 import profiles from "../../migrations/0020_profiles.sql?raw";
 import documents from "../../migrations/0021_profile_documents.sql?raw";
 import privacy from "../../migrations/0022_profile_privacy.sql?raw";
+import portfolios from "../../migrations/0023_public_portfolios.sql?raw";
+import portfolioReviews from "../../migrations/0046_portfolio_review.sql?raw";
 export async function migrate() {
-  for (const migration of [auth, platform, operations, profiles, documents, privacy]) {
+  for (const migration of [auth, platform, operations, profiles, documents, privacy, portfolios, portfolioReviews]) {
     await env.DB.batch(
       migration
         .split(";")

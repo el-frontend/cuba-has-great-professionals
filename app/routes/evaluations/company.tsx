@@ -5,7 +5,7 @@ import type { OrganizationMembership } from "../../../workers/modules/companies/
 import type { Vacancy } from "../../../workers/modules/companies/vacancies";
 import type { SearchProfile } from "../../../workers/modules/profiles/model";
 import type { Route } from "./+types/company";
-import { ActionLink, EmployerNav, FormSelect, SubmitButton } from "../employer/ui";
+import { ActionLink, FormSelect, SubmitButton } from "../employer/ui";
 import { api, apiError, command, evaluationHeaders, fail, field, form, lines, next, optional, session, view } from "./shared.server";
 import { Actions, CaseList, DecisionForm, ErrorNotice, EvaluationFrame, InterviewDetails, outcomeOptions, Panel, participationLabels, Proposal, PublishedReport } from "./ui";
 import type { Billing, CompanyCase, Interview, Receipt, Report } from "./types";
@@ -135,8 +135,7 @@ export default function CompanyEvaluation({ loaderData, actionData }: Route.Comp
     if (mode !== "case") return;
     try { sessionStorage.removeItem(storageKey); } catch { /* La lectura del caso no depende del almacenamiento. */ }
   }, [mode, storageKey]);
-  const nav = <EmployerNav orgId={organization.id} name={organization.name} />;
-  if (mode === "list") return <EvaluationFrame title="Evaluaciones" subtitle={organization.name} nav={nav} single>
+  if (mode === "list") return <EvaluationFrame title="Evaluaciones" subtitle={organization.name} organization={organization} single>
     <Panel title="Solicitudes de la empresa">
       <CaseList base={base} items={loaderData.items.map((item) => ({
         ...item, vacancyTitle: item.vacancy.title, candidateName: item.candidate.name,
@@ -146,7 +145,7 @@ export default function CompanyEvaluation({ loaderData, actionData }: Route.Comp
     </Panel>
   </EvaluationFrame>;
   if (mode === "new") return <EvaluationFrame title="Nueva evaluación"
-    subtitle="Pide a ElFrontend una entrevista y una recomendación para una vacante." nav={nav} single>
+    subtitle="Pide a ElFrontend una entrevista y una recomendación para una vacante." organization={organization} single>
     <ErrorNotice message={actionData?.message} />
     <Panel title="Datos de la solicitud">
       {loaderData.vacancies.length === 0 ? <EmptyState title="Hace falta una vacante activa"
@@ -162,7 +161,7 @@ export default function CompanyEvaluation({ loaderData, actionData }: Route.Comp
   const canApprove = open && !["declined", "withdrawn"].includes(item.participation);
   const owner = item.role === "owner";
   return <EvaluationFrame title={item.candidate.name ? `Evaluación de ${item.candidate.name}` : "Evaluación de candidato externo"}
-    subtitle={`${item.vacancy.title} · ${item.companyName}`} item={item} billing={billing} interview={interview} nav={nav}>
+    subtitle={`${item.vacancy.title} · ${item.companyName}`} item={item} billing={billing} interview={interview} organization={organization}>
     <ErrorNotice message={actionData?.message} />
     {report ? <>
       <PublishedReport report={report} item={item} />

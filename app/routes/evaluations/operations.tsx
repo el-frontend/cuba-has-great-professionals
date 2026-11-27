@@ -241,11 +241,10 @@ function MaterialList({ item, materials }: { item: BusinessCase; materials: Mate
 }
 
 export default function OperationsEvaluation({ loaderData, actionData }: Route.ComponentProps) {
-  const nav = <ActionLink variant="quiet" to={base}>Volver a Evaluaciones</ActionLink>;
   if (loaderData.mode === "list") return <EvaluationFrame title="Evaluaciones de ElFrontend" single>
     <Panel title="Cola de evaluaciones"><CaseList base={base} items={loaderData.items} /></Panel>
   </EvaluationFrame>;
-  if (loaderData.mode === "queue") return <EvaluationFrame title="Solicitud por asignar" nav={nav} single>
+  if (loaderData.mode === "queue") return <EvaluationFrame title="Solicitud por asignar" single>
     <ErrorNotice message={actionData?.message} />
     {loaderData.selected ? <Panel title={loaderData.selected.vacancyTitle}>
       <p>{loaderData.selected.companyName}</p>
@@ -256,7 +255,7 @@ export default function OperationsEvaluation({ loaderData, actionData }: Route.C
   const open = item.caseStatus === "open";
   const ready = open && item.participation === "accepted" && billing.payment?.status === "paid";
   return <EvaluationFrame title={item.candidate.name ? `Evaluación de ${item.candidate.name}` : "Evaluación de candidato externo"}
-    subtitle={`${item.vacancy.title} · ${item.companyName}`} item={item} billing={billing} interview={interview} nav={nav}>
+    subtitle={`${item.vacancy.title} · ${item.companyName}`} item={item} billing={billing} interview={interview}>
     <ErrorNotice message={actionData?.message} />
     {report.published && <PublishedReport report={report.published} item={item} />}
     {report.internalNotes && item.caseStatus === "delivered" && <Panel title="Notas internas"><p>{report.internalNotes}</p></Panel>}

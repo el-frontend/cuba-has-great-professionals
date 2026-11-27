@@ -9,7 +9,7 @@ import {
   createOrganizationInvite,
   reviewOrganization,
 } from "../../workers/modules/companies/organizations.ts";
-import { createDirectoryCompany, publishDirectoryCompany } from "../../workers/modules/directory/contributions.ts";
+import { approveDirectoryModality, createDirectoryCompany, publishDirectoryCompany } from "../../workers/modules/directory/contributions.ts";
 import { createOperator, createUser, draft, env, migrateDirectory, resetDirectory, reviewed } from "../directory/fixtures.ts";
 
 vi.mock("../../workers/auth/actor.ts", { spy: true });
@@ -110,6 +110,7 @@ it("solo une una ficha pública después de que el operador la verifica", async 
   const decision = { status: "verified", reason: "Dominio revisado", revision: 0, directoryId: directory.id };
   await expect(reviewOrganization(env, owner, company.id, decision)).rejects.toMatchObject({ status: 403 });
   await expect(reviewOrganization(env, operator, company.id, decision)).rejects.toMatchObject({ status: 400 });
+  await approveDirectoryModality(env, operator, directory.id, directory.revision, "remote_cuba", reviewed);
   await publishDirectoryCompany(env, operator, directory.id, directory.revision, reviewed);
   expect(await reviewOrganization(env, operator, company.id, decision)).toMatchObject({ directoryId: directory.id });
 });

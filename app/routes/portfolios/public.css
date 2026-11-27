@@ -1,0 +1,246 @@
+.talent-public {
+  --public-ink: var(--ink);
+  --public-muted: var(--muted);
+  --public-paper: var(--paper);
+  --public-aqua: var(--lime);
+  --public-line: var(--rule);
+  --public-action: var(--forest);
+  --public-display: var(--heading-font);
+  background: var(--public-paper);
+  color: var(--public-ink);
+  padding-block-end: clamp(3rem, 7vw, 6rem);
+}
+
+.public-shell {
+  inline-size: min(74rem, calc(100% - 2 * clamp(1.125rem, 5vw, 5rem)));
+  margin-inline: auto;
+}
+
+.talent-public :is(h1, h2, h3, dd) {
+  font-family: var(--public-display);
+  margin: 0;
+  line-height: 1.06;
+  overflow-wrap: anywhere;
+}
+
+.talent-public p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.talent-public :is(a, p, li) {
+  overflow-wrap: anywhere;
+}
+
+.public-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.35rem;
+}
+
+.public-text-link {
+  min-block-size: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.public-text-link {
+  color: var(--public-action);
+  text-underline-offset: 0.25em;
+}
+
+.public-text-link:hover {
+  text-decoration-thickness: 0.15em;
+}
+
+.public-section {
+  padding-block-start: clamp(2.5rem, 6vw, 5rem);
+}
+
+.public-page-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.9rem 2rem;
+  margin-block-end: 1.45rem;
+  padding-block-end: 1.2rem;
+  border-block-end: 1px solid var(--forest);
+}
+
+.public-page-header h1,
+.public-profile-header h1 {
+  font-size: clamp(2.75rem, 1.6rem + 4vw, 5.4rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.public-page-header p,
+.public-profile-header p {
+  color: var(--public-muted);
+  margin-block-start: 0.75rem;
+}
+
+.public-portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.9rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.public-portfolio-card {
+  display: grid;
+  align-content: start;
+  gap: .65rem;
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--public-line);
+  border-radius: 0;
+  padding-block: .9rem;
+}
+
+.public-card-identity {
+  display: flex;
+  align-items: start;
+  gap: 0.8rem;
+}
+
+.public-card-identity > div {
+  min-inline-size: 0;
+}
+
+.public-card-identity h3 {
+  font-size: 1.33rem;
+  font-weight: 400;
+}
+
+.public-card-identity h3 a {
+  text-decoration-color: var(--public-line);
+}
+
+.public-card-identity h3 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.public-card-identity p {
+  margin-block-start: 0.2rem;
+  color: var(--public-muted);
+  font-size: 0.91rem;
+}
+
+.public-initials {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 2.65rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--public-aqua);
+  color: var(--public-action);
+  font-family: var(--public-display);
+  font-weight: 720;
+}
+
+.public-card-project {
+  margin-inline-start: 3.45rem;
+  font-weight: 600;
+}
+
+.public-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.public-portfolio-card .public-skills { margin-inline-start: 3.45rem; }
+
+.public-skills li {
+  background: var(--lime);
+  color: #314c43;
+  border-radius: 0.25rem;
+  padding: 0.17rem 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.public-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--public-line);
+  border-inline-start: 4px solid var(--public-action);
+  padding: clamp(1rem, 3vw, 1.55rem);
+}
+
+.public-empty h3 {
+  font-size: 1.2rem;
+}
+
+.public-empty p {
+  color: var(--public-muted);
+  margin-block-start: 0.4rem;
+}
+
+.public-pagination,
+.public-profile-projects,
+.public-profile-links {
+  margin-block-start: 2rem;
+}
+
+.public-profile {
+  max-inline-size: 66rem;
+}
+
+.public-profile-header {
+  margin-block-start: 1rem;
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--public-line);
+}
+
+.public-profile :is(.public-profile-header, .public-profile-projects) .public-skills {
+  margin-block-start: 1rem;
+}
+
+.public-profile-projects > ul,
+.public-profile-links > ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.public-profile-projects > ul > li {
+  padding-block: 1rem;
+  border: 0;
+  background: transparent;
+  border-block-end: 1px solid var(--public-line);
+}
+
+.public-profile-projects p {
+  margin-block-start: 0.5rem;
+  max-inline-size: 68ch;
+  white-space: pre-wrap;
+}
+
+.public-profile-projects h2,
+.public-profile-links h2 { font-weight: 400; }
+.public-profile-links { align-self: start; padding: 1.1rem; background: var(--linen); }
+
+@media (min-width: 47rem) {
+  .public-profile-content[data-with-links="true"] {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(13rem, 1fr);
+    align-items: start;
+    gap: clamp(1.25rem, 5vw, 3rem);
+  }
+}

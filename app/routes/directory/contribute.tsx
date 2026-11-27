@@ -1,8 +1,10 @@
+import { PageTrail } from "../../components/editorial/navigation";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { data, Link, redirect } from "react-router";
 import { isTrustedAuthOrigin } from "../../../workers/auth/auth";
 import { submitAnonymousContribution } from "../../../workers/modules/directory/contributions";
 import { DirectoryError } from "../../../workers/modules/directory/directory";
+import { Button, Card, SelectField } from "../../components/ui";
 import { cloudflareContext } from "../../worker-context.server";
 import { readDirectoryForm } from "./forms.server";
 import type { Route } from "./+types/contribute";
@@ -133,7 +135,7 @@ export default function DirectoryContribution({ loaderData, actionData }: Route.
   return (
     <section className="shell directory directory-narrow">
       <title>Aportar una referencia | ElFrontend Talento</title>
-      <Link className="directory-back" to="/empresas">Volver al directorio</Link>
+      <PageTrail title="Aportar una referencia" />
       <header className="directory-heading">
         <div>
           <h1>Aportar una referencia</h1>
@@ -141,10 +143,10 @@ export default function DirectoryContribution({ loaderData, actionData }: Route.
         </div>
       </header>
       {received ? (
-        <div className="directory-card">
-          <p className="directory-notice" role="status" tabIndex={-1} ref={status}>Recibimos tu aporte. Gracias por compartirlo.</p>
+        <Card as="div" className="directory-card">
+          <p className="directory-notice" role="status" tabIndex={-1} ref={status}>Recibimos tu aporte. Está pendiente de revisión.</p>
           <a className="directory-button directory-secondary" href="/aportar">Enviar otro aporte</a>
-        </div>
+        </Card>
       ) : (
         <form className="directory-form directory-card" action="/aportar" method="post" onSubmit={send} aria-label="Aportar una referencia">
           {message && <p className="directory-alert" role="alert" tabIndex={-1} ref={alert}>{message}</p>}
@@ -153,11 +155,9 @@ export default function DirectoryContribution({ loaderData, actionData }: Route.
             <input name="companyName" required maxLength={120} autoComplete="organization" value={draft.companyName}
               onChange={(event) => change("companyName", event.target.value)} />
           </label>
-          <label>Modalidad
-            <select name="kind" value={draft.kind} required onChange={(event) => change("kind", event.target.value)}>
-              {Object.entries(modalityLabels).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
-            </select>
-          </label>
+          <SelectField label="Modalidad" name="kind" value={draft.kind} required
+            onChange={(value) => change("kind", value ?? "")}
+            options={Object.entries(modalityLabels).map(([value, label]) => ({ value, label }))} />
           <fieldset className="directory-form">
             <legend>Referencia o explicación</legend>
             <p id="aportar-fuente">Completa al menos uno de estos campos.</p>
@@ -174,11 +174,11 @@ export default function DirectoryContribution({ loaderData, actionData }: Route.
             <input name="followUpEmail" type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={254} />
           </label>
           <div className="directory-actions">
-            <button type="submit" disabled={pending}>{pending ? "Enviando…" : "Enviar aporte"}</button>
+            <Button type="submit" disabled={pending}>{pending ? "Enviando…" : "Enviar aporte"}</Button>
             {conflict && (
-              <button className="directory-secondary" type="submit" name="intent" value="fresh" formNoValidate>
+              <Button variant="secondary" type="submit" name="intent" value="fresh" formNoValidate>
                 Preparar un aporte nuevo
-              </button>
+              </Button>
             )}
           </div>
         </form>

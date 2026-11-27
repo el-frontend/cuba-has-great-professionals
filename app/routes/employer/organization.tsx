@@ -1,9 +1,9 @@
 import { data, Form, redirect } from "react-router";
 import type { OrganizationInvite, OrganizationMember, OrganizationMembership } from "../../../workers/modules/companies/organizations";
-import { Notice, TextField } from "../../components/ui";
+import { Card, Notice, TextField } from "../../components/ui";
 import type { Route } from "./+types/organization";
 import { employerApi, employerError, employerForm, employerSession, formValue, organizationApiPath, privateHeaders } from "./shared.server";
-import { ActionLink, EmployerNav, EmployerSection, OrganizationBadge, SubmitButton } from "./ui";
+import { ActionLink, EmployerSection, OrganizationBadge, SubmitButton } from "./ui";
 
 type Members = { members: OrganizationMember[]; invitations: OrganizationInvite[] };
 
@@ -47,18 +47,14 @@ export default function OrganizationRoute({ loaderData, actionData }: Route.Comp
   const { organization, team, invited } = loaderData;
   const path = `/organizaciones/${organization.id}`;
   return (
-    <EmployerSection title={organization.name}
-      header={organization.status === "verified"
-        ? <EmployerNav orgId={organization.id} name={organization.name} />
-        : <div className="te-tag-row">
-          <ActionLink variant="quiet" to="/organizaciones">Mis organizaciones</ActionLink>
-          {organization.status === "suspended" && <ActionLink to={`${path}/contactos`}>Historial de conversaciones</ActionLink>}
-        </div>}>
+    <EmployerSection title={organization.name} organization={organization}
+      intro="Gestiona tu equipo de contratación y sus oportunidades."
+      actions={organization.status === "verified" ? <ActionLink variant="primary" to={`${path}/talento`}>Explorar portafolios</ActionLink> : undefined}>
       <div className="employer-stack">
         {actionData?.message && <Notice tone="error">{actionData.message}</Notice>}
         {invited && <Notice tone="success">Registramos la invitación y programamos el aviso por correo.</Notice>}
         <div className="employer-grid">
-          <section className="employer-panel">
+          <Card className="employer-panel">
             <div className="employer-between"><h2>Verificación</h2><OrganizationBadge status={organization.status} /></div>
             {organization.status === "pending" && <p>ElFrontend está revisando el dominio y la relación de tu cuenta con la empresa.</p>}
             {organization.reviewReason && <p>{organization.reviewReason}</p>}
@@ -77,13 +73,12 @@ export default function OrganizationRoute({ loaderData, actionData }: Route.Comp
             </dl>
             {organization.status === "verified" && (
               <div className="te-tag-row">
-                <ActionLink variant="primary" to={`${path}/talento`}>Explorar portafolios</ActionLink>
                 <ActionLink to={`${path}/vacantes`}>Gestionar vacantes</ActionLink>
               </div>
             )}
-          </section>
+          </Card>
           {team && (
-            <section className="employer-panel">
+            <Card className="employer-panel">
               <h2>Equipo</h2>
               <ul className="employer-list">
                 {team.members.map((member) => (
@@ -112,7 +107,7 @@ export default function OrganizationRoute({ loaderData, actionData }: Route.Comp
                   <SubmitButton name="intent" value="invite">Invitar reclutador</SubmitButton>
                 </Form>
               )}
-            </section>
+            </Card>
           )}
         </div>
       </div>

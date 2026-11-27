@@ -1,10 +1,10 @@
 import { data, Form, redirect } from "react-router";
-import { Badge, EmptyState, Notice, TextAreaField, TextField } from "../../components/ui";
+import { Card, Badge, EmptyState, Notice, TextAreaField, TextField } from "../../components/ui";
 import type { OrganizationMembership } from "../../../workers/modules/companies/organizations";
 import type { Vacancy } from "../../../workers/modules/companies/vacancies";
 import type { Route } from "./+types/vacancies";
 import { employerApi, employerError, employerForm, employerSession, formValue, organizationApiPath, privateHeaders } from "./shared.server";
-import { ActionLink, EmployerNav, EmployerSection, FormSelect, levelOptions, languageOptions, modalityOptions, SubmitButton } from "./ui";
+import { ActionLink, EmployerSection, FormSelect, levelOptions, languageOptions, modalityOptions, SubmitButton } from "./ui";
 
 export async function loader(args: Route.LoaderArgs) {
   await employerSession(args);
@@ -80,9 +80,9 @@ export default function Vacancies({ loaderData, actionData }: Route.ComponentPro
 
   return (
     <EmployerSection title="Vacantes" intro="Guarda un borrador y activa la vacante cuando sus requisitos estén completos."
-      header={<EmployerNav orgId={organization.id} name={organization.name} />}>
+      organization={organization} detail={selected?.title}>
       <div className="employer-grid">
-        <section className="employer-panel">
+        <Card className="employer-panel">
           <div className="employer-between"><h2>Tus vacantes</h2><ActionLink to={base}>Nueva vacante</ActionLink></div>
           {items.length ? (
             <ul className="employer-list">
@@ -94,8 +94,8 @@ export default function Vacancies({ loaderData, actionData }: Route.ComponentPro
               </li>)}
             </ul>
           ) : <EmptyState title="Todavía no tienes vacantes" description="Completa los datos del puesto para empezar." />}
-        </section>
-        <section className="employer-panel">
+        </Card>
+        <Card className="employer-panel">
           <div className="employer-between"><h2 id="vacancy-editor">{selected ? "Editar vacante" : "Nueva vacante"}</h2>
             {selected?.status === "active" && <ActionLink to={`/organizaciones/${organization.id}/evaluaciones?nueva=1&vacante=${selected.id}`}>Solicitar evaluación</ActionLink>}
           </div>
@@ -126,7 +126,7 @@ export default function Vacancies({ loaderData, actionData }: Route.ComponentPro
               <SubmitButton name="intent" value="active">{selected?.status === "active" ? "Guardar activa" : "Activar vacante"}</SubmitButton>
             </div>
           </Form>
-        </section>
+        </Card>
       </div>
     </EmployerSection>
   );

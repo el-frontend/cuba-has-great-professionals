@@ -1,4 +1,6 @@
-import { data, Link } from "react-router";
+import { PageTrail } from "../../components/editorial/navigation";
+import { data } from "react-router";
+import { Card } from "../../components/ui/card";
 import { readPublishedCompanyBySlug } from "../../../workers/modules/directory/directory";
 import { cloudflareContext } from "../../worker-context.server";
 import type { Route } from "./+types/company";
@@ -17,8 +19,8 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 export default function DirectoryCompany({ loaderData: company }: Route.ComponentProps) {
   return (
     <article className="shell directory">
-      <title>{company.name} | ElFrontend Talento</title>
-      <Link className="directory-back" to="/empresas">Volver al directorio</Link>
+      <title>{`${company.name} | ElFrontend Talento`}</title>
+      <PageTrail title={company.name} />
       <header className="directory-heading">
         <div>
           <h1>{company.name}</h1>
@@ -30,7 +32,7 @@ export default function DirectoryCompany({ loaderData: company }: Route.Componen
         </div>
       </header>
       {company.modalities.map((modality) => (
-        <section className="directory-card" key={modality.kind}>
+        <Card className="directory-card" key={modality.kind}>
           <h2>{modalityLabels[modality.kind]}</h2>
           <p className="directory-basis">{modality.basis === "declared" ? "Disposición declarada" : "Antecedente de contratación"}</p>
           <dl className="directory-details">
@@ -50,7 +52,7 @@ export default function DirectoryCompany({ loaderData: company }: Route.Componen
               </ul>
             </>
           )}
-        </section>
+        </Card>
       ))}
     </article>
   );

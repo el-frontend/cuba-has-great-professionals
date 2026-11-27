@@ -1,10 +1,10 @@
 .profile-page {
-  max-width: 62rem;
+  max-width: 69rem;
   padding-block: clamp(1.5rem, 5vw, 4rem);
 }
 .profile-page h1,
 .profile-page h2 {
-  font-family: Georgia, serif;
+  font-family: var(--heading-font);
   font-weight: 400;
   letter-spacing: -0.035em;
   line-height: 1.12;
@@ -17,21 +17,11 @@
   font-size: clamp(1.6rem, 4vw, 2.25rem);
   margin: 0.35em 0 0.6em;
 }
-.profile-tabs,
 .profile-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem 1.2rem;
   align-items: center;
-}
-.profile-tabs {
-  border-block: 1px solid var(--rule);
-  padding: 0.85rem 0;
-  margin-bottom: 1.5rem;
-}
-.profile-tabs [aria-current="page"] {
-  font-weight: 700;
-  text-decoration-thickness: 2px;
 }
 .profile-page fieldset,
 .profile-section {
@@ -43,19 +33,19 @@
 }
 .profile-page legend {
   padding-right: 0.8rem;
-  font-weight: 650;
-  font-size: 1.2rem;
+  font: 400 1.45rem/1.25 var(--heading-font);
 }
-.profile-page label {
+.profile-page label:not(.te-field label) {
   display: grid;
   gap: 0.25rem;
   margin-bottom: 0.85rem;
 }
-.profile-page :is(input:not([type="checkbox"]), textarea, select) {
+.profile-page :is(input:not([type="checkbox"], [type="hidden"], [aria-hidden="true"], .te-control), textarea:not(.te-control)) {
   font: inherit;
   color: var(--ink);
-  border: 1px solid #778d7d;
-  background: #fcfdf8;
+  border: 1px solid var(--control-rule);
+  background: var(--surface);
+  min-height: 2.9rem;
   padding: 0.55rem 0.7rem;
   border-radius: 0.25rem;
   width: 100%;
@@ -66,24 +56,8 @@
   min-height: 5rem;
   resize: vertical;
 }
-.profile-page button {
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  color: white;
-  background: var(--forest);
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--forest);
-  border-radius: 0.25rem;
-}
-.profile-page button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.profile-page button.secondary {
-  color: var(--forest);
-  background: transparent;
-}
+.profile-page .te-field { margin-block-end: .85rem; }
+
 .profile-page label.check {
   display: flex;
   align-items: baseline;
@@ -96,6 +70,8 @@
 }
 .profile-card {
   border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
   padding: 1rem;
   margin: 0.75rem 0;
   overflow-wrap: anywhere;
@@ -112,3 +88,30 @@
 .profile-page dd {
   margin: 0 0 0.5rem;
 }
+
+.portfolio-review-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: .8rem;
+}
+
+.portfolio-review-compare > :first-child { background: #f1f6e9; }
+.portfolio-review-compare .profile-card { margin: 0; }
+
+.profile-editor fieldset fieldset {
+  border: 1px solid var(--rule);
+  border-radius: .875rem;
+  background: var(--surface);
+  padding: clamp(.95rem, 2vw, 1.55rem);
+}
+
+.portfolio-current {
+  background: #e8efe1;
+  border: 1px solid #d4e0d0;
+  border-radius: .875rem;
+  padding: clamp(.95rem, 2vw, 1.55rem);
+}
+
+.portfolio-current p { margin-block: .38rem .85rem; color: var(--muted); }
+.portfolio-current + .profile-card { margin: 0; }
+.profile-page details.editorial-panel > summary { font-weight: 615; cursor: pointer; }

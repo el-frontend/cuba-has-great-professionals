@@ -1,6 +1,6 @@
 import { data, Form, redirect } from "react-router";
 import type { Route } from "./+types/organizations";
-import { EmptyState, Notice, TextAreaField, TextField } from "../../components/ui";
+import { Card, EmptyState, Notice, TextAreaField, TextField } from "../../components/ui";
 import type { Organization } from "../../../workers/modules/companies/organizations";
 import { employerApi, employerError, employerForm, employerSession, formValue, privateHeaders } from "./shared.server";
 import { ActionLink, EmployerSection, OrganizationBadge, SubmitButton } from "./ui";
@@ -54,17 +54,17 @@ export default function Organizations({ loaderData, actionData }: Route.Componen
       <div className="employer-stack">
         {actionData?.message && <Notice tone="error">{actionData.message}</Notice>}
         {invitation && (
-          <section className="employer-panel">
+          <Card className="employer-panel">
             <h2>Invitación a una empresa</h2>
             <p>Acepta desde la cuenta que recibió la invitación.</p>
             <Form method="post" action="/organizaciones" aria-label="Aceptar invitación">
               <input type="hidden" name="invitation" value={invitation} />
               <SubmitButton name="intent" value="accept">Aceptar invitación</SubmitButton>
             </Form>
-          </section>
+          </Card>
         )}
         <div className="employer-grid">
-          <section className="employer-panel">
+          <Card className="employer-panel">
             <h2>Tus empresas</h2>
             {organizations.length > 0 ? (
               <ul className="employer-list">
@@ -76,8 +76,8 @@ export default function Organizations({ loaderData, actionData }: Route.Componen
                 ))}
               </ul>
             ) : <EmptyState title="Todavía no tienes una empresa registrada" description="Completa el formulario para solicitar la verificación." />}
-          </section>
-          <section className="employer-panel">
+          </Card>
+          <Card className="employer-panel">
             <h2 id="register-organization">Registrar una empresa</h2>
             <Form method="post" action="/organizaciones" aria-labelledby="register-organization" className="employer-form">
               <TextField label="Nombre de la empresa" name="name" autoComplete="organization" maxLength={120} required />
@@ -94,7 +94,7 @@ export default function Organizations({ loaderData, actionData }: Route.Componen
               </fieldset>
               <SubmitButton name="intent" value="create">Solicitar verificación</SubmitButton>
             </Form>
-          </section>
+          </Card>
         </div>
       </div>
     </EmployerSection>

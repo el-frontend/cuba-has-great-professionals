@@ -11,6 +11,8 @@ import contributions from "../../migrations/0011_directory_contributions.sql?raw
 import profiles from "../../migrations/0020_profiles.sql?raw";
 import documents from "../../migrations/0021_profile_documents.sql?raw";
 import privacy from "../../migrations/0022_profile_privacy.sql?raw";
+import portfolios from "../../migrations/0023_public_portfolios.sql?raw";
+import portfolioReviews from "../../migrations/0046_portfolio_review.sql?raw";
 import companies from "../../migrations/0030_companies.sql?raw";
 import vacancies from "../../migrations/0031_vacancies.sql?raw";
 import saved from "../../migrations/0032_saved_profiles.sql?raw";
@@ -28,7 +30,7 @@ import { account, minimum } from "../profiles/fixture";
 const api = new Hono<{ Bindings: Env }>().basePath("/api").route("/", evaluationCaseRoutes);
 
 beforeAll(async () => {
-  const migrations = [auth, platform, operations, directory, contributions, profiles, documents, privacy,
+  const migrations = [auth, platform, operations, directory, contributions, profiles, documents, privacy, portfolios, portfolioReviews,
     companies, vacancies, saved, contact, cases, invitations];
   for (const migration of migrations) {
     const statements = migration.match(/\s*CREATE TRIGGER[\s\S]*?\nEND;|[^;]+;/gi) ?? [];

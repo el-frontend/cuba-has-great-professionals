@@ -8,6 +8,8 @@ import directoryContributions from "../../migrations/0011_directory_contribution
 import profiles from "../../migrations/0020_profiles.sql?raw";
 import profileDocuments from "../../migrations/0021_profile_documents.sql?raw";
 import profilePrivacy from "../../migrations/0022_profile_privacy.sql?raw";
+import portfolios from "../../migrations/0023_public_portfolios.sql?raw";
+import portfolioReviews from "../../migrations/0046_portfolio_review.sql?raw";
 import companies from "../../migrations/0030_companies.sql?raw";
 import vacancies from "../../migrations/0031_vacancies.sql?raw";
 import savedProfiles from "../../migrations/0032_saved_profiles.sql?raw";
@@ -28,10 +30,11 @@ import {
   readEvaluatorReport, readPublishedReport, resolvePrivacyRequest, saveReportDraft, type ReportDraft,
 } from "../../workers/modules/evaluations/reports";
 import { applyRetention } from "../../workers/modules/evaluations/retention";
+import { readPublicActivity } from "../../workers/modules/profiles/public-portfolios";
 
 beforeAll(async () => {
   const migrations = [
-    auth, platform, operations, directory, directoryContributions, profiles, profileDocuments, profilePrivacy,
+    auth, platform, operations, directory, directoryContributions, profiles, profileDocuments, profilePrivacy, portfolios, portfolioReviews,
     companies, vacancies, savedProfiles, contact,
     evaluationCases, evaluationInvitations, evaluationBilling, evaluationInterviews, evaluationReports, evaluationDeletionScope,
   ];
@@ -99,6 +102,20 @@ it("exige exactamente un hallazgo por criterio de la vacante", async () => {
 it("bloquea la publicación hasta que se completa la entrevista", async () => {
   const { evaluator, draft, row } = await fixture(false);
   await expect(publishReport(env, evaluator, draft, row.version, key())).rejects.toMatchObject({ status: 409 });
+});
+
+it("agrega las empresas verificadas, entrevistas completadas y contrataciones registradas", async () => {
+  const before = await readPublicActivity(env);
+  await fixture(false);
+  const { evaluator, company, draft, row } = await fixture();
+  const report = await publishReport(env, evaluator, draft, row.version, key());
+  await addEvaluationOutcome(env, company, "hired", report.version, key());
+  expect(await readPublicActivity(env)).toEqual({
+    profiles: before.profiles,
+    companies: before.companies + 2,
+    interviews: before.interviews + 1,
+    hires: before.hires + 1,
+  });
 });
 
 it("bloquea publicaciones si la persona retira su participación", async () => {

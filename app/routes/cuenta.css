@@ -1,12 +1,16 @@
 .account {
-  max-width: 28rem;
-  padding-block: clamp(2.75rem, 8vw, 6rem);
+  max-width: 33rem;
+  margin-block: clamp(2rem, 7vw, 5.25rem);
+  padding: clamp(1.15rem, 4vw, 2.65rem);
+  border: 1px solid var(--rule);
+  border-block-start: 2px solid var(--forest);
+  background: var(--surface);
 }
 
 .account h1 {
   margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
   color: var(--forest);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--heading-font);
   font-size: clamp(2.45rem, 6vw, 4.3rem);
   font-weight: 400;
   letter-spacing: -0.055em;
@@ -31,50 +35,7 @@
   font-weight: 650;
 }
 
-.account-field input {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #718579;
-  border-radius: 0.2rem;
-  background: #fcfdf9;
-  color: var(--ink);
-  font: inherit;
-}
-
-.account-field input[aria-invalid="true"] {
-  border-color: #942f2d;
-}
-
-.account-button {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--forest);
-  border-radius: 0.2rem;
-  background: var(--forest);
-  color: var(--lime);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 650;
-}
-
-.account-button:hover {
-  background: #275546;
-}
-
-.account-button:focus-visible {
-  outline-color: var(--forest);
-}
-
-.account-button-secondary {
-  background: transparent;
-  color: var(--forest);
-}
-
-.account-button-secondary:hover {
-  background: #e3ebdf;
-}
+.account-button { width: 100%; }
 
 .account-google {
   margin-block-start: 0.8rem;
@@ -111,3 +72,15 @@
 .account-email {
   overflow-wrap: anywhere;
 }
+
+.account-panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .7rem 1rem;
+  margin-block-end: .75rem;
+}
+
+.account-panel-heading h2 { margin: 0; }
+.account-panel-heading + p { color: var(--muted); }

@@ -1,5 +1,4 @@
 import type { Route } from "./+types/inbox";
-import { ActionLink } from "../employer/ui";
 import { api, apiError, evaluationHeaders, session, view } from "./shared.server";
 import { CaseList, EvaluationFrame, Panel } from "./ui";
 import type { CaseListItem } from "./types";
@@ -15,7 +14,7 @@ export async function loader(args: Route.LoaderArgs) {
 }
 
 export default function Inbox({ loaderData }: Route.ComponentProps) {
-  return <EvaluationFrame title="Mis evaluaciones" nav={<ActionLink variant="quiet" to="/perfil">Mi perfil profesional</ActionLink>} single>
+  return <EvaluationFrame title="Mis evaluaciones" single>
     <Panel title="Tus invitaciones y evaluaciones"><CaseList base="/evaluaciones" items={loaderData.items} /></Panel>
   </EvaluationFrame>;
 }

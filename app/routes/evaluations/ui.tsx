@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
-import { Form } from "react-router";
-import { Badge, Icon, Notice } from "../../components/ui";
+import { Form, useLocation } from "react-router";
+import { isAdminLocation, PageTrail, Workspace, type WorkspaceOrganization } from "../../components/editorial/navigation";
+import { Badge, Card, CardHeader, Icon, Notice } from "../../components/ui";
 import { ActionLink, SubmitButton } from "../employer/ui";
 import type { Billing, CaseContext, CaseListItem, Interview, Participation, Report } from "./types";
 import "./style.css";
@@ -47,17 +48,22 @@ function stageLabel(item: CaseContext, billing?: Billing, interview?: Interview 
 
 export function Panel({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   const id = useId();
-  return <section className="ev-panel" aria-labelledby={id}>
-    <div className="ev-panel-head"><h2 id={id}>{title}</h2>{aside}</div>{children}
-  </section>;
+  return <Card className="ev-panel" aria-labelledby={id}>
+    <CardHeader className="ev-panel-head"><h2 id={id}>{title}</h2>{aside}</CardHeader>
+    {children}
+  </Card>;
 }
 export function Actions({ children }: { children: ReactNode }) {
   return <div className="ev-actions">{children}</div>;
 }
-export function EvaluationFrame({ title, subtitle, item, billing, interview, nav, single, children }: {
+export function EvaluationFrame({ title, subtitle, item, billing, interview, organization, single, children }: {
   title: string; subtitle?: string; item?: CaseContext; billing?: Billing; interview?: Interview | null;
-  nav?: ReactNode; single?: boolean; children: ReactNode;
+  organization?: WorkspaceOrganization; single?: boolean; children: ReactNode;
 }) {
+  const { pathname, search } = useLocation();
+  const area = isAdminLocation(pathname) ? "admin" : organization ? "company" : pathname.startsWith("/perfil") ? "account" : null;
+  const parent = organization && new URLSearchParams(search).get("nueva") === "1"
+    ? { label: "Evaluaciones", to: `/organizaciones/${organization.id}/evaluaciones` } : undefined;
   const status = item && stageLabel(item, billing, interview);
   const stages = item && billing && [
     ["Solicitud", "Registrada"],
@@ -79,9 +85,9 @@ export function EvaluationFrame({ title, subtitle, item, billing, interview, nav
     {!!item?.criteria.length && <div className="ev-summary"><h3>Qué se revisa</h3><ul>{item.criteria.map((criterion) => <li key={criterion.id}>{criterion.text}</li>)}</ul></div>}
   </div>;
 
-  return <section className="talento-ui ev-frame">
+  const content = <section className="talento-ui ev-frame">
     <title>{`${title} | ElFrontend Talento`}</title>
-    {nav && <div className="ev-context">{nav}</div>}
+    <div className={area ? undefined : "ev-public-trail"}><PageTrail title={title} parent={parent} /></div>
     <header className="ev-hero">
       <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
       {status && <span className="ev-status" role="status">{status}</span>}
@@ -94,6 +100,7 @@ export function EvaluationFrame({ title, subtitle, item, billing, interview, nav
       <div className="ev-main">{children}</div>
     </div>
   </section>;
+  return area ? <Workspace area={area} organization={organization}>{content}</Workspace> : content;
 }
 
 export function ErrorNotice({ message }: { message?: string | null }) {

@@ -1,5 +1,5 @@
 .employer { padding-block: clamp(1.6rem, 4vw, 3rem) 3.5rem; }
-.employer-title { margin-block: 1rem 1.5rem; }
+.employer-title { margin-block: 1rem 1.5rem; padding-block-end: 1.15rem; border-block-end: 1px solid var(--forest); }
 .employer-title h1, .employer h2, .employer h3 {
   margin: 0;
   font-family: var(--te-heading);
@@ -11,15 +11,6 @@
 .employer-title p { max-width: 58ch; margin: .65rem 0 0; color: var(--te-muted); }
 .employer h2 { font-size: 1.7rem; }
 .employer h3 { font-size: 1.3rem; }
-.employer-nav { display: flex; flex-wrap: wrap; gap: .35rem .85rem; margin-block-end: 1.05rem; }
-.employer-nav a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  font-size: .87rem;
-  text-underline-offset: .22em;
-}
-.employer-nav [aria-current="page"] { font-weight: 750; }
 .employer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
@@ -32,7 +23,7 @@
   min-width: 0;
   padding: clamp(1rem, 3vw, 1.45rem);
   border: 1px solid var(--te-line);
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--te-surface);
 }
 .employer-panel > * { margin: 0; }
@@ -48,8 +39,6 @@
 .employer-list li { min-width: 0; border-top: 1px solid var(--te-line); padding-block-start: .7rem; overflow-wrap: anywhere; }
 .employer-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
 .employer-meta { color: var(--te-muted); font-size: .87rem; }
-.employer-native > span { font-size: .8125rem; font-weight: 750; }
-.employer-native select { font: inherit; font-size: .875rem; }
 .employer-details { margin: 0; display: grid; gap: .75rem; }
 .employer-details dt { font-size: .8rem; font-weight: 750; color: var(--te-muted); }
 .employer-details dd { margin: .12rem 0 0; overflow-wrap: anywhere; }

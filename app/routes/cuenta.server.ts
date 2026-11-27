@@ -1,8 +1,12 @@
 import { data, redirect } from "react-router";
-import { isOperator, readActor } from "../../workers/auth/actor.ts";
+import { isOperator, readActor, type Actor } from "../../workers/auth/actor.ts";
 import { authBasePath, createAuth, isTrustedAuthOrigin } from "../../workers/auth/auth.ts";
 import { accountPath, maximumPasswordLength, minimumPasswordLength, recoveryPath } from "../../workers/auth/policy.ts";
 import { profileStorageScope } from "../../workers/modules/profiles/routes.ts";
+import { listOrganizations } from "../../workers/modules/companies/organizations.ts";
+import { listThreads } from "../../workers/modules/contact/threads.ts";
+import { listCandidateInvitations } from "../../workers/modules/evaluations/candidates.ts";
+import { readOwnPortfolio } from "../../workers/modules/profiles/portfolio-review.ts";
 import { organizationInvitation } from "./employer/invitation";
 
 export const accountHeaders = {
@@ -25,6 +29,29 @@ const notices = {
 } as const;
 type Notice = keyof typeof notices;
 
+async function accountOverview(env: Env, actor: Actor) {
+  const [account, portfolio, organizations, conversations, evaluations] = await Promise.all([
+    env.DB.prepare('SELECT name FROM "user" WHERE id=?').bind(actor.userId).first<{ name: string }>(),
+    readOwnPortfolio(env, actor),
+    listOrganizations(env, actor),
+    listThreads(env, { kind: "professional", userId: actor.userId }),
+    listCandidateInvitations(env, actor),
+  ]);
+  const recentConversation = conversations[0];
+  const recentEvaluation = evaluations[0];
+  return {
+    name: account?.name ?? null,
+    profileStatus: portfolio.draft ? portfolio.draft.eligible ? "Visible para empresas" : "Guardado" : null,
+    portfolioPublished: !!portfolio.published,
+    portfolioReview: portfolio.latest?.status ?? null,
+    organizations: organizations.slice(0, 3).map(({ id, name, status }) => ({ id, name, status })),
+    conversation: recentConversation
+      ? { id: recentConversation.id, company: recentConversation.organizationName, status: recentConversation.status } : null,
+    evaluation: recentEvaluation
+      ? { id: recentEvaluation.id, company: recentEvaluation.companyName, vacancy: recentEvaluation.vacancy.title } : null,
+  };
+}
+
 export async function loadAccount(env: Env, request: Request, view: string | undefined) {
   const currentView = view ?? "acceso";
   if (view && !accountViews.some((option) => option === view)) {
@@ -44,13 +71,14 @@ export async function loadAccount(env: Env, request: Request, view: string | und
 
   const actor = currentView === "acceso" ? await readActor(env, request.headers) : null;
   if (actor && invitation) throw redirect(`/organizaciones?invitacion=${invitation}`, { headers: accountHeaders });
-  const [operator, draftScope] = actor
-    ? await Promise.all([isOperator(env, actor), profileStorageScope(actor.userId)])
-    : [false, null];
+  const [operator, draftScope, overview] = actor
+    ? await Promise.all([isOperator(env, actor), profileStorageScope(actor.userId), accountOverview(env, actor)])
+    : [false, null, null];
   return data({
     view: currentView as AccountView,
     email: actor?.email,
     operator,
+    overview,
     draftScope,
     token: currentView === "restablecer" ? token : null,
     notice: notice ? notices[notice] : null,

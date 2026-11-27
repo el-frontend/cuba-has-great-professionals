@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { loginAs } from "./fixtures";
 
 test("la portada enlaza al acceso y al formulario de registro", async ({ page }) => {
   await page.goto("/");
@@ -66,4 +67,40 @@ test("el formulario de Google envía el origen de la cuenta y vuelve al acceso s
   await page.goto(deniedLocation.href);
   await expect(page.getByRole("status")).toContainText("No pudimos continuar con Google");
   await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
+});
+
+test("el menú móvil de administración y los breadcrumbs permiten volver al resumen", async ({ page }) => {
+  await loginAs(page.request, "operator");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/cuenta");
+  await expect(page.getByRole("heading", { name: "Mi cuenta" })).toBeVisible();
+  await page.getByRole("complementary", { name: "Sesión y preferencias" })
+    .getByRole("link", { name: /^Administración/ }).click();
+  await expect(page.getByRole("heading", { name: "Administración", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pendientes prioritarios" })).toBeVisible();
+
+  const menu = page.getByRole("button", { name: "Menú", exact: true });
+  await menu.click();
+  const navigation = page.getByRole("navigation", { name: "Secciones de Administración" });
+  await expect(navigation).toBeVisible();
+  await navigation.getByRole("link", { name: "Verificación de empresas" }).click();
+  await expect(page.getByRole("heading", { name: "Verificación de empresas", exact: true })).toBeVisible();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("navigation", { name: "Ruta de navegación" })
+    .getByRole("link", { name: "Verificación de empresas", exact: true })).toHaveAttribute("aria-current", "page");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+
+  await page.getByRole("link", { name: "Volver a Administración" }).click();
+  await expect(page).toHaveURL("/admin");
+  await page.locator(".editorial-trail").getByRole("link", { name: "Volver a Mi cuenta" }).click();
+  await expect(page).toHaveURL("/cuenta");
+});
+
+test("la cuenta profesional no puede acceder al resumen de administración", async ({ page }) => {
+  await loginAs(page.request, "professional");
+  await page.goto("/cuenta");
+  await expect(page.getByRole("link", { name: /^Administración/ })).toHaveCount(0);
+  const denied = await page.goto("/admin");
+  expect(denied?.status()).toBe(403);
+  await expect(page.getByRole("heading", { name: "Acceso restringido" })).toBeVisible();
 });

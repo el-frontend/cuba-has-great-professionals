@@ -1,3 +1,4 @@
+import { Button } from "../../components/ui/button";
 import { useRef, useState } from "react";
 import type { CvMetadata } from "../../../workers/modules/profiles/cv";
 export function CvEditor({
@@ -108,13 +109,13 @@ export function CvEditor({
         />
       </label>
       <div className="profile-actions">
-        <button type="button" disabled={!file || busy || !profileId} onClick={() => send()}>
+        <Button type="button" disabled={!file || busy || !profileId} onClick={() => send()}>
           {busy ? "Actualizando…" : "Guardar CV"}
-        </button>
+        </Button>
         {cv && (
-          <button className="secondary" disabled={busy} onClick={() => send(true)}>
+          <Button variant="secondary" disabled={busy} onClick={() => send(true)}>
             Retirar CV
-          </button>
+          </Button>
         )}
       </div>
       {message && <p role="status">{message}</p>}

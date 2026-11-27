@@ -1,8 +1,7 @@
-import { useState, useSyncExternalStore } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import { isRouteErrorResponse, Link, NavLink, useNavigation, useRouteError } from "react-router";
-import { Badge, Button, Notice, SelectField } from "../../components/ui";
-import "../../components/ui/theme.css";
+import { isRouteErrorResponse, useLocation, useNavigation, useRouteError } from "react-router";
+import { Badge, Button, ButtonLink, Notice } from "../../components/ui";
+import { isAdminLocation, PageTrail, Workspace, type WorkspaceOrganization } from "../../components/editorial/navigation";
 import "./style.css";
 
 type Status = "pending" | "verified" | "suspended";
@@ -12,37 +11,32 @@ export function OrganizationBadge({ status }: { status: Status }) {
   return <Badge tone={status === "verified" ? "success" : "muted"}>{labels[status]}</Badge>;
 }
 
-export function EmployerSection({ title, children, intro, header }: {
+export function EmployerSection({ title, children, intro, actions, organization, detail, parent, standalone }: {
   title: string;
   children: ReactNode;
   intro?: string;
-  header?: ReactNode;
+  actions?: ReactNode;
+  organization?: WorkspaceOrganization;
+  detail?: string;
+  parent?: { to: string; label: string };
+  standalone?: boolean;
 }) {
-  return (
+  const { pathname } = useLocation();
+  const area = isAdminLocation(pathname) ? "admin" : pathname.startsWith("/perfil") ? "account" : "company";
+  const content = (
     <section className="talento-ui employer shell">
-      <title>{`${title} | ElFrontend Talento`}</title>
-      {header}
-      <header className="employer-title">
-        <h1>{title}</h1>
-        {intro && <p>{intro}</p>}
+      <title>{`${detail ?? title} | ElFrontend Talento`}</title>
+      {detail && parent
+        ? <PageTrail title={detail} parent={parent} />
+        : <PageTrail title={title} detail={detail} />}
+      <header className="editorial-heading employer-title">
+        <div><h1>{detail ?? title}</h1>{intro && <p>{intro}</p>}</div>
+        {actions}
       </header>
       {children}
     </section>
   );
-}
-
-export function EmployerNav({ orgId, name }: { orgId: string; name: string }) {
-  const base = `/organizaciones/${orgId}`;
-  return (
-    <nav className="employer-nav" aria-label={`Área de ${name}`}>
-      <NavLink to="/organizaciones" end>Mis organizaciones</NavLink>
-      <NavLink to={base} end>{name}</NavLink>
-      <NavLink to={`${base}/talento`}>Portafolios</NavLink>
-      <NavLink to={`${base}/vacantes`}>Vacantes</NavLink>
-      <NavLink to={`${base}/contactos`}>Conversaciones</NavLink>
-      <NavLink to={`${base}/evaluaciones`}>Evaluaciones</NavLink>
-    </nav>
-  );
+  return standalone ? content : <Workspace area={area} organization={organization}>{content}</Workspace>;
 }
 
 export function EmployerErrorPage() {
@@ -52,43 +46,14 @@ export function EmployerErrorPage() {
     ? error.data.message
     : "Vuelve a intentarlo en unos minutos.";
   return (
-    <EmployerSection title={status === 404 ? "No encontramos este recurso" : status === 403 ? "Acceso restringido" : "No pudimos cargar esta página"}>
+    <EmployerSection standalone title={status === 404 ? "No encontramos este recurso" : status === 403 ? "Acceso restringido" : "No pudimos cargar esta página"}>
       <Notice tone="error">{message}</Notice>
-      <p><ActionLink to="/cuenta">Volver a mi cuenta</ActionLink></p>
+      <p><ButtonLink to="/cuenta">Volver a mi cuenta</ButtonLink></p>
     </EmployerSection>
   );
 }
 
-export function ActionLink({ variant = "secondary", ...props }: ComponentProps<typeof Link> & {
-  variant?: "primary" | "secondary" | "quiet";
-}) {
-  return <Link {...props} className={`te-button ${props.className ?? ""}`} data-variant={variant} />;
-}
-
-const subscribe = () => () => {};
-const client = () => true;
-const server = () => false;
-export function useEnhancedControls() {
-  return useSyncExternalStore(subscribe, client, server);
-}
-
-export function FormSelect({ initialValue, ...props }: Omit<ComponentProps<typeof SelectField>, "value" | "onChange"> & {
-  initialValue: string;
-  name: string;
-}) {
-  const [value, setValue] = useState(initialValue);
-  const enhanced = useEnhancedControls();
-  if (enhanced) return <SelectField {...props} value={value} onChange={(selected) => setValue(selected ?? "")} />;
-
-  return (
-    <label className="te-field employer-native">
-      <span>{props.label}</span>
-      <select name={props.name} defaultValue={value} disabled={props.disabled} required={props.required} className="te-control te-select">
-        {props.options.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
-      </select>
-    </label>
-  );
-}
+export { ButtonLink as ActionLink, FormSelect, useEnhancedControls } from "../../components/ui";
 
 export function SubmitButton({ children, ...props }: ComponentProps<typeof Button>) {
   const navigation = useNavigation();

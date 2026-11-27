@@ -1,3 +1,4 @@
+import { EditorialResult } from "../../components/editorial/cards";
 import { Link, Form, redirect } from "react-router";
 import {
   listRemovals,
@@ -6,22 +7,26 @@ import {
 } from "../../../workers/modules/profiles/privacy";
 import { invalid } from "../../../workers/modules/profiles/model";
 import { profileContext, privateHeaders, formError } from "./shared.server";
+import { Button, ButtonLink, EmptyState, FormSelect, Notice, TextField, TextAreaField } from "../../components/ui";
 import { ProfilePage } from "./layout";
 import type { Route } from "./+types/review";
 export async function loader(args: Route.LoaderArgs) {
   const { env, actor } = await profileContext(args, true);
-  return {
-    items: await listRemovals(env, actor),
-    recorded: new URL(args.request.url).searchParams.get("registro") === "guardado",
-  };
+  const items = await listRemovals(env, actor);
+  const params = new URL(args.request.url).searchParams;
+  return { items, selected: items.find(item => item.id === params.get("solicitud")),
+    recorded: params.get("registro") === "guardado" };
 }
 export async function action(args: Route.ActionArgs) {
   const { env, actor } = await profileContext(args, true);
   try {
     const form = await args.request.formData();
     const value = (name: string) => String(form.get(name) ?? "");
-    if (value("intent") === "resolve") await resolveProfileRemoval(env, actor, value("id"), form.has("evaluationMaterialsReviewed"));
-    else if (value("intent") === "evidence") {
+    if (value("intent") === "resolve") {
+      await resolveProfileRemoval(env, actor, value("id"), form.has("evaluationMaterialsReviewed"));
+      return redirect(`/admin/perfiles?solicitud=${encodeURIComponent(value("id"))}`, { headers: privateHeaders });
+    }
+    if (value("intent") === "evidence") {
       await recordProfileEvidence(env, actor, value("profileId"), {
         profileRevision: Number(value("revision")),
         field: value("field"),
@@ -29,8 +34,8 @@ export async function action(args: Route.ActionArgs) {
         scope: value("scope"),
       });
       return redirect("/admin/perfiles?registro=guardado", { headers: privateHeaders });
-    } else throw invalid("Revisa la operación.");
-    return redirect("/admin/perfiles", { headers: privateHeaders });
+    }
+    throw invalid("Revisa la operación.");
   } catch (error) {
     return formError(error);
   }
@@ -38,87 +43,73 @@ export async function action(args: Route.ActionArgs) {
 export function headers() {
   return privateHeaders;
 }
-export default function Review({ loaderData, actionData }: Route.ComponentProps) {
-  return (
-    <ProfilePage title="Revisión de perfiles" admin>
-      {actionData && <p role="alert">{actionData.message}</p>}
-      <section>
-        <h2>Registrar comprobación</h2>
-        <Form method="post">
-          <input type="hidden" name="intent" value="evidence" />
-          <div className="grid">
-            <label>
-              Identificador del perfil
-              <input name="profileId" required />
-            </label>
-            <label>
-              Revisión comprobada
-              <input type="number" name="revision" min={1} required />
-            </label>
-          </div>
-          <label>
-            Dato comprobado
-            <select name="field">
-              {Object.entries({
-                displayName: "Nombre",
-                primaryRole: "Rol",
-                skills: "Habilidad",
-                projects: "Proyecto (identificador o URL única)",
-                links: "URL profesional",
-                level: "Nivel",
-                languages: "Idioma y dominio",
-                timeZone: "Zona horaria",
-                availableFrom: "Disponibilidad",
-                modalities: "Modalidad",
-              }).map(([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Valor tal como aparece en el perfil
-            <input name="value" required />
-          </label>
-          <label>
-            Alcance de la comprobación
-            <textarea name="scope" maxLength={600} required />
-          </label>
-          <button>Registrar comprobación</button>
-        </Form>
-        {loaderData.recorded && (
-          <p role="status">Comprobación registrada. La persona puede revisar el permiso en su perfil.</p>
-        )}
-      </section>
-      <section className="profile-section">
+const formatDate = new Intl.DateTimeFormat("es", { dateStyle: "long", timeZone: "UTC" });
+const dateLabel = (date: string) => formatDate.format(new Date(date));
+const base = "/admin/perfiles";
+const evidenceFields = Object.entries({
+  displayName: "Nombre", primaryRole: "Rol", skills: "Habilidad", projects: "Proyecto (identificador o URL única)",
+  links: "URL profesional", level: "Nivel", languages: "Idioma y dominio", timeZone: "Zona horaria",
+  availableFrom: "Disponibilidad", modalities: "Modalidad",
+}).map(([value, label]) => ({ value, label }));
+
+export default function Review({ loaderData: { items, selected, recorded }, actionData }: Route.ComponentProps) {
+  const messages = actionData?.message && <Notice tone="error">{actionData.message}</Notice>;
+  if (selected) {
+    const { id, requestedAt, pendingDocuments, hasPendingContactReport, evaluationCaseIds, resolvedAt } = selected;
+    return <ProfilePage title="Solicitud de eliminación" admin intro={`Solicitud #${id.slice(0, 8)} · ${dateLabel(requestedAt)}`}
+      parent={{ label: "Revisión de perfiles", to: base }}>
+      {messages}
+      <div className="editorial-columns">
+        <section className="editorial-panel">
+          <h2>Estado de la solicitud</h2>
+          <dl className="editorial-summary">
+            <div><dt>Recibida</dt><dd>{dateLabel(requestedAt)}</dd></div>
+            <div><dt>Estado</dt><dd role="status">{resolvedAt ? `Resuelta el ${dateLabel(resolvedAt)}` : "Pendiente"}</dd></div>
+            {!resolvedAt && <div><dt>Documentos pendientes de limpieza</dt><dd>{pendingDocuments}</dd></div>}
+          </dl>
+          {!resolvedAt && !!hasPendingContactReport && <p><ButtonLink to="/admin/contactos">Revisar el reporte de contacto pendiente</ButtonLink></p>}
+        </section>
+        {!resolvedAt && <section className="editorial-panel">
+          <h2>Resolver solicitud</h2>
+          <Form method="post" className="editorial-stack" aria-label="Resolver solicitud de eliminación">
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="intent" value="resolve" />
+            {evaluationCaseIds.length > 0 && <>
+              <p>Hay materiales con permiso propio de evaluación. Revisa su alcance con el evaluador asignado.</p>
+              <ul>{evaluationCaseIds.map(caseId => <li key={caseId}><Link to={`/operaciones/evaluaciones/${caseId}`}>Evaluación {caseId}</Link></li>)}</ul>
+              <label className="check"><input type="checkbox" name="evaluationMaterialsReviewed" required /> Revisé los materiales de las evaluaciones vinculadas</label>
+            </>}
+            <div><Button type="submit" disabled={pendingDocuments > 0 || !!hasPendingContactReport}>Confirmar eliminación</Button></div>
+          </Form>
+        </section>}
+      </div>
+    </ProfilePage>;
+  }
+  return <ProfilePage title="Revisión de perfiles" admin
+    intro="Revisa solicitudes de privacidad y registra comprobaciones de los datos profesionales.">
+    {messages}
+    {recorded && <Notice tone="success">Comprobación registrada. La persona puede revisar el permiso en su perfil.</Notice>}
+    <div className="editorial-columns">
+      <section className="editorial-panel">
         <h2>Solicitudes de eliminación</h2>
-        {!loaderData.items.length && <p>No hay solicitudes.</p>}
-        {loaderData.items.map((item) => (
-          <div key={item.id} className="profile-card">
-            <h3>Solicitud del {item.requestedAt.slice(0, 10)}</h3>
-            <p>{item.id}</p>
-            {item.resolvedAt ? (
-              <p>Resuelta el {item.resolvedAt.slice(0, 10)}</p>
-            ) : (
-              <>
-                <p>Documentos pendientes de limpieza · {item.pendingDocuments}</p>
-                {!!item.hasPendingContactReport && <p><Link to="/admin/contactos">Revisar el reporte de contacto pendiente</Link></p>}
-                <Form method="post">
-                  <input type="hidden" name="id" value={item.id} />
-                  <input type="hidden" name="intent" value="resolve" />
-                  {!!item.evaluationCaseIds.length && <>
-                    <p>Hay materiales con permiso propio de evaluación. Revisa su alcance con el evaluador asignado.</p>
-                    <ul>{item.evaluationCaseIds.map((id) => <li key={id}><Link to={`/operaciones/evaluaciones/${id}`}>Evaluación {id}</Link></li>)}</ul>
-                    <label><input type="checkbox" name="evaluationMaterialsReviewed" required /> Revisé los materiales de las evaluaciones vinculadas</label>
-                  </>}
-                  <button disabled={item.pendingDocuments > 0 || !!item.hasPendingContactReport}>Confirmar eliminación</button>
-                </Form>
-              </>
-            )}
-          </div>
-        ))}
+        {items.length ? <ul className="editorial-results">{items.map(item =>
+          <EditorialResult key={item.id} to={`${base}?solicitud=${encodeURIComponent(item.id)}`}
+            label={`Solicitud #${item.id.slice(0, 8)}`} description={`Recibida el ${dateLabel(item.requestedAt)}`}
+            status={item.resolvedAt ? "Resuelta" : "Pendiente"} tone={item.resolvedAt ? "success" : "muted"} icon="shield" />)}
+        </ul> : <EmptyState title="Sin solicitudes" description="Las solicitudes de eliminación aparecerán aquí." />}
       </section>
-    </ProfilePage>
-  );
+      <section className="editorial-panel">
+        <h2>Registrar comprobación</h2>
+        <Form method="post" className="editorial-stack" aria-label="Registrar comprobación">
+          <input type="hidden" name="intent" value="evidence" />
+          <TextField label="Identificador del perfil" name="profileId" required />
+          <TextField label="Revisión comprobada" name="revision" type="number" min={1} required />
+          <FormSelect label="Dato comprobado" name="field" initialValue="displayName" options={evidenceFields} />
+          <TextField label="Valor tal como aparece en el perfil" name="value" required />
+          <TextAreaField label="Alcance de la comprobación" name="scope" maxLength={600} required />
+          <div><Button type="submit">Registrar comprobación</Button></div>
+        </Form>
+      </section>
+    </div>
+  </ProfilePage>;
 }

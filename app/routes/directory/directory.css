@@ -11,21 +11,22 @@
   justify-content: space-between;
   align-items: end;
   gap: 1.25rem 2rem;
-  margin-block: 0.65rem 2rem;
+  margin-block: 0.65rem 1.35rem;
+  padding-block-end: 1.15rem;
+  border-block-end: 1px solid var(--forest);
 }
 
 .directory h1 {
   margin: 0;
-  font: 400 clamp(2.6rem, 6vw, 5rem) / 1.04 Georgia, serif;
+  font: 400 clamp(2.6rem, 6vw, 5rem) / 1.04 var(--heading-font);
   letter-spacing: -0.045em;
 }
 
-.directory h2 { line-height: 1.2; margin-block: 0 0.5rem; }
+.directory h2 { font-family: var(--heading-font); font-weight: 400; line-height: 1.2; margin-block: 0 0.5rem; }
 .directory h3 { line-height: 1.3; margin-block: 1.15rem 0.4rem; }
-.directory-heading p { max-width: 58ch; margin-block: 0.8rem 0; }
+.directory-heading p { max-width: 58ch; margin-block: 0.8rem 0; color: var(--muted); }
 .directory-back { display: inline-block; padding-block: 0.55rem; }
 
-.directory button,
 .directory-button {
   display: inline-flex;
   justify-content: center;
@@ -43,8 +44,7 @@
   cursor: pointer;
 }
 
-.directory button:hover:not(:disabled), .directory-button:hover { background: #285345; color: #fff; }
-.directory button:disabled { opacity: 0.72; cursor: wait; }
+.directory-button:hover { background: #285345; color: #fff; }
 .directory .directory-secondary { background: transparent; color: var(--forest); }
 .directory .directory-secondary:hover { background: #e4eddd; color: var(--forest); }
 
@@ -57,24 +57,24 @@
   gap: 0.75rem;
 }
 
-.directory-filters { border-block: 1px solid var(--rule); padding-block: 1rem; }
-.directory-filters label { flex: 1 1 11rem; }
-.directory-edit-grid label { flex: 1 1 12rem; }
+.directory-filters { padding-block: .5rem 1rem; }
+.directory-filters > .te-field { flex: 1 1 11rem; }
+.directory-edit-grid > :is(label, .te-field) { flex: 1 1 12rem; }
 
-.directory label:not(.directory-check) {
+.directory label:not(.directory-check, .te-field label) {
   min-width: 0;
   display: grid;
   gap: 0.3rem;
   font-weight: 640;
 }
 
-.directory :is(input:not([type="checkbox"], [type="hidden"]), select, textarea) {
+.directory :is(input:not([type="checkbox"], [type="hidden"], [aria-hidden="true"], .te-control), textarea:not(.te-control)) {
   width: 100%;
   min-width: 0;
   min-block-size: 3rem;
-  border: 1px solid #596f65;
+  border: 1px solid var(--control-rule);
   border-radius: 0.3rem;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-weight: 400;
@@ -107,12 +107,14 @@
 .directory-companies > li,
 .directory-card {
   padding: clamp(1rem, 3vw, 1.5rem);
-  background: #fafbf7;
+  background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: 0.4rem;
+  border-radius: var(--radius);
 }
 
-.directory-companies h2 { font: 400 1.65rem / 1.1 Georgia, serif; }
+.directory-companies > li { background: transparent; border: 0; border-radius: 0; border-block-start: 1px solid var(--rule); padding-inline: 0; }
+
+.directory-companies h2 { font: 400 1.65rem / 1.1 var(--heading-font); }
 .directory-companies p { margin-block: 0.55rem; }
 .directory-companies ul { padding-inline-start: 1rem; }
 .directory-card { margin-block: 1rem; }
@@ -152,3 +154,10 @@
 .directory-status-form a { align-self: center; }
 .directory-history { margin-block-start: 1rem; }
 .directory-history summary { cursor: pointer; font-weight: 650; padding-block: 0.45rem; }
+
+.directory-admin > .directory-heading { border: 0; padding-block-end: 0; }
+.directory-admin .directory-card { border-radius: .875rem; }
+.directory-admin .directory-focus .directory-card { margin: 0; }
+.directory-admin search { display: block; margin-block-end: 1rem; }
+.directory-admin .directory-form > .te-button { justify-self: start; }
+.directory-admin .directory-card h3:first-child { margin-block-start: 0; }

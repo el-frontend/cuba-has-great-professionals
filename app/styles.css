@@ -1,15 +1,17 @@
+@font-face {
+  font-family: Outfit;
+  src: url("./assets/outfit-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  color: #182721;
-  background: #f2f5ec;
-  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--body-font);
   line-height: 1.6;
-  --ink: #182721;
-  --forest: #173f35;
-  --paper: #f2f5ec;
-  --lime: #e0f6ad;
-  --rule: #b9c6b9;
-  --measure: 72rem;
+  --measure: 74rem;
 }
 
 * {
@@ -52,11 +54,14 @@ a {
 }
 
 .site-header {
-  color: var(--lime);
-  background: var(--forest);
+  color: var(--ink);
+  background: var(--surface);
+  border-block-end: 1px solid var(--rule);
 }
 
 .header-inner {
+  inline-size: min(96rem, 100%);
+  padding-inline: clamp(1rem, 3.45vw, 3.65rem);
   min-height: 4.5rem;
   display: flex;
   align-items: center;
@@ -64,113 +69,67 @@ a {
   justify-content: space-between;
   gap: 0.4rem 1.25rem;
   padding-block: 0.75rem;
-  border-bottom: 1px solid #709583;
 }
 
 .site-name {
-  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 620 1.1rem var(--body-font);
   text-decoration: none;
   letter-spacing: -0.03em;
 }
 
-.site-name strong {
-  margin-inline-start: 0.2em;
+.site-name strong { color: var(--forest); font-weight: 540; }
+
+.site-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.15rem;
+  aspect-ratio: 1;
+  border-radius: .57rem;
+  color: var(--surface);
+  background: var(--forest);
+  font: 700 1.2rem/1 var(--heading-font);
 }
+
+.site-mark span { align-self: center; margin-block-start: 0.45rem; }
 
 .site-header nav {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 0.3rem 1rem;
+  column-gap: clamp(0.65rem, 2vw, 1.35rem);
   font-size: 0.95rem;
 }
 
-.hero {
-  color: var(--lime);
-  background: var(--forest);
+.site-header nav a:not(.site-account) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  text-decoration-color: transparent;
 }
 
-.hero-inner {
-  padding-block: clamp(3.5rem, 9vw, 8rem) clamp(3rem, 7vw, 5.25rem);
+.site-header nav a:not(.site-account):hover,
+.site-header nav a[aria-current="page"] {
+  text-decoration-color: currentColor;
 }
 
-.hero h1,
-.project h2,
+.site-account { min-height: 2.5rem; }
+
 .error-page h1 {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.05em;
   margin: 0;
-}
-
-.hero h1 {
-  font-size: clamp(3rem, 8.7vw, 7.45rem);
-  max-width: 13ch;
-  text-wrap: balance;
-}
-
-.hero-intro {
-  margin-top: clamp(1.75rem, 5vw, 3.5rem);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1.25rem clamp(2rem, 6vw, 5rem);
-}
-
-.hero-intro p {
-  color: #f0f6e8;
-  font-size: clamp(1rem, 2vw, 1.2rem);
-  max-width: 38ch;
-  margin: 0;
-}
-
-.hero-link {
-  display: inline-block;
-  border-block-end: 1px solid currentColor;
-  padding-block: 0.35rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.hero-link:hover {
-  border-block-end-width: 3px;
-  padding-block-end: calc(0.35rem - 2px);
-}
-
-.project {
-  padding-block: clamp(2.75rem, 6vw, 5.5rem);
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 2rem clamp(2rem, 8vw, 7rem);
-}
-
-.project h2,
-.error-page h1 {
   font-size: clamp(2.3rem, 5.3vw, 4.2rem);
   max-width: 13ch;
 }
 
-.project-details {
-  margin: 0;
-}
-
-.project-details div {
-  border-block-start: 1px solid var(--rule);
-  padding-block: 0.95rem 1.1rem;
-}
-
-.project-details dt {
-  font-weight: 700;
-  margin-block-end: 0.35rem;
-}
-
-.project-details dd {
-  max-width: 49ch;
-  margin: 0;
-}
-
 .site-footer {
-  color: #42574d;
+  color: var(--muted);
   border-block-start: 1px solid var(--rule);
   padding-block: 0.5rem 1rem;
   font-size: 0.9rem;
@@ -180,8 +139,17 @@ a {
   padding-block: clamp(3rem, 9vw, 7rem);
 }
 
-@media (max-width: 42rem) {
-  .project {
-    grid-template-columns: 1fr;
+@media (max-width: 34rem) {
+  .site-header nav {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    column-gap: .45rem;
+    font-size: .875rem;
+  }
+
+  .site-header .site-account {
+    padding-inline: .6rem;
+    font-size: .875rem;
+    white-space: nowrap;
   }
 }

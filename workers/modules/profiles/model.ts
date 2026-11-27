@@ -77,6 +77,7 @@ export const profileSchema = z
     projects: z.array(project).max(20).default([]),
     shareLinks: z.boolean().default(false),
     shareProjects: z.boolean().default(false),
+    publishPublic: z.boolean().default(false),
     visibility: z.enum(["private", "visible", "paused"]).default("private"),
     contactAllowed: z.boolean().default(false),
   })
@@ -141,6 +142,7 @@ export const fieldLabels: Record<string, string> = {
   links: "enlaces",
   projects: "proyectos",
   visibility: "visibilidad",
+  publishPublic: "publicación abierta",
 };
 
 export function filters(input: ProfileFields) {

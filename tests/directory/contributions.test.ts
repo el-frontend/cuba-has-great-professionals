@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { directoryRoutes } from "../../workers/modules/directory/routes";
 import { readPublishedCompany } from "../../workers/modules/directory/directory";
 import {
-  createDirectoryCompany, listDirectoryReview, publishDirectoryCompany, purgeClosedContributionContacts,
+  approveDirectoryModality, createDirectoryCompany, listDirectoryReview, publishDirectoryCompany, purgeClosedContributionContacts,
   resolveContribution, saveDirectoryCompany, submitContribution,
 } from "../../workers/modules/directory/contributions";
 import { afterDays, createOperator, createUser, draft, env, migrateDirectory, resetDirectory, reviewed } from "./fixtures";
@@ -56,7 +56,7 @@ it("pide operador, preserva evidencia agrupada y solo sugiere coincidencias de d
   const primary = await submitContribution(env, contribution());
   const grouped = await submitContribution(env, { ...contribution(), followUpEmail: "borrar@example.test" });
   await resolveContribution(env, actor, grouped.id, { action: "group", groupedIntoId: primary.id, note: "Misma referencia" }, reviewed);
-  await resolveContribution(env, actor, primary.id, { action: "accept", companyId: company.id }, reviewed);
+  await resolveContribution(env, actor, primary.id, { action: "accept", companyId: company.id, revision: company.revision, verified: true }, reviewed);
   const review = await listDirectoryReview(env, actor, reviewed);
   expect(review.contributions.find(({ id }) => id === grouped.id)).toMatchObject({
     sourceUrl: contribution().sourceUrl, groupedIntoId: primary.id,
@@ -77,6 +77,7 @@ it("publica con revisión comprobada, mantiene separadas las ediciones y marca r
   await expect(publishDirectoryCompany(env, actor, company.id, company.revision, reviewed)).rejects.toMatchObject({ status: 400 });
   const next = await saveDirectoryCompany(env, actor, company.id, company.revision, draft, reviewed);
   await expect(publishDirectoryCompany(env, actor, company.id, company.revision, reviewed)).rejects.toMatchObject({ status: 409 });
+  await approveDirectoryModality(env, actor, company.id, next.revision, "remote_cuba", reviewed);
   await publishDirectoryCompany(env, actor, company.id, next.revision, reviewed);
   expect((await listDirectoryReview(env, actor, afterDays(90))).companies[0].needsReview).toBe(false);
   expect((await listDirectoryReview(env, actor, afterDays(91))).companies[0].needsReview).toBe(true);
@@ -104,8 +105,8 @@ it("evita que dos guardados o dos decisiones simultáneas sobrescriban el histor
 
   const item = await submitContribution(env, contribution());
   const decisions = await Promise.allSettled([
-    resolveContribution(env, actor, item.id, { action: "accept", companyId: company.id }, reviewed),
-    resolveContribution(env, actor, item.id, { action: "discard" }, reviewed),
+    resolveContribution(env, actor, item.id, { action: "accept", companyId: company.id, revision: company.revision + 1, verified: true }, reviewed),
+    resolveContribution(env, actor, item.id, { action: "discard", note: "La fuente no corresponde" }, reviewed),
   ]);
   expect(decisions.filter((result) => result.status === "fulfilled")).toHaveLength(1);
   expect(decisions.find((result) => result.status === "rejected")).toMatchObject({ reason: { status: 409 } });
@@ -144,8 +145,9 @@ it("rechaza el estado obsoleto aunque la revisión de contenido no haya cambiado
   const change = (status: string, expectedStatus: string, statusVersion: number) =>
     directoryRoutes.request(`/admin/directory/companies/${company.id}/status`, {
       method: "POST", headers: { origin: env.APP_ORIGIN, "content-type": "application/json" },
-      body: JSON.stringify({ status, expectedStatus, statusVersion, revision: company.revision }),
+      body: JSON.stringify({ status, expectedStatus, statusVersion, revision: company.revision, reason: "Referencia caducada" }),
     }, env);
+  await approveDirectoryModality(env, actor, company.id, company.revision, "remote_cuba", reviewed);
   expect((await change("published", "draft", 0)).status).toBe(200);
   expect((await change("archived", "published", 1)).status).toBe(200);
   expect((await change("published", "draft", 0)).status).toBe(409);
@@ -168,4 +170,19 @@ it("pagina la cola y busca candidatos a agrupar desde el aporte elegido", async 
   expect(second.candidates).toEqual([{ id: items[27].id, companyName: "Empresa Número 27" }]);
   const byId = await listDirectoryReview(env, actor, reviewed, { groupFor: items[0].id, candidateQuery: items[27].id });
   expect(byId.candidates).toEqual(second.candidates);
+});
+
+it("bloquea la publicación de una modalidad hasta la aprobación explícita de su evidencia", async () => {
+  const actor = await createOperator();
+  const company = await createDirectoryCompany(env, actor, draft, reviewed);
+  await expect(publishDirectoryCompany(env, actor, company.id, company.revision, reviewed)).rejects.toMatchObject({ status: 400 });
+  const outsider = await createUser();
+  await expect(approveDirectoryModality(env, outsider, company.id, company.revision, "remote_cuba", reviewed)).rejects.toMatchObject({ status: 403 });
+  await approveDirectoryModality(env, actor, company.id, company.revision, "remote_cuba", reviewed);
+  await publishDirectoryCompany(env, actor, company.id, company.revision, reviewed);
+  const changed = await saveDirectoryCompany(env, actor, company.id, company.revision, {
+    ...draft, modalities: draft.modalities.map(modality => ({ ...modality, sourceUrl: "https://example.test/otra-fuente" })),
+  }, reviewed);
+  await expect(publishDirectoryCompany(env, actor, company.id, changed.revision, reviewed)).rejects.toMatchObject({ status: 400 });
+  expect(await readPublishedCompany(env, company.id)).toMatchObject({ id: company.id });
 });

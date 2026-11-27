@@ -196,6 +196,14 @@ export async function saveDirectoryCompany(env: Env, actor: Actor, id: string, r
     // La clave única de la nueva revisión arbitra dos guardados simultáneos.
     await env.DB.batch([
       ...revisionStatements(env, draft, id, next, at),
+      env.DB.prepare(`INSERT INTO directory_reference_approval(id, company_id, revision, kind, contribution_id, reviewed_by, approved_at)
+        SELECT lower(hex(randomblob(16))), n.company_id, n.revision, n.kind, a.contribution_id, a.reviewed_by, a.approved_at
+        FROM directory_reference_approval a
+        JOIN directory_modality old ON old.company_id=a.company_id AND old.revision=a.revision AND old.kind=a.kind
+        JOIN directory_modality n ON n.company_id=old.company_id AND n.revision=? AND n.kind=old.kind
+        WHERE a.company_id=? AND a.revision=? AND old.basis=n.basis AND old.source_url IS n.source_url
+          AND old.source_public=n.source_public AND old.public_summary IS n.public_summary AND old.reviewed_at IS n.reviewed_at
+          AND old.roles_json=n.roles_json AND old.destination_countries_json=n.destination_countries_json`).bind(next, id, revision),
       env.DB.prepare("UPDATE directory_company SET current_revision = ?, updated_at = ? WHERE id = ?")
         .bind(next, at, id),
       auditStatement(env.DB, { actorId: actor.userId, action: "directory.company.edited", entityType: "directory_company", entityId: id, at }),
@@ -211,13 +219,16 @@ type ModalityRow = {
   kind: ModalityKind; basis: CompanyDraft["modalities"][number]["basis"]; sourceUrl: string | null;
   sourcePublic: number; publicSummary: string | null; reviewedAt: string | null;
   roles: string; destinationCountries: string;
+  approved: number;
 };
 
 function reviewedModalities(env: Env, id: string, revision: number) {
   return env.DB.prepare(`
     SELECT kind, basis, source_url AS sourceUrl, source_public AS sourcePublic, public_summary AS publicSummary,
-      reviewed_at AS reviewedAt, roles_json AS roles, destination_countries_json AS destinationCountries
-    FROM directory_modality WHERE company_id = ? AND revision = ? ORDER BY kind
+      reviewed_at AS reviewedAt, roles_json AS roles, destination_countries_json AS destinationCountries,
+      EXISTS(SELECT 1 FROM directory_reference_approval a
+        WHERE a.company_id=m.company_id AND a.revision=m.revision AND a.kind=m.kind) AS approved
+    FROM directory_modality m WHERE company_id = ? AND revision = ? ORDER BY kind
   `).bind(id, revision).all<ModalityRow>();
 }
 
@@ -228,8 +239,38 @@ function guardedAudit(env: Env, actor: Actor, action: string, entity: string, id
   `).bind(auditId, actor.userId, action, entity, id, at);
 }
 
+function verifyModality(row: ModalityRow, at: string) {
+  if (!row.reviewedAt || row.reviewedAt > at || !row.sourceUrl || (!row.sourcePublic && !row.publicSummary))
+    throw invalid("Revisa una fuente y su fecha para cada modalidad. Si es confidencial, aprueba un resumen público.");
+  if (row.kind === "visa_sponsorship" && !JSON.parse(row.destinationCountries).length)
+    throw invalid("Indica al menos un país de destino para el patrocinio de visa.");
+}
+
+export async function approveDirectoryModality(env: Env, actor: Actor, id: string, revision: number, kind: unknown, now: Date) {
+  await requireDirectoryOperator(env, actor);
+  if (!isModalityKind(kind)) throw invalid("Selecciona una modalidad guardada.");
+  const identity = await readCompanyIdentity(env, id);
+  if (!identity) throw missing();
+  if (identity.revision !== revision) throw stale();
+  const { results } = await reviewedModalities(env, id, revision);
+  const row = results.find(modality => modality.kind === kind);
+  if (!row) throw invalid("Guarda la modalidad en el borrador antes de aprobar su fuente.");
+  const at = now.toISOString();
+  verifyModality(row, at);
+  const approvalId = crypto.randomUUID();
+  const [inserted] = await env.DB.batch([
+    env.DB.prepare(`INSERT INTO directory_reference_approval(id, company_id, revision, kind, reviewed_by, approved_at)
+      SELECT ?,id,current_revision,?,?,? FROM directory_company c WHERE id=? AND current_revision=?
+        AND NOT EXISTS(SELECT 1 FROM directory_reference_approval WHERE company_id=c.id AND revision=c.current_revision AND kind=?)`)
+      .bind(approvalId, kind, actor.userId, at, id, revision, kind),
+    guardedAudit(env, actor, "directory.reference.approved", "directory_reference_approval", approvalId, at),
+  ]);
+  if (!inserted.meta.changes && (await readCompanyIdentity(env, id))?.revision !== revision) throw stale();
+}
+
 export async function setDirectoryCompanyStatus(
   env: Env, actor: Actor, id: string, expected: CompanyExpectation, status: "published" | "archived", now: Date,
+  archiveReason?: unknown,
 ) {
   await requireDirectoryOperator(env, actor);
   const identity = await readCompanyIdentity(env, id);
@@ -240,15 +281,13 @@ export async function setDirectoryCompanyStatus(
   }
   const at = now.toISOString();
   let company: PublishedCompany | null = null;
+  const reason = status === "archived" ? requiredText(archiveReason, 2000, "motivo del retiro") : null;
   if (status === "published") {
     const { results } = await reviewedModalities(env, id, revision);
-    if (!results.length || results.some((row) =>
-      !row.reviewedAt || row.reviewedAt > at || !row.sourceUrl || (!row.sourcePublic && !row.publicSummary))) {
-      throw invalid("Revisa una fuente y su fecha para cada modalidad. Si es confidencial, aprueba un resumen público.");
-    }
-    if (results.some((row) => row.kind === "visa_sponsorship" && !JSON.parse(row.destinationCountries).length)) {
-      throw invalid("Indica al menos un país de destino para el patrocinio de visa.");
-    }
+    if (!results.length) throw invalid("Guarda al menos una modalidad antes de publicar.");
+    for (const modality of results) verifyModality(modality, at);
+    if (results.some(modality => !modality.approved))
+      throw invalid("Aprueba la evidencia de cada modalidad antes de publicar.");
     company = await projectDirectoryRevision(env, id, revision, now);
     if (!company) throw missing();
   }
@@ -262,9 +301,9 @@ export async function setDirectoryCompanyStatus(
     `).bind(status, at, revision, id, expected.status, expected.statusVersion),
     guardedAudit(env, actor, `directory.company.${status}`, "directory_company", id, at, auditId),
     env.DB.prepare(`
-      INSERT INTO directory_publication (audit_id, company_id, revision, status)
-      SELECT ?, ?, ?, ? WHERE changes() = 1
-    `).bind(auditId, id, revision, status),
+      INSERT INTO directory_publication (audit_id, company_id, revision, status, reason)
+      SELECT ?, ?, ?, ?, ? WHERE changes() = 1
+    `).bind(auditId, id, revision, status, reason),
   ]);
   if (!updated.meta.changes) throw stale();
   return company;
@@ -357,27 +396,53 @@ export async function resolveContribution(env: Env, actor: Actor, id: string, in
   const resolution = asRecord(input);
   const { action } = resolution;
   if (action !== "accept" && action !== "group" && action !== "discard") throw invalid("Selecciona una decisión para el aporte.");
-  const note = optionalText(resolution.note, 2000, "nota de revisión");
+  const note = action === "discard"
+    ? requiredText(resolution.note, 2000, "motivo del descarte")
+    : optionalText(resolution.note, 2000, "nota de revisión");
   const companyId = action === "accept" ? requiredText(resolution.companyId, 80, "ficha") : null;
   const groupedIntoId = action === "group" ? requiredText(resolution.groupedIntoId, 80, "aporte principal") : null;
   const status = { accept: "accepted", group: "grouped", discard: "discarded" }[action];
   const at = now.toISOString();
   if (groupedIntoId === id) throw invalid("Elige otro aporte para agruparlos.");
+  let approvedRevision: number | null = null;
+  const approvalId = crypto.randomUUID();
+  if (companyId) {
+    const revision = resolution.revision;
+    if (resolution.verified !== true || typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1)
+      throw invalid("Selecciona la revisión guardada y confirma que comprobaste su evidencia.");
+    const company = await readCompanyIdentity(env, companyId);
+    if (!company || company.revision !== revision || company.publishedRevision === revision || company.status === "archived")
+      throw stale();
+    const kind = await env.DB.prepare("SELECT kind FROM directory_contribution WHERE id=?").bind(id).first<ModalityKind>("kind");
+    if (!kind) throw missing();
+    const { results } = await reviewedModalities(env, companyId, revision);
+    const row = results.find(modality => modality.kind === kind);
+    if (!row) throw invalid("Incluye la modalidad del aporte en el borrador de la ficha.");
+    verifyModality(row, at);
+    approvedRevision = revision;
+  }
   const [result] = await env.DB.batch([
     env.DB.prepare(`
       UPDATE directory_contribution SET status = ?1, company_id = ?2, grouped_into_id = ?3, resolution_note = ?4, closed_at = ?5
       WHERE id = ?6 AND status = 'pending'
-        AND (?2 IS NULL OR EXISTS (SELECT 1 FROM directory_company WHERE id = ?2))
+        AND (?2 IS NULL OR EXISTS (SELECT 1 FROM directory_company WHERE id = ?2
+          AND current_revision=?7 AND published_revision IS NOT ?7 AND status<>'archived'))
         AND (?3 IS NULL OR EXISTS (
           SELECT 1 FROM directory_contribution WHERE id = ?3 AND status IN ('pending', 'accepted')
         ))
-    `).bind(status, companyId, groupedIntoId, note, at, id),
+    `).bind(status, companyId, groupedIntoId, note, at, id, approvedRevision),
     guardedAudit(env, actor, `directory.contribution.${status}`, "directory_contribution", id, at),
+    ...(companyId ? [
+      env.DB.prepare(`INSERT INTO directory_reference_approval(id, company_id, revision, kind, contribution_id, reviewed_by, approved_at)
+        SELECT ?,company_id,?,kind,id,?,? FROM directory_contribution WHERE id=? AND changes()=1`)
+        .bind(approvalId, approvedRevision, actor.userId, at, id),
+      guardedAudit(env, actor, "directory.reference.approved", "directory_reference_approval", approvalId, at),
+    ] : []),
   ]);
   if (!result.meta.changes) {
     const current = await env.DB.prepare("SELECT status FROM directory_contribution WHERE id = ?").bind(id).first("status");
     if (!current) throw missing();
-    if (current !== "pending") throw stale();
+    if (current !== "pending" || companyId) throw stale();
     throw invalid("Selecciona una ficha o un aporte principal que siga disponible.");
   }
   return { id, status };
@@ -393,7 +458,10 @@ export async function purgeClosedContributionContacts(env: Env, now: Date): Prom
   return contacts.meta.changes;
 }
 
-type ReviewFilters = { cursor?: string; groupFor?: string; candidateQuery?: string };
+type ReviewFilters = {
+  cursor?: string; groupFor?: string; candidateQuery?: string;
+  status?: string; kind?: string; search?: string;
+};
 const reviewPageSize = 25;
 
 export function directoryReviewFilters(params: URLSearchParams): ReviewFilters {
@@ -401,6 +469,9 @@ export function directoryReviewFilters(params: URLSearchParams): ReviewFilters {
     cursor: params.get("cursor") || undefined,
     groupFor: params.get("aporte") || undefined,
     candidateQuery: params.get("buscar") || undefined,
+    status: params.get("estado") || undefined,
+    kind: params.get("modalidad") || undefined,
+    search: params.get("empresa") || undefined,
   };
 }
 
@@ -425,6 +496,7 @@ type ReviewContribution = {
   id: string; companyName: string; kind: ModalityKind; sourceUrl: string | null; sourceDomain: string | null;
   explanation: string | null; followUpEmail: string | null; status: string; createdAt: string; closedAt: string | null;
   companyId: string | null; groupedIntoId: string | null; groupedIntoName: string | null; note: string | null;
+  operatorName: string | null; approvedRevision: number | null;
 };
 
 const reviewContributionColumns = `
@@ -432,7 +504,11 @@ const reviewContributionColumns = `
     c.explanation, CASE WHEN c.closed_at IS NULL OR c.closed_at > ?1 THEN c.follow_up_email END AS followUpEmail,
     c.status, c.created_at AS createdAt, c.closed_at AS closedAt,
     c.company_id AS companyId, c.grouped_into_id AS groupedIntoId, parent.company_name AS groupedIntoName,
-    c.resolution_note AS note
+    c.resolution_note AS note,
+    (SELECT u.name FROM audit_event a JOIN user u ON u.id=a.actor_id
+      WHERE a.entity_type='directory_contribution' AND a.entity_id=c.id
+      ORDER BY a.at DESC, a.rowid DESC LIMIT 1) AS operatorName,
+    (SELECT MIN(revision) FROM directory_reference_approval WHERE contribution_id=c.id) AS approvedRevision
   FROM directory_contribution c
   LEFT JOIN directory_contribution parent ON parent.id = c.grouped_into_id
 `;
@@ -443,6 +519,10 @@ export async function listDirectoryReview(env: Env, actor: Actor, now: Date, fil
   const hiddenContacts = new Date(now.getTime() - 30 * day).toISOString();
   const groupFor = optionalText(filters.groupFor, 80, "aporte");
   const candidateQuery = optionalText(filters.candidateQuery, 120, "búsqueda de aporte");
+  const search = optionalText(filters.search, 120, "nombre de empresa");
+  const status = filters.status === "all" ? null : filters.status ?? null;
+  if (status && !["pending", "accepted", "grouped", "discarded"].includes(status)) throw invalid("Selecciona un estado de revisión válido.");
+  if (filters.kind && !isModalityKind(filters.kind)) throw invalid("Selecciona una modalidad válida.");
   const [companies, page, metrics, focused, candidates] = await env.DB.batch([
     env.DB.prepare(`
       SELECT c.id, c.slug, c.status, c.current_revision AS revision, c.status_version AS statusVersion,
@@ -454,11 +534,13 @@ export async function listDirectoryReview(env: Env, actor: Actor, now: Date, fil
     `),
     env.DB.prepare(`
       ${reviewContributionColumns}
-      WHERE ?2 IS NULL OR (c.status <> 'pending') > ?2
-        OR ((c.status <> 'pending') = ?2 AND (c.created_at < ?3 OR (c.created_at = ?3 AND c.id > ?4)))
+      WHERE (?2 IS NULL OR (c.status <> 'pending') > ?2
+        OR ((c.status <> 'pending') = ?2 AND (c.created_at < ?3 OR (c.created_at = ?3 AND c.id > ?4))))
+        AND (?6 IS NULL OR c.status=?6) AND (?7 IS NULL OR c.kind=?7)
+        AND (?8 IS NULL OR instr(lower(c.company_name),lower(?8))>0)
       ORDER BY (c.status <> 'pending'), c.created_at DESC, c.id
       LIMIT ?5
-    `).bind(hiddenContacts, bucket, createdAt, id, reviewPageSize + 1),
+    `).bind(hiddenContacts, bucket, createdAt, id, reviewPageSize + 1, status, filters.kind || null, search),
     env.DB.prepare(`
       SELECT COUNT(*) AS submitted, COUNT(company_id) AS incorporated,
         (SELECT COALESCE(SUM(count), 0) FROM directory_careers_click) AS careersClicks
@@ -522,13 +604,14 @@ export async function readDirectoryDraft(env: Env, actor: Actor, id: string) {
       FROM directory_vacancy WHERE company_id = ? AND revision = ? ORDER BY kind, position
     `).bind(id, revision).all<ReturnType<typeof parseVacancy> & { kind: ModalityKind }>(),
     env.DB.prepare(`
-      SELECT a.id, p.revision, p.status, a.at FROM directory_publication p
-      JOIN audit_event a ON a.id = p.audit_id
+      SELECT a.id, p.revision, p.status, p.reason, a.at, u.name AS operatorName FROM directory_publication p
+      JOIN audit_event a ON a.id = p.audit_id LEFT JOIN user u ON u.id=a.actor_id
       WHERE p.company_id = ? ORDER BY a.at DESC, a.rowid DESC LIMIT 20
-    `).bind(id).all<{ id: string; revision: number; status: "published" | "archived"; at: string }>(),
+    `).bind(id).all<{ id: string; revision: number; status: "published" | "archived"; reason: string | null; at: string; operatorName: string | null }>(),
   ]);
   return {
     ...identity, ...fields, history: history.results,
+    preview: await projectDirectoryRevision(env, id, revision, new Date()),
     modalities: modalities.results.map((row) => ({
       ...row, sourcePublic: Boolean(row.sourcePublic), roles: JSON.parse(row.roles) as string[],
       destinationCountries: JSON.parse(row.destinationCountries) as string[],

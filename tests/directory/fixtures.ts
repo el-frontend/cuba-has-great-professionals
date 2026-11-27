@@ -5,19 +5,21 @@ import operations from "../../migrations/0003_operations.sql?raw";
 import directory from "../../migrations/0010_directory.sql?raw";
 import contributions from "../../migrations/0011_directory_contributions.sql?raw";
 
+import referenceReview from "../../migrations/0047_directory_reference_review.sql?raw";
+
 export { env };
 export const reviewed = new Date("2026-05-01T00:00:00.000Z");
 export const afterDays = (days: number) => new Date(reviewed.getTime() + days * 86_400_000);
 
 export async function migrateDirectory() {
-  await env.DB.batch([auth, platform, operations, directory, contributions].flatMap((migration) =>
+  await env.DB.batch([auth, platform, operations, directory, contributions, referenceReview].flatMap((migration) =>
     migration.split(";").map((sql) => sql.trim()).filter(Boolean).map((sql) => env.DB.prepare(sql)),
   ));
 }
 
 export async function resetDirectory() {
   await env.DB.batch([
-    "directory_careers_click", "directory_contribution", "directory_vacancy", "directory_modality",
+    "directory_careers_click", "directory_reference_approval", "directory_contribution", "directory_vacancy", "directory_modality",
     "directory_revision", "directory_company", "audit_event", "platform_operator", '"user"',
   ].map((table) => env.DB.prepare(`DELETE FROM ${table}`)));
 }

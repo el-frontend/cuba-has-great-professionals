@@ -3,6 +3,10 @@ import { useEffect, useRef } from "react";
 import { accountPath, maximumPasswordLength, minimumPasswordLength } from "../../workers/auth/policy.ts";
 import { cloudflareContext } from "../worker-context.server";
 import { clearProfileDraftOnLogout } from "../profile-draft-storage";
+import { Button, ButtonLink, Card, Icon, Input } from "../components/ui";
+import { EditorialResult, EditorialShortcut } from "../components/editorial/cards";
+import { PageTrail, Workspace } from "../components/editorial/navigation";
+import { portfolioStatusLabels } from "./profile/portfolio-content";
 import type { Route } from "./+types/cuenta";
 import { accountHeaders, loadAccount, submitAccount } from "./cuenta.server";
 import "./cuenta.css";
@@ -41,12 +45,12 @@ const formPaths = {
 const submitLabels = { ...headings, recuperar: "Enviar enlace", restablecer: "Guardar contraseña" };
 
 export default function Cuenta({ loaderData, actionData }: Route.ComponentProps) {
-  const { view, email, operator, draftScope, notice, token, invitation, invalidRecovery } = loaderData;
+  const { view, email, operator, overview, draftScope, notice, token, invitation, invalidRecovery } = loaderData;
   const invitationQuery = invitation ? `?invitacion=${invitation}` : "";
   const navigation = useNavigation();
   const loggingOut = useRef<string | null>(null);
   const isNewPassword = view === "registro" || view === "restablecer";
-  const heading = email ? "Mi cuenta" : headings[view];
+  const heading = headings[view];
 
   useEffect(() => {
     if (navigation.state !== "idle" || !loggingOut.current) return;
@@ -64,113 +68,161 @@ export default function Cuenta({ loaderData, actionData }: Route.ComponentProps)
     return actionData?.field === field || undefined;
   }
 
+  if (email && overview) {
+    const { name, profileStatus, portfolioPublished, portfolioReview, organizations, conversation, evaluation } = overview;
+    const portfolioStatus = portfolioReview === "pending" ? "En revisión"
+      : portfolioPublished ? "Publicado" : portfolioReview ? portfolioStatusLabels[portfolioReview] : "Sin publicar";
+    return <Workspace area="account" operator={operator}>
+      <section aria-labelledby="account-heading">
+        <title>Mi cuenta | ElFrontend Talento</title>
+        <header className="editorial-heading">
+          <div>
+            <h1 id="account-heading">Mi cuenta</h1>
+            <p>{name ? `Hola, ${name.trim().split(/\s+/)[0]}. ` : ""}Gestiona tu perfil, tu portafolio y tus conversaciones.</p>
+          </div>
+          <ButtonLink to="/perfil" variant="primary">{profileStatus ? "Editar mi perfil" : "Crear mi perfil"} <Icon name="arrow" /></ButtonLink>
+        </header>
+        {notice && <p className="account-notice" role="status">{notice}</p>}
+        {actionData?.message && <p className="account-error" role="alert">{actionData.message}</p>}
+        <div className="editorial-columns">
+          <div className="editorial-stack">
+            <section aria-labelledby="presence-heading">
+              <h2 className="editorial-section-heading" id="presence-heading">Tu presencia en Talento</h2>
+              <div className="editorial-shortcuts">
+                <EditorialShortcut to="/perfil" icon="user" label="Perfil profesional"
+                  description="Actualiza tu experiencia y tus habilidades." status={profileStatus ?? "Sin crear"} />
+                <EditorialShortcut to="/perfil/portafolio" icon="brief" label="Portafolio público"
+                  description="Revisa tus proyectos y el estado de publicación." status={portfolioStatus}
+                  tone={portfolioStatus === "Publicado" ? "success" : "muted"} />
+              </div>
+            </section>
+            <Card as="section" className="editorial-panel" aria-labelledby="activity-heading">
+              <h2 id="activity-heading">Tu actividad</h2>
+              <ul className="editorial-results">
+                <EditorialResult icon="chat" label="Conversaciones" to={conversation ? `/perfil/contactos/${conversation.id}` : "/perfil/contactos"}
+                  description={conversation?.company ?? "Aquí verás los mensajes de empresas verificadas."}
+                  status={conversation?.status === "open" ? "Abierta" : conversation ? "Cerrada" : undefined} />
+                <EditorialResult icon="calendar" label="Mis evaluaciones" to={evaluation ? `/evaluaciones/${evaluation.id}` : "/perfil/evaluaciones"}
+                  description={evaluation ? `${evaluation.vacancy} · ${evaluation.company}` : "Consulta tus invitaciones y entrevistas."} />
+              </ul>
+            </Card>
+            <Card as="section" className="editorial-panel" aria-labelledby="organizations-heading">
+              <div className="account-panel-heading">
+                <h2 id="organizations-heading">Mis organizaciones</h2>
+                <ButtonLink to="/organizaciones">Gestionar organizaciones <Icon name="arrow" /></ButtonLink>
+              </div>
+              {organizations.length ? <ul className="editorial-results">{organizations.map((organization) =>
+                <EditorialResult key={organization.id} label={organization.name} description="Área de empresa"
+                  to={`/organizaciones/${organization.id}`} status={organization.status === "verified" ? "Verificada"
+                    : organization.status === "pending" ? "Pendiente" : "Suspendida"} tone={organization.status === "verified" ? "success" : "muted"} />)}
+              </ul> : <p>Registra una empresa para acceder a las herramientas de contratación.</p>}
+            </Card>
+          </div>
+          <aside className="editorial-stack" aria-label="Sesión y preferencias">
+            <Card as="section" className="editorial-panel" aria-labelledby="session-heading">
+              <h2 id="session-heading">Tu sesión</h2>
+              <dl className="editorial-summary">
+                {name && <div><dt>Nombre</dt><dd>{name}</dd></div>}
+                <div><dt>Correo verificado</dt><dd>{email}</dd></div>
+              </dl>
+              <Form method="post" action={accountPath} aria-label="Sesión"
+                onSubmit={() => { loggingOut.current = draftScope; }}>
+                <Button variant="secondary" type="submit" name="intent" value="salir" disabled={navigation.state === "submitting"}>Cerrar sesión</Button>
+              </Form>
+            </Card>
+            <Card as="section" className="editorial-panel" aria-labelledby="preferences-heading">
+              <h2 id="preferences-heading">Preferencias</h2>
+              <ButtonLink to="/perfil/privacidad">Privacidad y visibilidad</ButtonLink>
+            </Card>
+            {operator && <EditorialShortcut to="/admin" icon="shield" label="Administración"
+              description="Abre las colas de revisión y las evaluaciones de ElFrontend." />}
+          </aside>
+        </div>
+      </section>
+    </Workspace>;
+  }
+
   return (
     <section className="shell account" aria-labelledby="account-heading">
-      <title>{heading} | ElFrontend Talento</title>
+      <title>{`${heading} | ElFrontend Talento`}</title>
+      <PageTrail title={heading} />
       <h1 id="account-heading">{heading}</h1>
-
       {notice && (
         <p className="account-notice" role="status">
           {notice}{invalidRecovery && <> <Link to={forgotPasswordPath}>Solicitar otro enlace</Link></>}
         </p>
       )}
       {actionData?.message && !actionData.field && <p className="account-error" role="alert">{actionData.message}</p>}
+      <Form className="account-form" key={view} method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-labelledby="account-heading">
+        <input type="hidden" name="intent" value={view} />
+        {invitation && <input type="hidden" name="invitation" value={invitation} />}
+        {token && <input type="hidden" name="token" value={token} />}
 
-      {email ? (
-        <>
-          <p className="account-email">{email}</p>
-          <div className="account-links">
-            <Link to="/perfil">Mi perfil profesional</Link>
-            <Link to="/organizaciones">Mis organizaciones</Link>
-            <Link to="/perfil/contactos">Conversaciones</Link>
-            <Link to="/perfil/evaluaciones">Mis evaluaciones</Link>
-            {operator && <>
-              <Link to="/admin/directorio">Moderar directorio</Link>
-              <Link to="/admin/perfiles">Revisar perfiles</Link>
-              <Link to="/admin/empresas">Verificar empresas</Link>
-              <Link to="/admin/contactos">Revisar reportes de contacto</Link>
-              <Link to="/operaciones/evaluaciones">Evaluaciones de ElFrontend</Link>
-            </>}
+        {view === "registro" && (
+          <div className="account-field">
+            <label htmlFor="account-name">Nombre</label>
+            <Input
+              id="account-name" name="name" autoComplete="name" maxLength={100}
+              defaultValue={actionData?.name} aria-invalid={invalidField("name")}
+              aria-describedby={invalidField("name") ? "account-name-error" : undefined} required
+            />
+            {fieldError("name")}
           </div>
-          <Form method="post" action={accountPath} aria-labelledby="account-heading"
-            onSubmit={() => { loggingOut.current = draftScope; }}>
-            <button className="account-button" type="submit" name="intent" value="salir">Cerrar sesión</button>
-          </Form>
-        </>
-      ) : (
-        <>
-          <Form className="account-form" key={view} method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-labelledby="account-heading">
-            <input type="hidden" name="intent" value={view} />
-            {invitation && <input type="hidden" name="invitation" value={invitation} />}
-            {token && <input type="hidden" name="token" value={token} />}
+        )}
 
-            {view === "registro" && (
-              <div className="account-field">
-                <label htmlFor="account-name">Nombre</label>
-                <input
-                  id="account-name" name="name" autoComplete="name" maxLength={100}
-                  defaultValue={actionData?.name} aria-invalid={invalidField("name")}
-                  aria-describedby={invalidField("name") ? "account-name-error" : undefined} required
-                />
-                {fieldError("name")}
-              </div>
-            )}
+        {view !== "restablecer" && (
+          <div className="account-field">
+            <label htmlFor="account-email">Correo electrónico</label>
+            <Input
+              id="account-email" name="email" type="email" inputMode="email" maxLength={254}
+              autoComplete={view === "recuperar" ? "email" : "username"} autoCapitalize="none"
+              spellCheck={false} defaultValue={actionData?.email} aria-invalid={invalidField("email")}
+              aria-describedby={invalidField("email") ? "account-email-error" : undefined} required
+            />
+            {fieldError("email")}
+          </div>
+        )}
 
-            {view !== "restablecer" && (
-              <div className="account-field">
-                <label htmlFor="account-email">Correo electrónico</label>
-                <input
-                  id="account-email" name="email" type="email" inputMode="email" maxLength={254}
-                  autoComplete={view === "recuperar" ? "email" : "username"} autoCapitalize="none"
-                  spellCheck={false} defaultValue={actionData?.email} aria-invalid={invalidField("email")}
-                  aria-describedby={invalidField("email") ? "account-email-error" : undefined} required
-                />
-                {fieldError("email")}
-              </div>
-            )}
-
-            {view !== "recuperar" && (
-              <div className="account-field">
-                <label htmlFor="account-password">{view === "restablecer" ? "Nueva contraseña" : "Contraseña"}</label>
-                <input
-                  id="account-password" name="password" type="password"
-                  autoComplete={isNewPassword ? "new-password" : "current-password"}
-                  minLength={isNewPassword ? minimumPasswordLength : undefined} maxLength={maximumPasswordLength}
-                  aria-invalid={invalidField("password")}
-                  aria-describedby={invalidField("password") ? "account-password-error" : isNewPassword ? "account-password-length" : undefined}
-                  required
-                />
-                {fieldError("password")}
-                {isNewPassword && !invalidField("password") && (
-                  <p className="account-hint" id="account-password-length">Usa al menos {minimumPasswordLength} caracteres.</p>
-                )}
-              </div>
-            )}
-
-            <button className="account-button" type="submit">{submitLabels[view]}</button>
-          </Form>
-
-          {(view === "acceso" || view === "registro") && (
-            <Form className="account-google" method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-label="Acceso con Google" reloadDocument>
-              {invitation && <input type="hidden" name="invitation" value={invitation} />}
-              <button className="account-button account-button-secondary" type="submit" name="intent" value="google">
-                Continuar con Google
-              </button>
-            </Form>
-          )}
-
-          <div className="account-links">
-            {view === "acceso" ? (
-              <>
-                <Link to={registerPath + invitationQuery}>Crear cuenta</Link>
-                {!invalidRecovery && <Link to={forgotPasswordPath}>Olvidé mi contraseña</Link>}
-              </>
-            ) : (
-              <Link to={accountPath}>Volver a iniciar sesión</Link>
+        {view !== "recuperar" && (
+          <div className="account-field">
+            <label htmlFor="account-password">{view === "restablecer" ? "Nueva contraseña" : "Contraseña"}</label>
+            <Input
+              id="account-password" name="password" type="password"
+              autoComplete={isNewPassword ? "new-password" : "current-password"}
+              minLength={isNewPassword ? minimumPasswordLength : undefined} maxLength={maximumPasswordLength}
+              aria-invalid={invalidField("password")}
+              aria-describedby={invalidField("password") ? "account-password-error" : isNewPassword ? "account-password-length" : undefined}
+              required
+            />
+            {fieldError("password")}
+            {isNewPassword && !invalidField("password") && (
+              <p className="account-hint" id="account-password-length">Usa al menos {minimumPasswordLength} caracteres.</p>
             )}
           </div>
-        </>
+        )}
+
+        <Button className="account-button" type="submit">{submitLabels[view]}</Button>
+      </Form>
+
+      {(view === "acceso" || view === "registro") && (
+        <Form className="account-google" method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-label="Acceso con Google" reloadDocument>
+          {invitation && <input type="hidden" name="invitation" value={invitation} />}
+          <Button className="account-button" variant="secondary" type="submit" name="intent" value="google">
+            Continuar con Google
+          </Button>
+        </Form>
       )}
+
+      <div className="account-links">
+        {view === "acceso" ? (
+          <>
+            <Link to={registerPath + invitationQuery}>Crear cuenta</Link>
+            {!invalidRecovery && <Link to={forgotPasswordPath}>Olvidé mi contraseña</Link>}
+          </>
+        ) : (
+          <Link to={accountPath}>Volver a iniciar sesión</Link>
+        )}
+      </div>
     </section>
   );
 }

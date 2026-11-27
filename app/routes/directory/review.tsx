@@ -1,25 +1,29 @@
+import { PageTrail, Workspace } from "../../components/editorial/navigation";
+import { EditorialResult } from "../../components/editorial/cards";
 import { useEffect, useId, useRef, useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { readActor, isOperator } from "../../../workers/auth/actor";
 import { isTrustedAuthOrigin } from "../../../workers/auth/auth";
 import {
-  companyExpectation, createDirectoryCompany, directoryReviewFilters, listDirectoryReview, readDirectoryDraft, resolveContribution,
+  approveDirectoryModality, companyExpectation, createDirectoryCompany, directoryReviewFilters, listDirectoryReview, readDirectoryDraft, resolveContribution,
   saveDirectoryCompany, setDirectoryCompanyStatus,
 } from "../../../workers/modules/directory/contributions";
 import { DirectoryError, modalityKinds, type ModalityKind } from "../../../workers/modules/directory/directory";
+import { Badge, Button, ButtonLink, EmptyState, FormSelect } from "../../components/ui";
 import { cloudflareContext } from "../../worker-context.server";
 import { readDirectoryForm } from "./forms.server";
 import type { Route } from "./+types/review";
-import { directoryDate, directoryFormHeaders, modalityLabels } from "./shared";
+import { countryName, directoryDate, directoryFormHeaders, modalityLabels } from "./shared";
 import "./directory.css";
 
 const path = "/admin/directorio";
 const statusLabels: Record<string, string> = {
-  pending: "Pendiente", accepted: "Incorporado", grouped: "Agrupado", discarded: "Descartado",
+  pending: "Pendiente", accepted: "Aprobado e incorporado", grouped: "Agrupado", discarded: "Descartado",
   draft: "Borrador", published: "Publicada", archived: "Archivada",
 };
 const notices: Record<string, string> = {
   resolved: "Guardaste la decisión sobre el aporte.",
+  approved: "Guardaste la aprobación de la evidencia.",
   saved: "Guardaste el borrador de la ficha.",
   published: "Publicaste la revisión de la ficha.",
   archived: "Archivaste la ficha.",
@@ -38,6 +42,9 @@ const routeTo = (id: string | null, notice?: string, filters: ReviewFilters = {}
   if (filters.cursor) query.set("cursor", filters.cursor);
   if (filters.groupFor) query.set("aporte", filters.groupFor);
   if (filters.candidateQuery) query.set("buscar", filters.candidateQuery);
+  if (filters.status) query.set("estado", filters.status);
+  if (filters.kind) query.set("modalidad", filters.kind);
+  if (filters.search) query.set("empresa", filters.search);
   return query.size ? `${path}?${query}` : path;
 };
 
@@ -68,6 +75,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const actor = await readActor(env, request.headers);
   const params = new URL(request.url).searchParams;
   const filters = directoryReviewFilters(params);
+  filters.status ??= "pending";
   const observe = params.get("aviso") ?? "";
   const notice = Object.hasOwn(notices, observe) ? notices[observe] : null;
   if (!actor) return data({ review: null, draft: null, access: "account", notice, filters }, { status: 401 });
@@ -102,12 +110,14 @@ export async function action({ context, request }: Route.ActionArgs) {
     redirect(routeTo(companyId, notice), { status: 303, headers: directoryFormHeaders });
   try {
     if (intent === "resolve") {
+      const [companyId, targetRevision] = id.split(":");
       const resolution = {
-        action: field(form, "resolution"), companyId: id,
+        action: field(form, "resolution"), companyId, revision: Number(targetRevision),
+        verified: form.get("verified") === "yes",
         groupedIntoId: field(form, "groupedIntoId"), note: field(form, "resolutionNote"),
       };
       await resolveContribution(env, actor, field(form, "contributionId"), resolution, now);
-      return back(resolution.action === "accept" ? id : null, "resolved");
+      return back(resolution.action === "accept" ? companyId : null, "resolved");
     }
     if (intent === "create") {
       const company = await createDirectoryCompany(env, actor, draftFromForm(form), now);
@@ -118,10 +128,15 @@ export async function action({ context, request }: Route.ActionArgs) {
       await saveDirectoryCompany(env, actor, id, revision, draftFromForm(form), now);
       return back(id, "saved");
     }
+    if (intent === "approve-reference") {
+      if (form.get("verified") !== "yes") return fail("Confirma que comprobaste la fuente.", 400);
+      await approveDirectoryModality(env, actor, id, revision, field(form, "kind"), now);
+      return back(id, "approved");
+    }
     if (intent === "published" || intent === "archived") {
       const expectedVersion = field(form, "statusVersion");
       const expected = companyExpectation(revision, field(form, "expectedStatus"), expectedVersion ? Number(expectedVersion) : null);
-      await setDirectoryCompanyStatus(env, actor, id, expected, intent, now);
+      await setDirectoryCompanyStatus(env, actor, id, expected, intent, now, field(form, "archiveReason"));
       return back(id, intent);
     }
     return fail("Selecciona una acción para continuar.", 400);
@@ -142,17 +157,23 @@ function ContributionCard({ item, linked, focusHref }: {
   const heading = useId();
   const matchNames = item.suggestedCompanies.map(({ name }) => name);
   return (
-    <article className="directory-card" aria-labelledby={heading}>
-      <h3 id={heading}>{item.companyName}</h3>
-      <p>{modalityLabels[item.kind]} · {statusLabels[item.status]} · <time dateTime={item.createdAt}>{directoryDate(item.createdAt)}</time> · ID {item.id.slice(0, 8)}</p>
+    <article className="directory-card" id={!focusHref && item.status !== "pending" ? "revisar-aporte" : undefined} aria-labelledby={heading}>
+      <div className="directory-actions"><h3 id={heading}>{item.companyName}</h3>
+        <Badge tone={item.status === "accepted" ? "success" : "muted"}>{statusLabels[item.status]}</Badge>
+      </div>
+      <p>{modalityLabels[item.kind]} · <time dateTime={item.createdAt}>{directoryDate(item.createdAt)}</time> · ID {item.id.slice(0, 8)}</p>
       {item.explanation && <p>{item.explanation}</p>}
       {item.sourceUrl && <p><a href={item.sourceUrl} rel="noreferrer">Abrir referencia de {item.companyName}</a></p>}
       {item.followUpEmail && <p>Correo de seguimiento · {item.followUpEmail}</p>}
       {matchNames.length > 0 && <p>Coincidencias de dominio · {matchNames.join(", ")}</p>}
       {linked && <p>Ficha relacionada · <Link to={routeTo(linked.id)}>{linked.name}</Link></p>}
       {item.groupedIntoName && <p>Aporte principal · {item.groupedIntoName} ({item.groupedIntoId?.slice(0, 8)})</p>}
+      {item.closedAt && <p>Decisión del <time dateTime={item.closedAt}>{directoryDate(item.closedAt)}</time>
+        {item.operatorName && ` · ${item.operatorName}`}
+        {item.approvedRevision && ` · Incorporado a la revisión ${item.approvedRevision}`}
+      </p>}
       {item.note && <p>Nota de revisión · {item.note}</p>}
-      {item.status === "pending" && focusHref && <Link to={focusHref}>Revisar aporte</Link>}
+      {focusHref && <ButtonLink to={focusHref}>Revisar aporte</ButtonLink>}
     </article>
   );
 }
@@ -169,37 +190,41 @@ function ContributionDecision({ item, review, filters, companyId }: {
           <input type="hidden" name="aporte" value={item.id} />
           {companyId && <input type="hidden" name="ficha" value={companyId} />}
           {filters.cursor && <input type="hidden" name="cursor" value={filters.cursor} />}
+          {filters.status && <input type="hidden" name="estado" value={filters.status} />}
+          {filters.kind && <input type="hidden" name="modalidad" value={filters.kind} />}
+          {filters.search && <input type="hidden" name="empresa" value={filters.search} />}
           <label>Buscar por nombre de empresa o ID del aporte
             <input name="buscar" type="search" maxLength={120} defaultValue={filters.candidateQuery ?? ""} />
           </label>
-          <button className="directory-secondary" type="submit">Buscar aportes</button>
+          <Button variant="secondary" type="submit">Buscar aportes</Button>
         </form>
       </search>
       <Form method="post" action={routeTo(companyId, undefined, filters)} className="directory-form" aria-labelledby={heading}>
         <input type="hidden" name="intent" value="resolve" />
         <input type="hidden" name="contributionId" value={item.id} />
-        <label>Decisión
-          <select name="resolution" defaultValue="" required>
-            <option value="">Elige una decisión</option>
-            <option value="accept" disabled={review.companies.length === 0}>Incorporar a una ficha</option>
-            <option value="group" disabled={review.candidates.length === 0}>Agrupar con otro aporte</option>
-            <option value="discard">Descartar</option>
-          </select>
+        <FormSelect label="Decisión" name="resolution" initialValue="" required options={[
+          { value: "", label: "Elige una decisión", disabled: true },
+          { value: "accept", label: "Aprobar e incorporar al borrador", disabled: !review.companies.some(company => company.status !== "archived" && company.revision !== company.publishedRevision) },
+          { value: "group", label: "Agrupar con otro aporte", disabled: review.candidates.length === 0 },
+          { value: "discard", label: "Descartar" },
+        ]} />
+        <FormSelect label="Ficha para incorporar el aporte" name="companyId" initialValue="" options={[
+          { value: "", label: "Selecciona una ficha" },
+          ...review.companies.map(company => ({
+            value: `${company.id}:${company.revision}`, label: `${company.name} · Revisión ${company.revision}`,
+            disabled: company.status === "archived" || company.revision === company.publishedRevision,
+          })),
+        ]} />
+        <FormSelect label="Aporte principal para agrupar" name="groupedIntoId" initialValue="" options={[
+          { value: "", label: review.candidates.length ? "Selecciona un aporte" : "No hay aportes que coincidan" },
+          ...review.candidates.map(target => ({ value: target.id, label: `${target.companyName} (${target.id.slice(0, 8)})` })),
+        ]} />
+        <label className="directory-check">
+          <input type="checkbox" name="verified" value="yes" />
+          Comprobé la fuente y la afirmación de la modalidad en el borrador elegido.
         </label>
-        <label>Ficha para incorporar el aporte
-          <select name="companyId" defaultValue="">
-            <option value="">Selecciona una ficha</option>
-            {review.companies.map((company) => <option key={company.id} value={company.id}>{company.name} ({company.slug})</option>)}
-          </select>
-        </label>
-        <label>Aporte principal para agrupar
-          <select name="groupedIntoId" defaultValue="">
-            <option value="">{review.candidates.length ? "Selecciona un aporte" : "No hay aportes que coincidan"}</option>
-            {review.candidates.map((target) => <option key={target.id} value={target.id}>{target.companyName} ({target.id.slice(0, 8)})</option>)}
-          </select>
-        </label>
-        <label>Nota de revisión (opcional)<textarea rows={2} maxLength={2000} name="resolutionNote" /></label>
-        <button type="submit">Guardar decisión</button>
+        <label>Nota de revisión (obligatoria al descartar)<textarea rows={2} maxLength={2000} name="resolutionNote" /></label>
+        <Button type="submit">Guardar decisión</Button>
       </Form>
     </section>
   );
@@ -212,12 +237,10 @@ function ModalityEditor({ kind, modality }: { kind: ModalityKind; modality?: Dra
       <legend>{modalityLabels[kind]}</legend>
       <label className="directory-check"><input type="checkbox" name={`${kind}-enabled`} defaultChecked={Boolean(modality)} /> Incluir esta modalidad</label>
       <div className="directory-edit-grid">
-        <label>Tipo de evidencia
-          <select name={`${kind}-basis`} defaultValue={modality?.basis ?? "declared"}>
-            <option value="declared">Disposición declarada</option>
-            <option value="prior_hire">Antecedente de contratación</option>
-          </select>
-        </label>
+        <FormSelect label="Tipo de evidencia" name={`${kind}-basis`} initialValue={modality?.basis ?? "declared"} options={[
+          { value: "declared", label: "Disposición declarada" },
+          { value: "prior_hire", label: "Antecedente de contratación" },
+        ]} />
         <label>Fecha de revisión
           <input type="date" name={`${kind}-reviewedAt`} defaultValue={modality?.reviewedAt?.slice(0, 10) ?? ""} />
         </label>
@@ -250,7 +273,7 @@ function ModalityEditor({ kind, modality }: { kind: ModalityKind; modality?: Dra
             </fieldset>
           );
         })}
-        {slots < 10 && <button type="button" className="directory-secondary" onClick={() => setSlots(slots + 1)}>Añadir otra vacante</button>}
+        {slots < 10 && <Button type="button" variant="secondary" onClick={() => setSlots(slots + 1)}>Añadir otra vacante</Button>}
       </details>
     </fieldset>
   );
@@ -286,8 +309,53 @@ function CompanyEditor({ draft }: { draft: Draft | null }) {
         </div>
         <label>Nota interna (opcional)<textarea name="note" rows={2} maxLength={2000} defaultValue={draft?.note ?? ""} /></label>
         {modalityKinds.map((kind) => <ModalityEditor key={kind} kind={kind} modality={draft?.modalities.find((modality) => modality.kind === kind)} />)}
-        <button disabled={busy} type="submit">Guardar borrador</button>
+        <Button disabled={busy} type="submit">Guardar borrador</Button>
       </Form>
+      {draft && draft.modalities.length > 0 && (
+        <section className="directory-card" aria-labelledby="directory-evidence">
+          <h3 id="directory-evidence">Evidencias de la revisión guardada</h3>
+          {draft.modalities.map(modality => (
+            <div key={modality.kind}>
+              <h4>{modalityLabels[modality.kind]}</h4>
+              <p>{modality.approved ? "Evidencia aprobada" : "Pendiente de aprobación"}</p>
+              {modality.sourceUrl && <p><a href={modality.sourceUrl} rel="noreferrer">Consultar la fuente guardada</a></p>}
+              {!modality.approved && draft.publishedRevision !== draft.revision && (
+                <Form method="post" action={target} className="directory-form" aria-label={`Aprobar evidencia de ${modalityLabels[modality.kind]}`}>
+                  <input type="hidden" name="intent" value="approve-reference" />
+                  <input type="hidden" name="companyId" value={draft.id} />
+                  <input type="hidden" name="revision" value={draft.revision} />
+                  <input type="hidden" name="kind" value={modality.kind} />
+                  <label className="directory-check"><input type="checkbox" name="verified" value="yes" required />
+                    Comprobé la fuente, la fecha y el alcance de la evidencia.
+                  </label>
+                  <Button type="submit" disabled={busy}>Aprobar evidencia</Button>
+                </Form>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+      {draft?.preview && (
+        <details className="directory-history">
+          <summary>Vista previa pública de la ficha</summary>
+          <h3>{draft.preview.name}</h3>
+          <p>{countryName(draft.preview.countryCode)} · {draft.preview.sector}</p>
+          <p><a href={draft.preview.siteUrl} rel="noreferrer">Sitio oficial</a></p>
+          {draft.preview.careersUrl && <p>Enlace de empleo: {draft.preview.careersUrl}</p>}
+          {draft.preview.modalities.map(modality => <div key={modality.kind}>
+            <h4>{modalityLabels[modality.kind]}</h4>
+            <p>{modality.basis === "declared" ? "Disposición declarada" : "Antecedente de contratación"}</p>
+            {modality.reviewedAt && <p>Fecha de revisión: {directoryDate(modality.reviewedAt)}</p>}
+            {modality.publicSummary && <p>{modality.publicSummary}</p>}
+            {modality.sourceUrl && <p><a href={modality.sourceUrl} rel="noreferrer">Consultar la fuente</a></p>}
+            {modality.roles.length > 0 && <p>Roles: {modality.roles.join(", ")}</p>}
+            {modality.destinationCountries.length > 0 && <p>Destinos: {modality.destinationCountries.map(countryName).join(", ")}</p>}
+            {modality.activeVacancies.length > 0 && <ul>{modality.activeVacancies.map(vacancy => (
+              <li key={vacancy.url}><a href={vacancy.url} rel="noreferrer">{vacancy.title}</a></li>
+            ))}</ul>}
+          </div>)}
+        </details>
+      )}
       {draft && draft.history.length > 0 && (
         <details className="directory-history">
           <summary>Historial de publicación</summary>
@@ -295,6 +363,8 @@ function CompanyEditor({ draft }: { draft: Draft | null }) {
             {draft.history.map((event) => (
               <li key={event.id}>
                 {statusLabels[event.status]} · Revisión {event.revision} · <time dateTime={event.at}>{directoryDate(event.at)}</time>
+                {event.operatorName && ` · ${event.operatorName}`}
+                {event.reason && <p>Motivo: {event.reason}</p>}
               </li>
             ))}
           </ol>
@@ -307,10 +377,19 @@ function CompanyEditor({ draft }: { draft: Draft | null }) {
           <input type="hidden" name="expectedStatus" value={draft.status} />
           <input type="hidden" name="statusVersion" value={draft.statusVersion} />
           {(draft.status !== "published" || draft.publishedRevision !== draft.revision) &&
-            <button disabled={busy} type="submit" name="intent" value="published">Publicar revisión guardada</button>}
-          {draft.status !== "archived" &&
-            <button disabled={busy} className="directory-secondary" type="submit" name="intent" value="archived">Archivar ficha</button>}
+            <Button disabled={busy} type="submit" name="intent" value="published">Publicar revisión guardada</Button>}
+
           {draft.status === "published" && <Link to={`/empresas/${draft.slug}`}>Abrir ficha pública</Link>}
+        </Form>
+      )}
+      {draft && draft.status !== "archived" && (
+        <Form method="post" action={target} className="directory-form" aria-label="Archivar ficha">
+          <input type="hidden" name="companyId" value={draft.id} />
+          <input type="hidden" name="revision" value={draft.revision} />
+          <input type="hidden" name="expectedStatus" value={draft.status} />
+          <input type="hidden" name="statusVersion" value={draft.statusVersion} />
+          <label>Motivo del retiro<textarea name="archiveReason" rows={2} maxLength={2000} required /></label>
+          <Button disabled={busy} variant="secondary" type="submit" name="intent" value="archived">Archivar ficha</Button>
         </Form>
       )}
     </section>
@@ -326,57 +405,95 @@ export default function DirectoryReview({ loaderData, actionData }: Route.Compon
   useEffect(() => {
     if (actionData?.message) alert.current?.focus();
   }, [actionData]);
-  return (
-    <section className="shell directory">
-      <title>Moderación del directorio | ElFrontend Talento</title>
-      <header className="directory-heading"><h1>Moderación del directorio</h1></header>
+  const focused = review?.focused;
+  const queuePath = routeTo(null, undefined, { ...filters, groupFor: undefined, candidateQuery: undefined });
+  const title = "Referencias";
+  const detail = focused?.companyName ?? draft?.name;
+  const content = (
+    <section className="shell directory directory-admin">
+      <title>{`${detail ?? title} | ElFrontend Talento`}</title>
+      <PageTrail title={detail ?? title} parent={detail ? { label: title, to: queuePath } : access ? { label: "Mi cuenta", to: "/cuenta" } : undefined} />
+      <header className="editorial-heading directory-heading">
+        <div>
+          <h1>{detail ?? title}</h1>
+          {!access && <p>{focused ? "Comprueba la fuente y registra una decisión sobre el aporte."
+            : draft ? `Revisión ${draft.revision} de la ficha del directorio.`
+            : "Revisa aportes de la comunidad y comprueba las fuentes antes de publicar una ficha."}</p>}
+        </div>
+        {review && <ButtonLink to={`${path}#editor-ficha`} variant={detail ? "secondary" : "primary"}>Crear una ficha</ButtonLink>}
+      </header>
       {actionData?.message && <p className="directory-alert" role="alert" ref={alert} tabIndex={-1}>{actionData.message}</p>}
       {notice && <p className="directory-notice" role="status">{notice}</p>}
       {access === "account" && <p><Link to="/cuenta">Inicia sesión</Link> para acceder a la moderación.</p>}
       {access === "operator" && <p>Tu cuenta necesita permiso de operador para acceder a la moderación.</p>}
       {review && (
-        <>
-          <p>{review.metrics.submitted} aportes recibidos · {review.metrics.incorporated} incorporados · {review.metrics.careersClicks} clics a empleo</p>
-          <div className="directory-review">
-            <section aria-labelledby="directory-queue">
-              <h2 id="directory-queue">Aportes</h2>
-              {review.contributions.length === 0 && <p>Aún no hay aportes.</p>}
-              {review.focused && (
-                <>
-                  <ContributionCard item={review.focused} linked={linkedCompany(review.focused.companyId)} />
-                  {review.focused.status === "pending" &&
-                    <ContributionDecision key={review.focused.id} item={review.focused} review={review} filters={filters} companyId={companyId} />}
-                </>
-              )}
-              {review.contributions.filter(({ id }) => id !== review.focused?.id).map((item) => (
+        <div className="editorial-stack">
+          {focused && <div className="editorial-columns directory-focus">
+            <ContributionCard item={focused} linked={linkedCompany(focused.companyId)} />
+            {focused.status === "pending"
+              ? <ContributionDecision key={focused.id} item={focused} review={review} filters={filters} companyId={companyId} />
+              : <section className="editorial-panel"><h2>Resolución</h2><p>{statusLabels[focused.status]}</p>
+                {focused.note && <p>{focused.note}</p>}</section>}
+          </div>}
+          {draft && <CompanyEditor key={`${draft.id}:${draft.revision}`} draft={draft} />}
+          <div className="editorial-columns">
+            <section className="editorial-panel" aria-labelledby="directory-queue">
+              <h2 id="directory-queue">Aportes al directorio</h2>
+              <search>
+                <Form action={path} method="get" className="directory-form" aria-label="Filtrar referencias"
+                  key={JSON.stringify([filters.status, filters.kind, filters.search])}>
+                  {companyId && <input type="hidden" name="ficha" value={companyId} />}
+                  <label>Buscar por empresa<input type="search" name="empresa" maxLength={120} defaultValue={filters.search ?? ""} /></label>
+                  <div className="directory-edit-grid">
+                    <FormSelect name="estado" label="Estado del aporte" initialValue={filters.status ?? "pending"} options={[
+                      { value: "pending", label: "Pendientes" },
+                      { value: "accepted", label: "Aprobados" },
+                      { value: "grouped", label: "Agrupados" },
+                      { value: "discarded", label: "Descartados" },
+                      { value: "all", label: "Todos" },
+                    ]} />
+                    <FormSelect name="modalidad" label="Modalidad del aporte" initialValue={filters.kind ?? ""} options={[
+                      { value: "", label: "Todas las modalidades" },
+                      ...Object.entries(modalityLabels).map(([value, label]) => ({ value, label })),
+                    ]} />
+                  </div>
+                  <Button type="submit" variant="secondary">Filtrar referencias</Button>
+                </Form>
+              </search>
+              {review.contributions.length === 0 && <EmptyState title="Sin aportes" description="No hay aportes que coincidan con estos filtros." />}
+              {review.contributions.filter(({ id }) => id !== focused?.id).map((item) => (
                 <ContributionCard key={item.id} item={item} linked={linkedCompany(item.companyId)}
                   focusHref={`${routeTo(companyId, undefined, { ...filters, groupFor: item.id, candidateQuery: undefined })}#revisar-aporte`} />
               ))}
-              <div className="directory-actions">
-                {filters.cursor && <Link to={routeTo(companyId)}>Volver a la primera página</Link>}
-                {review.nextCursor && <Link to={routeTo(companyId, undefined, { cursor: review.nextCursor })}>Ver más aportes</Link>}
-              </div>
+              {(filters.cursor || review.nextCursor) && <div className="directory-actions">
+                {filters.cursor && <ButtonLink to={routeTo(companyId, undefined, { ...filters, cursor: undefined })}>Volver a la primera página</ButtonLink>}
+                {review.nextCursor && <ButtonLink to={routeTo(companyId, undefined, { ...filters, cursor: review.nextCursor })}>Ver más aportes</ButtonLink>}
+              </div>}
             </section>
-            <section aria-labelledby="directory-cards">
-              <div className="directory-actions">
-                <h2 id="directory-cards">Fichas</h2>
-                <Link to={`${path}#editor-ficha`}>Crear una ficha</Link>
-              </div>
-              {review.companies.length === 0 && <p>Aún no hay fichas.</p>}
-              <ul>
-                {review.companies.map((company) => (
-                  <li key={company.id}>
-                    <Link to={`${routeTo(company.id)}#editor-ficha`}>{company.name}</Link> · {statusLabels[company.status]}
-                    {company.reviewedAt && <> · Revisada el <time dateTime={company.reviewedAt}>{directoryDate(company.reviewedAt)}</time></>}
-                    {company.needsReview && <> · <strong>Revalidación pendiente</strong></>}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <aside className="editorial-stack" aria-label="Fichas y actividad">
+              <section className="editorial-panel" aria-labelledby="directory-cards">
+                <h2 id="directory-cards">Fichas del directorio</h2>
+                {review.companies.length === 0 && <p>Aún no hay fichas.</p>}
+                <ul className="editorial-results">{review.companies.map(company =>
+                  <EditorialResult key={company.id} label={company.name} to={`${routeTo(company.id)}#editor-ficha`}
+                    description={company.needsReview ? "Revalidación pendiente" : company.reviewedAt ? `Revisada el ${directoryDate(company.reviewedAt)}` : "Ficha del directorio"}
+                    status={statusLabels[company.status]} tone={company.status === "published" ? "success" : "muted"} />
+                )}</ul>
+              </section>
+              <section className="editorial-panel">
+                <h2>Actividad del directorio</h2>
+                <dl className="editorial-summary">
+                  <div><dt>Aportes recibidos</dt><dd>{review.metrics.submitted}</dd></div>
+                  <div><dt>Incorporados</dt><dd>{review.metrics.incorporated}</dd></div>
+                  <div><dt>Clics a empleo</dt><dd>{review.metrics.careersClicks}</dd></div>
+                </dl>
+              </section>
+            </aside>
           </div>
-          <CompanyEditor key={draft ? `${draft.id}:${draft.revision}` : "new"} draft={draft} />
-        </>
+          {!draft && <CompanyEditor key="new" draft={draft} />}
+        </div>
       )}
     </section>
   );
+  return review ? <Workspace area="admin">{content}</Workspace> : content;
 }

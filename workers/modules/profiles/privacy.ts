@@ -121,9 +121,14 @@ export async function requestProfileRemoval(
       ON CONFLICT(profile_id) DO NOTHING`,
     ).bind(id, at, userId, expectedProfileId),
     env.DB.prepare(
-      `UPDATE professional_profile SET removal_id=?,visibility='paused',contact_allowed=0,cv_id=NULL,cv_version=cv_version+1,
+      `UPDATE professional_profile SET removal_id=?,visibility='paused',contact_allowed=0,cv_id=NULL,cv_version=cv_version+1,public_portfolio_at=NULL,
       revision=revision+1,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM profile_removal WHERE profile_id=professional_profile.id AND id=?)`,
     ).bind(id, at, userId, id),
+    env.DB.prepare(`UPDATE portfolio_review SET status='withdrawn', decided_at=?
+      WHERE status='pending' AND profile_id=(SELECT profile_id FROM profile_removal WHERE id=?)`).bind(at, id),
+    env.DB.prepare(`UPDATE portfolio_review SET withdrawn_at=? WHERE id=(
+      SELECT review_id FROM portfolio_publication WHERE profile_id=(SELECT profile_id FROM profile_removal WHERE id=?))`).bind(at, id),
+    env.DB.prepare(`DELETE FROM portfolio_publication WHERE profile_id=(SELECT profile_id FROM profile_removal WHERE id=?)`).bind(id),
     env.DB.prepare(
       "UPDATE profile_document SET state='detached' WHERE state='current' AND profile_id=(SELECT profile_id FROM profile_removal WHERE id=?)",
     ).bind(id),
@@ -134,7 +139,7 @@ export async function requestProfileRemoval(
       `SELECT removal_id AS id FROM professional_profile WHERE user_id=? AND id=? AND removal_id IS NOT NULL AND ${activeOwner}`,
     ).bind(userId, expectedProfileId),
   ]);
-  const row = results[4].results[0] as { id: string } | undefined;
+  const row = results.at(-1)?.results[0] as { id: string } | undefined;
   if (!row) throw conflict();
   return row;
 }

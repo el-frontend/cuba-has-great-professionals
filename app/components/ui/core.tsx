@@ -1,29 +1,18 @@
-import { forwardRef } from "react";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
-
-type ButtonProps = ComponentPropsWithoutRef<"button"> & {
-  variant?: "primary" | "secondary" | "quiet" | "icon";
-};
-
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", className, type = "button", ...props },
-  ref,
-) {
-  return <button {...props} ref={ref} type={type} className={["te-button", className].filter(Boolean).join(" ")} data-variant={variant} />;
-});
+import type { ReactNode } from "react";
+import { Button } from "./button";
 
 export function Badge({ tone = "neutral", children }: {
   tone?: "neutral" | "success" | "muted";
   children: ReactNode;
 }) {
-  return <span className="te-badge" data-tone={tone}>{children}</span>;
+  return <span data-slot="badge" className="te-badge" data-tone={tone}>{children}</span>;
 }
 
 export function Notice({ tone = "info", children }: {
   tone?: "info" | "success" | "error";
   children: ReactNode;
 }) {
-  return <div className="te-notice" data-tone={tone} role={tone === "error" ? "alert" : "status"}>{children}</div>;
+  return <div data-slot="alert" className="te-notice" data-tone={tone} role={tone === "error" ? "alert" : "status"}>{children}</div>;
 }
 
 export function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {

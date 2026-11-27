@@ -1,21 +1,23 @@
-import { useId } from "react";
+import { useId, useSyncExternalStore } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Combobox } from "@base-ui/react/combobox";
-import { Select } from "@base-ui/react/select";
+import { Input } from "./input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 import { Icon } from "./core";
 
 type FieldFeedback = {
   label: string;
   description?: string;
   error?: string;
+  required?: boolean;
 };
 
-function Field({ id, label, description, error, children }: FieldFeedback & {
+function Field({ id, label, description, error, required, children }: FieldFeedback & {
   id: string;
   children: ReactNode;
 }) {
   return (
-    <div className="te-field">
+    <div className="te-field" data-slot="field" data-required={required || undefined}>
       <label htmlFor={id}>{label}</label>
       {children}
       {(error || description) && (
@@ -29,48 +31,66 @@ function Field({ id, label, description, error, children }: FieldFeedback & {
 
 export type SelectOption = { value: string; label: string; disabled?: boolean };
 
-export function SelectField({
-  label, description, error, options, value, onChange, name, disabled, required,
-  placeholder = "Selecciona una opción",
-}: FieldFeedback & {
+const subscribe = () => () => {};
+const isClient = () => true;
+const isServer = () => false;
+
+export function useEnhancedControls() {
+  return useSyncExternalStore(subscribe, isClient, isServer);
+}
+
+type SelectFieldProps = FieldFeedback & {
   options: readonly SelectOption[];
-  value: string | null;
-  onChange: (value: string | null) => void;
   name?: string;
   disabled?: boolean;
-  required?: boolean;
   placeholder?: string;
-}) {
+};
+
+type Selection =
+  | { value: string | null; onChange: (value: string | null) => void; defaultValue?: never }
+  | { defaultValue: string; value?: never; onChange?: never };
+
+export function SelectField({
+  label, description, error, options, value, onChange, defaultValue, name, disabled, required,
+  placeholder = "Selecciona una opción",
+}: SelectFieldProps & Selection) {
   const id = useId();
+  const enhanced = useEnhancedControls();
+  const feedback = {
+    "aria-describedby": description || error ? `${id}-feedback` : undefined,
+    "aria-invalid": error ? true : undefined,
+  };
+  const selection = onChange ? { value, onValueChange: onChange } : { defaultValue };
   return (
-    <Field id={id} label={label} description={description} error={error}>
-      <Select.Root items={options} value={value} onValueChange={onChange} name={name} disabled={disabled} required={required}>
-        <Select.Trigger
-          id={id}
-          className="te-control te-select"
-          aria-describedby={description || error ? `${id}-feedback` : undefined}
-          aria-invalid={error ? true : undefined}
-        >
-          <Select.Value className="te-select-value">{value === null ? placeholder : undefined}</Select.Value>
-          <Select.Icon><Icon name="chevron" /></Select.Icon>
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner className="te-layer te-dropdown-position" sideOffset={7} alignItemWithTrigger={false}>
-            <Select.Popup className="te-dropdown">
-              <Select.List className="te-options">
-                {options.map((option) => (
-                  <Select.Item className="te-option" key={option.value} value={option.value} disabled={option.disabled}>
-                    <Select.ItemText>{option.label}</Select.ItemText>
-                    <Select.ItemIndicator><Icon name="check" /></Select.ItemIndicator>
-                  </Select.Item>
-                ))}
-              </Select.List>
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
+    <Field id={id} label={label} description={description} error={error} required={required}>
+      {enhanced ? (
+        <Select<string> {...selection} items={options} name={name} disabled={disabled} required={required}>
+          <SelectTrigger id={id} aria-required={required || undefined} {...feedback}>
+            <SelectValue data-slot="select-value" className="te-select-value">
+              {(selected) => selected == null ? placeholder : options.find(option => option.value === selected)?.label ?? selected}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((option) => (
+              <SelectItem key={option.value} value={option.value} disabled={option.disabled}>{option.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : (
+        <select id={id} className="te-control te-select-native" name={name} disabled={disabled} required={required}
+          {...feedback} {...(onChange
+            ? { value: value ?? "", onChange: (event) => onChange(event.target.value) }
+            : { defaultValue })}>
+          {!options.some(option => option.value === "") && <option value="" disabled>{placeholder}</option>}
+          {options.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
+        </select>
+      )}
     </Field>
   );
+}
+
+export function FormSelect({ initialValue, ...props }: SelectFieldProps & { initialValue: string; name: string }) {
+  return <SelectField key={initialValue} {...props} defaultValue={initialValue} />;
 }
 
 export function SearchField({
@@ -136,8 +156,8 @@ export function TextField({ label, description, error, ...props }: FieldFeedback
   Omit<ComponentPropsWithRef<"input">, "className" | "id">) {
   const id = useId();
   return (
-    <Field id={id} label={label} description={description} error={error}>
-      <input {...props} id={id} className="te-control te-input"
+    <Field id={id} label={label} description={description} error={error} required={props.required}>
+      <Input {...props} id={id}
         aria-describedby={description || error ? `${id}-feedback` : undefined}
         aria-invalid={error ? true : undefined}
       />
@@ -149,8 +169,8 @@ export function TextAreaField({ label, description, error, ...props }: FieldFeed
   Omit<ComponentPropsWithRef<"textarea">, "className" | "id">) {
   const id = useId();
   return (
-    <Field id={id} label={label} description={description} error={error}>
-      <textarea {...props} id={id} className="te-control te-textarea"
+    <Field id={id} label={label} description={description} error={error} required={props.required}>
+      <textarea {...props} id={id} className="te-control te-textarea" data-slot="textarea"
         aria-describedby={description || error ? `${id}-feedback` : undefined}
         aria-invalid={error ? true : undefined}
       />

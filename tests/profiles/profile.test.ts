@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, expect, it } from "vitest";
 import { profileRoutes } from "../../workers/modules/profiles/routes";
+import { decidePortfolio, listPortfolioReviews, readOwnPortfolio, submitPortfolio, withdrawOwnPortfolio, withdrawReviewedPortfolio } from "../../workers/modules/profiles/portfolio-review";
+import { listPublicPortfolios, readPublicPortfolio } from "../../workers/modules/profiles/public-portfolios";
 import {
   readOwnProfile,
   readProfileContactTarget,
@@ -10,6 +12,108 @@ import {
 } from "../../workers/modules/profiles/profiles";
 import { account, migrate, minimum } from "./fixture";
 beforeAll(migrate);
+it("el guardado del perfil jamás publica por medio de la bandera antigua", async () => {
+  const owner = await account();
+  const profile = await saveOwnProfile(env, owner.userId, 0, { ...minimum, publishPublic: true });
+  expect(await readPublicPortfolio(env, profile.id)).toBeNull();
+  expect(await readSearchableProfile(env, profile.id)).toMatchObject({ id: profile.id });
+});
+
+it("pagina por publicación y excluye los campos que el profesional mantiene privados", async () => {
+  const [firstOwner, secondOwner, privateOwner, operator] = await Promise.all([account(), account(), account(), account(true)]);
+  const [first, second, hidden] = await Promise.all([
+    saveOwnProfile(env, firstOwner.userId, 0, { ...minimum, publishPublic: true }),
+    saveOwnProfile(env, secondOwner.userId, 0, {
+      ...minimum,
+      publishPublic: true,
+      contactAllowed: true,
+      salaryExpectation: "Salario privado",
+      links: [{ kind: "website", url: "https://example.test/privado" }],
+      projects: [{ id: crypto.randomUUID(), name: "Proyecto privado", url: "https://example.test/proyecto", contribution: "", technologies: [], outcome: "" }],
+    }),
+    saveOwnProfile(env, privateOwner.userId, 0, minimum),
+  ]);
+  for (const [owner, profile] of [[firstOwner, first], [secondOwner, second]] as const) {
+    await submitPortfolio(env, owner, profile.id, profile.revision);
+    const { latest } = await readOwnPortfolio(env, owner);
+    await decidePortfolio(env, operator, latest!.id, "approved", "");
+  }
+  await env.DB.prepare("UPDATE portfolio_publication SET published_at = ? WHERE profile_id = ?")
+    .bind("2026-11-21T12:00:00.000Z", first.id).run();
+  await env.DB.prepare("UPDATE portfolio_publication SET published_at = ? WHERE profile_id = ?")
+    .bind("2026-11-22T12:00:00.000Z", second.id).run();
+  await saveOwnProfile(env, firstOwner.userId, first.revision, { ...minimum, expectedProfileId: first.id });
+
+  const latest = await listPublicPortfolios(env, 1);
+  expect(latest.items.map(({ id }) => id)).toEqual([second.id]);
+  expect(latest.nextCursor).toBeTruthy();
+  expect((await listPublicPortfolios(env, 1, latest.nextCursor)).items.map(({ id }) => id)).toEqual([first.id]);
+  expect(latest.items[0].projectName).toBeNull();
+  expect(await readPublicPortfolio(env, hidden.id)).toBeNull();
+  const detail = await readPublicPortfolio(env, second.id);
+  expect(detail).toEqual({
+    id: second.id, displayName: "Sol", primaryRole: "Ingeniera de Datos", skills: ["SQL"],
+    publishedAt: "2026-11-22T12:00:00.000Z", projects: [], links: [],
+  });
+});
+
+it("modera una copia inmutable y mantiene fuera de la web los cambios y permisos retirados", async () => {
+  const [owner, operator, other] = await Promise.all([account(), account(true), account()]);
+  const link = { kind: "website" as const, url: "https://example.test/inicial" };
+  const profile = await saveOwnProfile(env, owner.userId, 0, { ...minimum, shareLinks: true, links: [link] });
+  const submit = (revision: number) => submitPortfolio(env, owner, profile.id, revision);
+  const save = (revision: number, fields: Parameters<typeof saveOwnProfile>[3]) => saveOwnProfile(env, owner.userId, revision, {
+    ...minimum, ...fields, expectedProfileId: profile.id,
+  });
+  await Promise.all([submit(profile.revision), submit(profile.revision)]);
+  const { latest: request } = await readOwnPortfolio(env, owner);
+  expect(request).toMatchObject({ status: "pending", snapshot: { links: [link] } });
+  await expect(listPortfolioReviews(env, other, { status: "pending", search: "" })).rejects.toMatchObject({ status: 403 });
+  await expect(decidePortfolio(env, owner, request!.id, "approved", "")).rejects.toMatchObject({ status: 403 });
+  expect(await readPublicPortfolio(env, profile.id)).toBeNull();
+  expect((await listPortfolioReviews(env, operator, { status: "pending", search: "Sol" })).items).toEqual([request]);
+  const privateEdit = await save(1, { shareLinks: true, links: [link], salaryExpectation: "Privado" });
+  expect((await readOwnPortfolio(env, owner)).latest?.status).toBe("pending");
+  const decisions = await Promise.allSettled([
+    decidePortfolio(env, operator, request!.id, "approved", ""),
+    decidePortfolio(env, operator, request!.id, "approved", ""),
+  ]);
+  expect(decisions.filter(decision => decision.status === "fulfilled")).toHaveLength(1);
+  expect(await readPublicPortfolio(env, profile.id)).toMatchObject({ links: [link], displayName: minimum.displayName });
+
+  const edited = await save(privateEdit.revision, { displayName: "Sol Nueva", shareLinks: true, links: [link] });
+  await submit(edited.revision);
+  const update = (await readOwnPortfolio(env, owner)).latest!;
+  expect(update.status).toBe("pending");
+  const revoked = await save(edited.revision, { displayName: "Sol Nueva", links: [link], shareLinks: false });
+  expect((await readOwnPortfolio(env, owner)).latest?.status).toBe("superseded");
+  await expect(decidePortfolio(env, operator, update.id, "approved", "")).rejects.toMatchObject({ status: 409 });
+  const reenabled = await save(revoked.revision, { displayName: "Sol Nueva", shareLinks: true, links: [link] });
+  expect(await readPublicPortfolio(env, profile.id)).toMatchObject({ links: [], displayName: minimum.displayName });
+
+  await submit(reenabled.revision);
+  const corrected = (await readOwnPortfolio(env, owner)).latest!;
+  await expect(decidePortfolio(env, operator, corrected.id, "changes_requested", "")).rejects.toMatchObject({ status: 400 });
+  await decidePortfolio(env, operator, corrected.id, "changes_requested", "Aclarar el enlace profesional");
+  expect((await readOwnPortfolio(env, owner)).latest?.reason).toBe("Aclarar el enlace profesional");
+  await withdrawReviewedPortfolio(env, operator, request!.id, "Se retiró la referencia profesional");
+  expect(await readPublicPortfolio(env, profile.id)).toBeNull();
+});
+
+it("cancela una solicitud retirada y exige una revisión nueva tras recuperar la visibilidad", async () => {
+  const [owner, operator] = await Promise.all([account(), account(true)]);
+  const profile = await saveOwnProfile(env, owner.userId, 0, minimum);
+  await submitPortfolio(env, owner, profile.id, profile.revision);
+  const { latest } = await readOwnPortfolio(env, owner);
+  await Promise.all([withdrawOwnPortfolio(env, owner, profile.id), withdrawOwnPortfolio(env, owner, profile.id)]);
+  await expect(submitPortfolio(env, owner, profile.id, profile.revision)).rejects.toMatchObject({ status: 409 });
+  await expect(decidePortfolio(env, operator, latest!.id, "approved", "")).rejects.toMatchObject({ status: 409 });
+  const state = await readOwnPortfolio(env, owner);
+  expect(state.draft?.revision).toBe(profile.revision + 1);
+  expect(state.history[0].status).toBe("withdrawn");
+  expect(await readPublicPortfolio(env, profile.id)).toBeNull();
+});
+
 it("exige una cuenta verificada, guarda borradores privados y detecta revisiones obsoletas", async () => {
   expect((await profileRoutes.request("/me/profile", {}, env)).status).toBe(401);
   const { userId } = await account();

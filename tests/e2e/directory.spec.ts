@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { fixtureOrigin, loginAs } from "./fixtures";
 
-test("permite filtrar el directorio y abrir una ficha desde móvil", async ({ page, request }) => {
+test("permite filtrar el directorio y abrir una ficha desde móvil", async ({ browser, page, request }) => {
   await loginAs(request, "operator");
   const created = await request.post("/api/admin/directory/companies", {
     headers: { Origin: fixtureOrigin },
@@ -16,6 +16,10 @@ test("permite filtrar el directorio y abrir una ficha desde móvil", async ({ pa
   });
   expect(created.status()).toBe(201);
   const { id, revision, status: expectedStatus, statusVersion } = await created.json();
+  const approval = await request.post(`/api/admin/directory/companies/${id}/references`, {
+    headers: { Origin: fixtureOrigin }, data: { revision, kind: "remote_cuba", verified: true },
+  });
+  expect(approval.status()).toBe(204);
   const published = await request.post(`/api/admin/directory/companies/${id}/status`, {
     headers: { Origin: fixtureOrigin }, data: { revision, expectedStatus, statusVersion, status: "published" },
   });
@@ -23,21 +27,43 @@ test("permite filtrar el directorio y abrir una ficha desde móvil", async ({ pa
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/empresas");
-  await page.getByLabel("País de la empresa").selectOption("ES");
-  await page.getByLabel("Sector").selectOption("Tecnología");
-  await page.getByRole("combobox", { name: "Modalidad", exact: true }).selectOption("remote_cuba");
+  const country = page.getByRole("combobox", { name: "País de la empresa", exact: true });
+  await expect(country).toHaveAttribute("data-slot", "select-trigger");
+  await country.focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(country).toHaveText("España");
+  await expect(country).toBeFocused();
+  await page.getByRole("combobox", { name: "Sector", exact: true }).click();
+  await page.getByRole("option", { name: "Tecnología", exact: true }).click();
+  await page.getByRole("combobox", { name: "Modalidad", exact: true }).click();
+  await page.getByRole("option", { name: "Remoto desde Cuba", exact: true }).click();
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/countryCode=ES&sector=Tecnolog%C3%ADa&kind=remote_cuba/);
   await page.getByRole("link", { name: "Quitar filtros" }).click();
   await expect(page).toHaveURL("/empresas");
-  for (const name of ["País de la empresa", "Sector", "Modalidad"]) {
-    await expect(page.getByRole("combobox", { name, exact: true })).toHaveValue("");
+  for (const [name, value] of [["País de la empresa", "Todos los países"], ["Sector", "Todos los sectores"], ["Modalidad", "Todas las modalidades"]]) {
+    await expect(page.getByRole("combobox", { name, exact: true })).toHaveText(value);
   }
   await page.getByRole("link", { name: "Firma móvil" }).click();
   await expect(page.getByRole("heading", { name: "Firma móvil" })).toBeVisible();
   await expect(page.getByText("Antecedente de contratación")).toBeVisible();
   await expect(page.getByRole("link", { name: "Empleo oficial" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+
+  const withoutScripts = await browser.newContext({ baseURL: fixtureOrigin, javaScriptEnabled: false });
+  try {
+    const fallback = await withoutScripts.newPage();
+    await fallback.goto("/empresas");
+    await fallback.getByLabel("País de la empresa").selectOption("ES");
+    await fallback.getByRole("button", { name: "Aplicar filtros" }).click();
+    await expect(fallback).toHaveURL(/countryCode=ES/);
+    await expect(fallback.getByRole("link", { name: "Firma móvil" })).toBeVisible();
+  } finally {
+    await withoutScripts.close();
+  }
 });
 
 test("puede reintentar un aporte conservando el borrador sin el correo", async ({ page }) => {
@@ -86,10 +112,15 @@ test("permite revisar un aporte y publicar o archivar su ficha", async ({ page, 
   const contribution = page.getByRole("article", { name: "Firma de moderación" });
   await contribution.getByRole("link", { name: "Revisar aporte" }).click();
   const decision = page.getByRole("form", { name: "Decisión sobre Firma de moderación" });
-  await decision.getByLabel("Decisión").selectOption("accept");
-  const companySelect = decision.getByLabel("Ficha para incorporar el aporte");
-  await companySelect.selectOption({ label: await companySelect
-    .getByRole("option", { name: /^Firma de moderación/ }).textContent() ?? "" });
+  const resolution = decision.getByRole("combobox", { name: "Decisión", exact: true });
+  await expect(resolution).toHaveAttribute("aria-required", "true");
+  await decision.getByRole("button", { name: "Guardar decisión" }).click();
+  await expect(resolution).toBeFocused();
+  await resolution.click();
+  await page.getByRole("option", { name: "Aprobar e incorporar al borrador", exact: true }).click();
+  await decision.getByRole("combobox", { name: "Ficha para incorporar el aporte" }).click();
+  await page.getByRole("option", { name: /^Firma de moderación/ }).click();
+  await decision.getByRole("checkbox", { name: "Comprobé la fuente y la afirmación de la modalidad en el borrador elegido." }).check();
   await decision.getByRole("button", { name: "Guardar decisión" }).click();
   await expect(page.getByRole("status")).toHaveText("Guardaste la decisión sobre el aporte.");
 
@@ -103,6 +134,7 @@ test("permite revisar un aporte y publicar o archivar su ficha", async ({ page, 
   expect(publicHtml).not.toContain("referencia-confidencial");
   expect(publicHtml).toContain("Disponibilidad confirmada por el equipo editorial.");
 
+  await page.getByLabel("Motivo del retiro").fill("La referencia dejó de estar vigente");
   await page.getByRole("button", { name: "Archivar ficha" }).click();
   await expect(page.getByRole("status")).toHaveText("Archivaste la ficha.");
   expect((await request.get(publicPath!)).status()).toBe(404);

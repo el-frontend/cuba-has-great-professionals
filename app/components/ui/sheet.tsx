@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { Button, Icon } from "./core";
+import { Button } from "./button";
+import { Icon } from "./core";
 
 export function Sheet({ title, description, open, onOpenChange, returnFocus, compact, children }: {
   title: string;
@@ -15,7 +16,7 @@ export function Sheet({ title, description, open, onOpenChange, returnFocus, com
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="te-backdrop" />
-        <Dialog.Popup finalFocus={returnFocus} className="te-layer te-sheet" data-compact={!!compact}>
+        <Dialog.Popup data-slot="sheet-content" finalFocus={returnFocus} className="te-layer te-sheet" data-compact={!!compact}>
           <header className="te-sheet-header">
             <div>
               <Dialog.Title className="te-sheet-title">{title}</Dialog.Title>

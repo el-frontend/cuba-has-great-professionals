@@ -2,13 +2,18 @@ import { index, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
   index("routes/inicio.tsx"),
+  route("portafolios", "routes/portfolios/list.tsx"),
+  route("portafolios/:profileId", "routes/portfolios/detail.tsx"),
   route("cuenta/:vista?", "routes/cuenta.tsx"),
   route("empresas", "routes/directory/list.tsx"),
   route("empresas/:slug", "routes/directory/company.tsx"),
   route("aportar", "routes/directory/contribute.tsx"),
+  route("admin", "routes/admin.tsx"),
   route("admin/directorio", "routes/directory/review.tsx"),
   route("perfil", "routes/profile/edit.tsx"),
   route("perfil/vista-previa", "routes/profile/preview.tsx"),
+  route("perfil/portafolio", "routes/profile/portfolio.tsx"),
+  route("admin/portafolios/:requestId?", "routes/profile/portfolio-review.tsx"),
   route("perfil/privacidad", "routes/profile/privacy.tsx"),
   route("admin/perfiles", "routes/profile/review.tsx"),
   route("organizaciones", "routes/employer/organizations.tsx"),

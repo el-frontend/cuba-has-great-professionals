@@ -1,3 +1,4 @@
+import { Button } from "../../components/ui/button";
 import { useEffect } from "react";
 import { Form, Link, redirect } from "react-router";
 import { readOwnProfile } from "../../../workers/modules/profiles/profiles";
@@ -113,7 +114,7 @@ export default function Privacy({ loaderData: p, actionData }: Route.ComponentPr
                   <input type="hidden" name="intent" value="consent" />
                   <input type="hidden" name="id" value={e.id} />
                   <input type="hidden" name="consent" value={e.consent ? "no" : "yes"} />
-                  <button type="submit">{e.consent ? "Retirar permiso" : "Compartir comprobación"}</button>
+                  <Button type="submit">{e.consent ? "Retirar permiso" : "Compartir comprobación"}</Button>
                 </Form>
               </div>
             ))}
@@ -132,7 +133,7 @@ export default function Privacy({ loaderData: p, actionData }: Route.ComponentPr
                 <input required type="checkbox" name="confirm" value="yes" />
                 Quiero eliminar mi perfil profesional
               </label>
-              <button className="secondary">Solicitar eliminación</button>
+              <Button type="submit" variant="secondary">Solicitar eliminación</Button>
             </Form>
           </section>
         </>

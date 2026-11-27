@@ -4,7 +4,7 @@ import { readActor } from "../../auth/actor.ts";
 import { isTrustedAuthOrigin } from "../../auth/auth.ts";
 import { problem } from "../../http/problem.ts";
 import {
-  companyExpectation, createDirectoryCompany, directoryReviewFilters, listDirectoryReview, resolveContribution, saveDirectoryCompany,
+  approveDirectoryModality, companyExpectation, createDirectoryCompany, directoryReviewFilters, listDirectoryReview, resolveContribution, saveDirectoryCompany,
   setDirectoryCompanyStatus, submitAnonymousContribution,
 } from "./contributions.ts";
 import {
@@ -119,17 +119,31 @@ directoryRoutes.patch("/admin/directory/companies/:id", jsonLimit, async (c) => 
   }
 });
 
+directoryRoutes.post("/admin/directory/companies/:id/references", jsonLimit, async (c) => {
+  const actor = await readActor(c.env, c.req.raw.headers);
+  if (!actor) return problem(401, "unauthenticated", "Inicia sesión para continuar.");
+  try {
+    const input = await c.req.json<{ revision?: number; kind?: string; verified?: boolean }>().catch(() => null);
+    if (input?.verified !== true || !Number.isSafeInteger(input.revision))
+      return problem(400, "invalid_input", "Confirma que comprobaste la fuente de la revisión indicada.");
+    await approveDirectoryModality(c.env, actor, c.req.param("id"), input.revision!, input.kind, new Date());
+    return c.body(null, 204);
+  } catch (error) {
+    return directoryProblem(error);
+  }
+});
+
 directoryRoutes.post("/admin/directory/companies/:id/status", jsonLimit, async (c) => {
   const actor = await readActor(c.env, c.req.raw.headers);
   if (!actor) return problem(401, "unauthenticated", "Inicia sesión para continuar.");
   try {
-    const input = await c.req.json<{ revision?: number; status?: string; expectedStatus?: string; statusVersion?: number }>().catch(() => null);
+    const input = await c.req.json<{ revision?: number; status?: string; expectedStatus?: string; statusVersion?: number; reason?: string }>().catch(() => null);
     if (input?.status !== "published" && input?.status !== "archived") {
       return problem(400, "invalid_input", "Indica la revisión y el estado de la ficha.");
     }
     const id = c.req.param("id");
     const expected = companyExpectation(input.revision, input.expectedStatus, input.statusVersion);
-    const company = await setDirectoryCompanyStatus(c.env, actor, id, expected, input.status, new Date());
+    const company = await setDirectoryCompanyStatus(c.env, actor, id, expected, input.status, new Date(), input.reason);
     return c.json(company ?? { id, status: input.status });
   } catch (error) {
     return directoryProblem(error);
