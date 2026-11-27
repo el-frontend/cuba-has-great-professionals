@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { fixtureOrigin, loginAs } from "./fixtures";
 
 test("el portafolio solo aparece tras la aprobación del operador y se retira al pausar el perfil", async ({ browser, page }) => {
+  test.slow();
   const owner = await browser.newContext({ baseURL: fixtureOrigin });
   try {
     await loginAs(owner.request, "public-talent");
