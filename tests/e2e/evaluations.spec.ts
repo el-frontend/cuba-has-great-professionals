@@ -24,7 +24,9 @@ function post(request: APIRequestContext, path: string, data: object) {
 }
 
 async function chooseOption(page: Page, label: string, value: string) {
-  await page.getByRole("combobox", { name: label, exact: true }).click();
+  const trigger = page.getByRole("combobox", { name: label, exact: true });
+  await expect(trigger).toHaveAttribute("data-slot", "select-trigger");
+  await trigger.click();
   await page.getByRole("option", { name: value, exact: true }).click();
 }
 

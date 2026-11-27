@@ -8,6 +8,7 @@ const localStateDirectory = join(tmpdir(), `elfrontend-e2e-${randomUUID()}`);
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  workers: process.env.CI ? 1 : undefined,
   use: { baseURL: fixtureOrigin },
   metadata: { localStateDirectory },
   webServer: {

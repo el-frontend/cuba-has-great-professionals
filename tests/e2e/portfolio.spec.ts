@@ -55,6 +55,7 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
       const priority = reviewer.getByRole("region", { name: "Pendientes prioritarios" });
       await expect(priority.getByRole("link", { name: /Luz Sierra/ })).toBeVisible();
       await reviewer.getByRole("link", { name: "Revisar portafolios", exact: true }).click();
+      await expect(reviewer.getByRole("combobox", { name: "Estado", exact: true })).toHaveAttribute("data-slot", "select-trigger");
       await reviewer.getByRole("searchbox", { name: "Nombre profesional" }).fill("Luz");
       await reviewer.getByRole("button", { name: "Buscar solicitudes" }).click();
       await expect(reviewer).toHaveURL(/[?&]q=Luz(?:&|$)/);
@@ -62,6 +63,7 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
       await reviewer.getByRole("link", { name: "Luz Sierra" }).click();
       await expect(reviewer.getByRole("link", { name: "Volver a Portafolios" })).toHaveAttribute("href", queue.pathname + queue.search);
       await expect(reviewer.getByRole("heading", { name: "Versión enviada" })).toBeVisible();
+      await expect(reviewer.getByRole("combobox", { name: "Decisión", exact: true })).toHaveAttribute("data-slot", "select-trigger");
       await expect(reviewer.getByText("6000 EUR")).toHaveCount(0);
       await reviewer.getByRole("button", { name: "Aprobar y publicar" }).click();
       await expect(reviewer.getByRole("status")).toContainText("Aprobado");
@@ -84,7 +86,9 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
     await expect(page.getByText("portafolio@example.test")).toHaveCount(0);
 
     await editor.goto("/perfil");
-    await editor.getByRole("combobox", { name: "Visibilidad del perfil" }).click();
+    const visibility = editor.getByRole("combobox", { name: "Visibilidad del perfil" });
+    await expect(visibility).toHaveAttribute("data-slot", "select-trigger");
+    await visibility.click();
     await editor.getByRole("option", { name: "En pausa", exact: true }).click();
     await editor.getByRole("button", { name: "Guardar perfil" }).click();
     await expect(editor.getByRole("status")).toContainText("Perfil guardado");
