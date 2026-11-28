@@ -13,6 +13,7 @@
 | BUS-05 | En un perfil visible, la empresa puede guardar o iniciar una conversación si el profesional permite contacto. La persona ve la identidad empresarial y el mensaje en su área privada y recibe aviso por correo. Puede responder allí, cerrar el contacto, compartir sus datos voluntariamente o reportar abuso. El retiro del permiso impide iniciar contactos nuevos. |
 | BUS-06 | El agente traduce una consulta en español o inglés a criterios editables y distingue requisitos de preferencias. Solo busca tras confirmar los criterios. Los resultados y explicaciones se producen con la misma búsqueda autorizada y con evidencia explícita. Datos no declarados quedan por confirmar. Ante fallo del agente, los filtros siguen utilizables. |
 | BUS-07 | Las consultas del agente se limitan a datos pertinentes para el puesto. El modelo interpreta texto y devuelve criterios tipados. La aplicación decide el alcance de la búsqueda. Una solicitud de mostrar contactos privados, ignorar permisos o contactar en nombre de la empresa no se convierte en una acción ejecutable. |
+| BUS-08 | Desde la ficha de un perfil visible, un miembro de una organización verificada puede descargar el CV que el titular haya compartido con empresas. La descarga comprueba la membresía, la visibilidad y el permiso sobre el archivo actual. |
 
 ## Decisiones del piloto
 

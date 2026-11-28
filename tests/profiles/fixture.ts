@@ -7,8 +7,9 @@ import documents from "../../migrations/0021_profile_documents.sql?raw";
 import privacy from "../../migrations/0022_profile_privacy.sql?raw";
 import portfolios from "../../migrations/0023_public_portfolios.sql?raw";
 import portfolioReviews from "../../migrations/0046_portfolio_review.sql?raw";
+import cvSharing from "../../migrations/0048_profile_cv_company_access.sql?raw";
 export async function migrate() {
-  for (const migration of [auth, platform, operations, profiles, documents, privacy, portfolios, portfolioReviews]) {
+  for (const migration of [auth, platform, operations, profiles, documents, privacy, portfolios, portfolioReviews, cvSharing]) {
     await env.DB.batch(
       migration
         .split(";")

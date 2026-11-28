@@ -1,9 +1,14 @@
 import { z } from "zod";
+import { verifiedCompanyMembership, type CompanyAccess } from "../companies/access.ts";
 import { conflict, invalid, missing, ProfileError, requireProfileId } from "./model.ts";
 import { activeOwner } from "./model.ts";
 
 export type OwnedCv = { id: string; objectKey: string; version: number; contentType: "application/pdf" };
-export type CvMetadata = { id: string; version: number; fileName: string };
+export type CvMetadata = { id: string; version: number; fileName: string; sharedWithCompanies: boolean };
+type CvMetadataRow = Omit<CvMetadata, "sharedWithCompanies"> & { sharedWithCompanies: 0 | 1 };
+type CvObject = { objectKey: string; fileName: string };
+const cvColumns = "d.id,cv_version AS version,d.file_name AS fileName,d.share_with_companies AS sharedWithCompanies";
+const metadata = (row: CvMetadataRow): CvMetadata => ({ ...row, sharedWithCompanies: !!row.sharedWithCompanies });
 export type CvUpload = {
   expectedProfileId: string;
   uploadId: string;
@@ -19,13 +24,13 @@ export async function cvState(
   userId: string,
 ): Promise<{ cv: CvMetadata | null; cvVersion: number }> {
   const row = await env.DB.prepare(
-    `SELECT cv_version AS version,d.id,d.file_name AS fileName FROM professional_profile
+    `SELECT ${cvColumns} FROM professional_profile
     LEFT JOIN profile_document d ON cv_id=d.id AND d.state='current' WHERE ${ownerWhere}`,
   )
     .bind(userId)
-    .first<CvMetadata>();
+    .first<CvMetadataRow>();
   return {
-    cv: row?.id ? { id: row.id, version: row.version, fileName: row.fileName } : null,
+    cv: row?.id ? metadata(row) : null,
     cvVersion: row?.version ?? 0,
   };
 }
@@ -106,12 +111,12 @@ export async function replaceCv(env: Env, userId: string, upload: CvUpload): Pro
     .first();
   if (!inserted) {
     const prior = await env.DB.prepare(
-      `SELECT d.id,cv_version AS version,d.file_name AS fileName FROM professional_profile
+      `SELECT ${cvColumns} FROM professional_profile
       JOIN profile_document d ON cv_id=d.id WHERE ${ownerWhere} AND professional_profile.id=? AND d.upload_id=? AND d.expected_version=? AND d.file_name=? AND d.content_sha256=?`,
     )
       .bind(userId, expectedProfileId, uploadId, expectedVersion, fileName, hash)
-      .first<CvMetadata>();
-    if (prior) return prior;
+      .first<CvMetadataRow>();
+    if (prior) return metadata(prior);
     throw conflict();
   }
   try {
@@ -138,7 +143,7 @@ export async function replaceCv(env: Env, userId: string, upload: CvUpload): Pro
     await env.DOCUMENTS.delete(objectKey);
     throw conflict();
   }
-  return { id, version: expectedVersion + 1, fileName };
+  return { id, version: expectedVersion + 1, fileName, sharedWithCompanies: false };
 }
 function detachPreparation(env: Env, id: string) {
   return env.DB.prepare(
@@ -178,9 +183,38 @@ export async function downloadCv(env: Env, userId: string) {
     JOIN profile_document d ON d.id=cv_id AND d.state='current' WHERE ${ownerWhere}`,
   )
     .bind(userId)
-    .first<{ objectKey: string; fileName: string }>();
-  if (!owned) throw missing();
-  const object = await env.DOCUMENTS.get(owned.objectKey);
+    .first<CvObject>();
+  return cvResponse(env, owned);
+}
+
+export async function setCvCompanySharing(env: Env, userId: string, profileId: string, version: number, share: boolean) {
+  const cv = await env.DB.prepare(
+    `UPDATE profile_document SET share_with_companies=? WHERE state='current' AND id=(
+      SELECT cv_id FROM professional_profile WHERE ${ownerWhere} AND id=? AND cv_version=?
+    ) RETURNING id,file_name AS fileName,share_with_companies AS sharedWithCompanies`,
+  ).bind(Number(share), userId, profileId, version).first<Omit<CvMetadataRow, "version">>();
+  if (!cv) throw conflict();
+  return metadata({ ...cv, version });
+}
+
+export function readSharedCv(env: Env, access: CompanyAccess, profileId: string) {
+  return env.DB.prepare(`
+    SELECT d.object_key AS objectKey,d.file_name AS fileName
+    FROM searchable_profile_fields s
+    JOIN professional_profile p ON p.id=s.profile_id
+    JOIN profile_document d ON d.id=p.cv_id AND d.profile_id=p.id
+    WHERE ${verifiedCompanyMembership("?1", "?2")} AND s.profile_id=?3
+      AND d.state='current' AND d.share_with_companies=1
+  `).bind(access.orgId, access.userId, profileId).first<CvObject>();
+}
+
+export async function downloadSharedCv(env: Env, access: CompanyAccess, profileId: string) {
+  return cvResponse(env, await readSharedCv(env, access, profileId));
+}
+
+async function cvResponse(env: Env, cv: CvObject | null) {
+  if (!cv) throw missing();
+  const object = await env.DOCUMENTS.get(cv.objectKey);
   if (!object) throw missing();
   return new Response(object.body, {
     headers: {
@@ -189,7 +223,7 @@ export async function downloadCv(env: Env, userId: string) {
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition":
         "attachment; filename=\"cv.pdf\"; filename*=UTF-8''" +
-        encodeURIComponent(owned.fileName).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16)),
+        encodeURIComponent(cv.fileName).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16)),
     },
   });
 }

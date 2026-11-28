@@ -41,6 +41,7 @@ function searchValues(params: URLSearchParams) {
 function portfolioPath(orgId: string) { return `/organizaciones/${encodeURIComponent(orgId)}/talento`; }
 
 type Talent = { profile: SearchProfile; saved: boolean };
+type TalentDetail = Talent & { cvAvailable: boolean };
 type Match = SearchResults["complete"][number];
 
 export async function loader(args: Route.LoaderArgs) {
@@ -88,11 +89,11 @@ export async function loader(args: Route.LoaderArgs) {
       else throw error;
     }
 
-    let detail: Talent | null = null;
+    let detail: TalentDetail | null = null;
     let unavailable = false;
     if (selected) {
       try {
-        detail = await employerApi<Talent>(args, `${apiPath}/talento/${encodeURIComponent(selected)}`);
+        detail = await employerApi<TalentDetail>(args, `${apiPath}/talento/${encodeURIComponent(selected)}`);
       } catch (error) {
         if (!(error instanceof EmployerApiError) || ![400, 404].includes(error.status)) throw error;
         complete = complete.filter((entry) => entry.profile.id !== selected);
@@ -208,7 +209,9 @@ function PortfolioCover({ profile }: { profile: SearchProfile }) {
   );
 }
 
-function ProfileDetails({ profile, criteria, orgId }: { profile: SearchProfile; criteria: Match["evidence"]; orgId: string }) {
+function ProfileDetails({ profile, criteria, orgId, cvAvailable }: {
+  profile: SearchProfile; criteria: Match["evidence"]; orgId: string; cvAvailable: boolean;
+}) {
   return (
     <div className="portfolio-detail">
       <div className="te-tag-row">
@@ -255,6 +258,13 @@ function ProfileDetails({ profile, criteria, orgId }: { profile: SearchProfile; 
           <ul>{profile.links.map((link) => <li key={link.kind}><a href={link.url} rel="noreferrer" target="_blank">{link.kind === "website" ? "Sitio web" : link.kind === "github" ? "GitHub" : link.kind === "linkedin" ? "LinkedIn" : "X"}</a></li>)}</ul>
         </section>
       )}
+      {cvAvailable && <section>
+        <h3>Currículum</h3>
+        <ActionLink reloadDocument download
+          to={`/api/empresas/${encodeURIComponent(orgId)}/talento/${encodeURIComponent(profile.id)}/cv`}>
+          Descargar CV (PDF)
+        </ActionLink>
+      </section>}
       <section>
         <h3>Contacto directo</h3>
         {profile.contactAllowed ? (
@@ -355,13 +365,13 @@ export default function TalentRoute({ loaderData, actionData }: Route.ComponentP
       {displayedDetail && (enhanced ? (
         <ProfileSheetRoute title={displayedDetail.profile.displayName} description={displayedDetail.profile.primaryRole}
           returnFocus={trigger} close={close} onDismiss={() => setDismissed(current)}>
-          <ProfileDetails profile={displayedDetail.profile} criteria={criteria} orgId={organization.id} />
+          <ProfileDetails profile={displayedDetail.profile} criteria={criteria} orgId={organization.id} cvAvailable={displayedDetail.cvAvailable} />
         </ProfileSheetRoute>
       ) : (
         <section className="gallery employer-panel portfolio-detail-fallback">
           <h2>{displayedDetail.profile.displayName}</h2>
           <p>{displayedDetail.profile.primaryRole}</p>
-          <ProfileDetails profile={displayedDetail.profile} criteria={criteria} orgId={organization.id} />
+          <ProfileDetails profile={displayedDetail.profile} criteria={criteria} orgId={organization.id} cvAvailable={displayedDetail.cvAvailable} />
           <ActionLink to={close}>Volver a la búsqueda</ActionLink>
         </section>
       ))}

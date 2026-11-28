@@ -3,7 +3,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { readActor, isOperator, type Actor } from "../../auth/actor.ts";
 import { isTrustedAuthOrigin } from "../../auth/auth.ts";
 import { problem } from "../../http/problem.ts";
-import { cvState, deleteCv, downloadCv, replaceCv } from "./cv.ts";
+import { cvState, deleteCv, downloadCv, replaceCv, setCvCompanySharing } from "./cv.ts";
 import { forbidden, invalid, ProfileError, requireProfileId } from "./model.ts";
 import {
   consentEvidence,
@@ -98,6 +98,14 @@ profileRoutes.put("/me/profile/cv", async (c) => {
   );
 });
 profileRoutes.get("/me/profile/cv", async (c) => downloadCv(c.env, c.get("actor").userId));
+profileRoutes.patch("/me/profile/cv", formSize, async (c) => {
+  const { sharedWithCompanies } = await jsonBody(c.req.raw);
+  if (typeof sharedWithCompanies !== "boolean") throw invalid("Indica si quieres compartir el CV.");
+  return c.json(await setCvCompanySharing(
+    c.env, c.get("actor").userId, requireProfileId(c.req.header("X-Expected-Profile-Id")),
+    version(c.req.raw), sharedWithCompanies,
+  ));
+});
 profileRoutes.delete("/me/profile/cv", async (c) => {
   await deleteCv(
     c.env,

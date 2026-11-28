@@ -3,6 +3,8 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { problem } from "../../http/problem.ts";
 import { companyAuth, type CompanyBindings } from "../companies/access.ts";
+import { downloadSharedCv, readSharedCv } from "../profiles/cv.ts";
+import { ProfileError } from "../profiles/model.ts";
 import { searchCriteriaSchema } from "./criteria.ts";
 import {
   listSavedProfiles, readCompanyTalent, requireTalentAccess, saveProfile, SearchError,
@@ -18,7 +20,7 @@ const searchRequest = z.strictObject({ criteria: searchCriteriaSchema, page: sea
 const saveRequest = z.strictObject({ profileId: z.uuid() });
 
 searchRoutes.onError((error) => {
-  if (error instanceof SearchError) return problem(error.status, error.code, error.message);
+  if (error instanceof SearchError || error instanceof ProfileError) return problem(error.status, error.code, error.message);
   console.error({ event: "search_error" });
   return problem(503, "temporarily_unavailable", "Vuelve a intentarlo en unos minutos.");
 });
@@ -40,7 +42,14 @@ searchRoutes.post("/empresas/:orgId/talento/buscar", companyAuth, requestSize, a
 
 searchRoutes.get("/empresas/:orgId/talento/:profileId", companyAuth, async (c) => {
   const access = await requireTalentAccess(c.env, c.get("companyActor"), c.req.param("orgId"));
-  return c.json(await readCompanyTalent(c.env, access, c.req.param("profileId")));
+  const profileId = c.req.param("profileId");
+  const talent = await readCompanyTalent(c.env, access, profileId);
+  return c.json({ ...talent, cvAvailable: !!await readSharedCv(c.env, access, profileId) });
+});
+
+searchRoutes.get("/empresas/:orgId/talento/:profileId/cv", companyAuth, async (c) => {
+  const access = await requireTalentAccess(c.env, c.get("companyActor"), c.req.param("orgId"));
+  return downloadSharedCv(c.env, access, c.req.param("profileId"));
 });
 
 searchRoutes.get("/empresas/:orgId/guardados", companyAuth, async (c) => {

@@ -21,6 +21,18 @@ test("la empresa encuentra un portafolio y el profesional responde y cierra el c
   });
   expect(published.ok()).toBeTruthy();
   const { profile: initial } = await published.json();
+  const editor = await professional.newPage();
+  await editor.goto("/perfil");
+  const cv = editor.getByRole("region", { name: "Currículum" });
+  const cvFile = cv.getByLabel("Archivo PDF");
+  await expect(cvFile).toBeEnabled();
+  await cvFile.setInputFiles({
+    name: "ana-lago.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7 currículum de prueba"),
+  });
+  await cv.getByRole("button", { name: "Guardar CV" }).click();
+  await expect(cv.getByRole("status")).toContainText("CV guardado");
   const evidence = await request.post(`/api/admin/profiles/${initial.id}/evidence`, {
     headers: origin,
     data: { field: "projects", projectId: project.id, value: project.url, scope: "Revisión de autoría", profileRevision: initial.revision },
@@ -43,15 +55,23 @@ test("la empresa encuentra un portafolio y el profesional responde y cierra el c
   const orgPath = new URL(page.url()).pathname;
   const orgId = orgPath.split("/").at(-1);
   expect(orgPath).toMatch(/^\/organizaciones\/[^/]+$/);
+  const cvPath = `/api/empresas/${orgId}/talento/${initial.id}/cv`;
+  expect((await page.request.get(cvPath)).status()).toBe(403);
   const verify = await request.patch(`/api/operaciones/empresas/${orgId}/estado`, {
     headers: origin, data: { status: "verified", reason: "Prueba de verificación", revision: 0 },
   });
   expect(verify.ok()).toBeTruthy();
+  expect((await page.request.get(cvPath)).status()).toBe(404);
+  await cv.getByRole("button", { name: "Compartir CV con empresas verificadas" }).click();
+  await expect(cv.getByRole("status")).toContainText("El CV está compartido");
+  expect((await request.get(cvPath)).status()).toBe(404);
   await page.reload();
   await page.getByRole("link", { name: "Explorar portafolios" }).click();
   await expect(page.getByRole("heading", { name: "Conoce su trabajo." })).toBeVisible();
 
-  await page.getByRole("combobox", { name: "Nivel" }).click();
+  const level = page.getByRole("combobox", { name: "Nivel" });
+  await expect(level).toHaveAttribute("data-slot", "select-trigger");
+  await level.click();
   await page.getByRole("option", { name: "Senior" }).click();
   await page.getByLabel("Puesto o tecnología").fill("Reac");
   await page.getByRole("option", { name: "React", exact: true }).click();
@@ -68,6 +88,17 @@ test("la empresa encuentra un portafolio y el profesional responde y cierra el c
   await expect(profile).toBeVisible();
   await expect(profile.getByRole("link", { name: "Biblioteca Faro" })).toBeVisible();
   await expect(profile.getByText("Revisado por ElFrontend", { exact: true })).toBeVisible();
+  await expect(profile.getByRole("link", { name: "Descargar CV (PDF)" })).toHaveAttribute("href", cvPath);
+  const download = await page.request.get(cvPath);
+  expect(download.status()).toBe(200);
+  expect(download.headers()["content-disposition"]).toContain("attachment");
+  expect(download.headers()["cache-control"]).toBe("private, no-store");
+  expect((await download.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  await cv.getByRole("button", { name: "Dejar de compartir CV" }).click();
+  await expect(cv.getByRole("status")).toContainText("El CV volvió a ser privado");
+  expect((await page.request.get(cvPath)).status()).toBe(404);
+  await cv.getByRole("button", { name: "Compartir CV con empresas verificadas" }).click();
+  await expect(cv.getByRole("status")).toContainText("El CV está compartido");
   await profile.getByRole("link", { name: "Contactar" }).click();
   await page.getByLabel("Mensaje", { exact: true }).fill("Tenemos un puesto remoto de frontend.");
   await page.getByRole("button", { name: "Enviar mensaje" }).click();
@@ -91,6 +122,7 @@ test("la empresa encuentra un portafolio y el profesional responde y cierra el c
     data: { expectedProfileId: current.id, revision: current.revision, visibility: "paused" },
   });
   expect(paused.ok()).toBeTruthy();
+  expect((await page.request.get(cvPath)).status()).toBe(404);
   await page.goto(`${orgPath}/talento?vista=guardados`);
   await expect(page.getByRole("heading", { name: "Todavía no hay perfiles guardados" })).toBeVisible();
   await professional.close();

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, expect, it } from "vitest";
-import { deleteCv, purgeDetachedProfileCvs, readOwnedCv, replaceCv } from "../../workers/modules/profiles/cv";
+import { cvState, deleteCv, purgeDetachedProfileCvs, readOwnedCv, replaceCv, setCvCompanySharing } from "../../workers/modules/profiles/cv";
 import { saveOwnProfile } from "../../workers/modules/profiles/profiles";
 import { account, migrate, minimum, upload } from "./fixture";
 beforeAll(migrate);
@@ -9,7 +9,10 @@ it("conserva el PDF tras errores, publica una sola versión y limita la limpieza
   const profile = await saveOwnProfile(env, userId, 0, minimum);
   const first = await replaceCv(env, userId, upload(profile.id, 0));
   const owned = await readOwnedCv(env, userId);
-  expect(Object.keys(first).sort()).toEqual(["fileName", "id", "version"]);
+  expect(Object.keys(first).sort()).toEqual(["fileName", "id", "sharedWithCompanies", "version"]);
+  expect(first.sharedWithCompanies).toBe(false);
+  await expect(setCvCompanySharing(env, (await account()).userId, profile.id, 1, true)).rejects.toMatchObject({ status: 409 });
+  expect((await setCvCompanySharing(env, userId, profile.id, 1, true)).sharedWithCompanies).toBe(true);
   expect(await readOwnedCv(env, (await account()).userId)).toBeNull();
   for (const bad of [
     upload(profile.id, 1, "texto"),
@@ -34,6 +37,8 @@ it("conserva el PDF tras errores, publica una sola versión y limita la limpieza
   ]);
   expect(race.filter((r) => r.status === "fulfilled")).toHaveLength(1);
   expect((await readOwnedCv(env, userId))?.version).toBe(2);
+  expect((await cvState(env, userId)).cv?.sharedWithCompanies).toBe(false);
+  await expect(setCvCompanySharing(env, userId, profile.id, 1, true)).rejects.toMatchObject({ status: 409 });
   await env.DOCUMENTS.put("cases/test.pdf", "case");
   await purgeDetachedProfileCvs(env, new Date());
   expect(await env.DOCUMENTS.get(owned!.objectKey)).toBeNull();
