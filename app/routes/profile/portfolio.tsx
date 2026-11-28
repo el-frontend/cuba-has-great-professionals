@@ -1,5 +1,5 @@
 import { Form, redirect, useNavigation } from "react-router";
-import { Badge, Button, ButtonLink, EmptyState, Notice } from "../../components/ui";
+import { Badge, Button, ButtonLink, CheckboxField, EmptyState, Notice } from "../../components/ui";
 import { invalid } from "../../../workers/modules/profiles/model";
 import { readOwnPortfolio, submitPortfolio, withdrawOwnPortfolio } from "../../../workers/modules/profiles/portfolio-review";
 import type { Route } from "./+types/portfolio";
@@ -66,9 +66,8 @@ export default function Portfolio({ loaderData: { draft, latest, published, hist
               <input type="hidden" name="intent" value="submit" />
               <input type="hidden" name="profileId" value={draft.profileId} />
               <input type="hidden" name="revision" value={draft.revision} />
-              <label className="check"><input type="checkbox" name="consent" value="yes" required />
-                Autorizo la publicación de los datos de esta vista previa cuando se aprueben.
-              </label>
+              <CheckboxField label="Autorizo la publicación de los datos de esta vista previa cuando se aprueben."
+                name="consent" value="yes" required disabled={busy} />
               <Button type="submit" disabled={busy}>Enviar a revisión</Button>
             </Form>
           )}

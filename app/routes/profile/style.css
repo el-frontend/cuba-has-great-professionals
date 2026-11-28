@@ -35,7 +35,7 @@
   padding-right: 0.8rem;
   font: 400 1.45rem/1.25 var(--heading-font);
 }
-.profile-page label:not(.te-field label) {
+.profile-page label:not(.te-field label, .te-checkbox-field) {
   display: grid;
   gap: 0.25rem;
   margin-bottom: 0.85rem;
@@ -58,11 +58,6 @@
 }
 .profile-page .te-field { margin-block-end: .85rem; }
 
-.profile-page label.check {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
 .profile-page .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));

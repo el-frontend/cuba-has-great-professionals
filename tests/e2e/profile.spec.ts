@@ -7,8 +7,30 @@ test("recuperar el borrador tras una desconexión y comparar un conflicto", asyn
   await loginAs(page.request, "professional");
   await page.goto("/perfil");
   await page.getByLabel("Nombre profesional").fill("Base guardada");
+  const remoteWorkLabel = "Trabajo remoto desde Cuba";
+  const remoteWork = page.getByRole("checkbox", { name: remoteWorkLabel, exact: true });
+  const remoteWorkText = page.getByText(remoteWorkLabel, { exact: true });
+  await expect(remoteWork).toHaveAttribute("data-slot", "checkbox");
+  await expect(remoteWork).not.toBeChecked();
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    const control = (await remoteWork.boundingBox())!;
+    const label = (await remoteWorkText.boundingBox())!;
+    expect(label.x).toBeGreaterThan(control.x + control.width);
+    expect(Math.abs(label.y - control.y)).toBeLessThan(control.height);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await remoteWorkText.click();
+  await expect(remoteWork).toBeChecked();
+  const relocation = page.getByRole("checkbox", { name: "Me interesa reubicarme", exact: true });
+  await relocation.focus();
+  await page.keyboard.press("Space");
+  await expect(relocation).toBeChecked();
   await page.getByRole("button", { name: "Guardar perfil", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Perfil guardado");
+  await page.reload();
+  await expect(remoteWork).toBeChecked();
+  await expect(relocation).toBeChecked();
   await page.getByLabel("Nombre profesional").fill("Borrador local");
   let fail = true;
   await page.route("**/api/me/profile", async (route) => {

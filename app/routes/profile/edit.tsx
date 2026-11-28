@@ -120,6 +120,7 @@ export default function Edit({ loaderData }: Route.ComponentProps) {
       setBusy(false);
     }
   }
+  const editorDisabled = !ready || busy || stale;
   return (
     <ProfilePage title="Mi perfil profesional" intro="Actualiza tu experiencia y elige qué compartes."
       actions={draft.expectedProfileId && !removing ? <div className="profile-actions">
@@ -140,8 +141,8 @@ export default function Edit({ loaderData }: Route.ComponentProps) {
               if (!conflict) void save();
             }}
           >
-            <fieldset disabled={!ready || busy || stale} style={{ border: 0, margin: 0, padding: 0 }}>
-              <EditorFields p={draft} change={change} />
+            <fieldset disabled={editorDisabled} style={{ border: 0, margin: 0, padding: 0 }}>
+              <EditorFields p={draft} change={change} disabled={editorDisabled} />
               {conflict && (
                 <section className="profile-card" aria-label="Comparar revisiones">
                   <h2>Revisar el conflicto</h2>

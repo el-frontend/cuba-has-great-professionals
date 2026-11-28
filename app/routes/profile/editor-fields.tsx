@@ -1,5 +1,5 @@
 import type { ProfileDraft, ProfileFields } from "../../../workers/modules/profiles/model";
-import { Button, Card, SelectField } from "../../components/ui";
+import { Button, Card, CheckboxField, SelectField } from "../../components/ui";
 
 export const modalities = {
   remote_cuba: "Trabajo remoto desde Cuba",
@@ -53,7 +53,11 @@ export function toPayload(draft: EditorState) {
     links: p.links.filter((l) => l.url.trim()),
   };
 }
-export function EditorFields({ p, change }: { p: EditorState; change: (p: EditorState) => void }) {
+export function EditorFields({ p, change, disabled }: {
+  p: EditorState;
+  change: (p: EditorState) => void;
+  disabled: boolean;
+}) {
   function update<K extends keyof EditorState>(k: K, v: EditorState[K]) {
     change({ ...p, [k]: v });
   }
@@ -182,28 +186,15 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
         </div>
         {label("Expectativas salariales (opcional)", "salaryExpectation", 160)}
         {(Object.keys(modalities) as (keyof typeof modalities)[]).map((kind) => (
-          <label className="check" key={kind}>
-            <input
-              type="checkbox"
-              checked={p.modalities.includes(kind)}
-              onChange={(e) =>
-                update(
-                  "modalities",
-                  e.target.checked ? [...p.modalities, kind] : p.modalities.filter((v) => v !== kind),
-                )
-              }
-            />
-            {modalities[kind]}
-          </label>
-        ))}
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={p.relocation}
-            onChange={(e) => update("relocation", e.target.checked)}
+          <CheckboxField key={kind} label={modalities[kind]} disabled={disabled}
+            checked={p.modalities.includes(kind)}
+            onCheckedChange={(checked) => update("modalities", checked
+              ? [...p.modalities, kind] : p.modalities.filter((item) => item !== kind))}
           />
-          Me interesa reubicarme
-        </label>
+        ))}
+        <CheckboxField label="Me interesa reubicarme" disabled={disabled}
+          checked={p.relocation} onCheckedChange={(checked) => update("relocation", checked)}
+        />
       </fieldset>
       <fieldset>
         <legend>Enlaces profesionales</legend>
@@ -222,14 +213,9 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
             </label>
           ))}
         </div>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={p.shareLinks}
-            onChange={(e) => update("shareLinks", e.target.checked)}
-          />
-          Mostrar estos enlaces según la visibilidad elegida
-        </label>
+        <CheckboxField label="Mostrar estos enlaces según la visibilidad elegida" disabled={disabled}
+          checked={p.shareLinks} onCheckedChange={(checked) => update("shareLinks", checked)}
+        />
       </fieldset>
       <fieldset>
         <legend>Proyectos</legend>
@@ -311,14 +297,9 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
             Añadir proyecto
           </Button>
         )}
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={p.shareProjects}
-            onChange={(e) => update("shareProjects", e.target.checked)}
-          />
-          Mostrar mis proyectos según la visibilidad elegida
-        </label>
+        <CheckboxField label="Mostrar mis proyectos según la visibilidad elegida" disabled={disabled}
+          checked={p.shareProjects} onCheckedChange={(checked) => update("shareProjects", checked)}
+        />
       </fieldset>
       <fieldset>
         <legend>Visibilidad y contacto</legend>
@@ -334,14 +315,9 @@ export function EditorFields({ p, change }: { p: EditorState; change: (p: Editor
             { value: "paused", label: "En pausa" },
           ]} />
         <p>Revisa qué proyectos y enlaces quieres compartir antes de enviar tu portafolio público.</p>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={p.contactAllowed}
-            onChange={(e) => update("contactAllowed", e.target.checked)}
-          />
-          Permitir que empresas verificadas me contacten cuando mi perfil sea visible
-        </label>
+        <CheckboxField label="Permitir que empresas verificadas me contacten cuando mi perfil sea visible" disabled={disabled}
+          checked={p.contactAllowed} onCheckedChange={(checked) => update("contactAllowed", checked)}
+        />
       </fieldset>
     </>
   );

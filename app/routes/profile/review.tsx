@@ -7,7 +7,7 @@ import {
 } from "../../../workers/modules/profiles/privacy";
 import { invalid } from "../../../workers/modules/profiles/model";
 import { profileContext, privateHeaders, formError } from "./shared.server";
-import { Button, ButtonLink, EmptyState, FormSelect, Notice, TextField, TextAreaField } from "../../components/ui";
+import { Button, ButtonLink, CheckboxField, EmptyState, FormSelect, Notice, TextField, TextAreaField } from "../../components/ui";
 import { ProfilePage } from "./layout";
 import type { Route } from "./+types/review";
 export async function loader(args: Route.LoaderArgs) {
@@ -77,7 +77,7 @@ export default function Review({ loaderData: { items, selected, recorded }, acti
             {evaluationCaseIds.length > 0 && <>
               <p>Hay materiales con permiso propio de evaluación. Revisa su alcance con el evaluador asignado.</p>
               <ul>{evaluationCaseIds.map(caseId => <li key={caseId}><Link to={`/operaciones/evaluaciones/${caseId}`}>Evaluación {caseId}</Link></li>)}</ul>
-              <label className="check"><input type="checkbox" name="evaluationMaterialsReviewed" required /> Revisé los materiales de las evaluaciones vinculadas</label>
+              <CheckboxField label="Revisé los materiales de las evaluaciones vinculadas" name="evaluationMaterialsReviewed" required />
             </>}
             <div><Button type="submit" disabled={pendingDocuments > 0 || !!hasPendingContactReport}>Confirmar eliminación</Button></div>
           </Form>

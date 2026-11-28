@@ -41,7 +41,11 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
 
     const editor = await owner.newPage();
     await editor.goto("/perfil/portafolio");
-    await editor.getByRole("checkbox", { name: /Autorizo la publicación/ }).check();
+    const consent = editor.getByRole("checkbox", { name: /Autorizo la publicación/ });
+    await expect(consent).toHaveAttribute("data-slot", "checkbox");
+    const submission = editor.getByRole("form", { name: "Enviar portafolio a revisión" });
+    expect(await submission.evaluate((form: HTMLFormElement) => form.checkValidity())).toBe(false);
+    await consent.check();
     await editor.getByRole("button", { name: "Enviar a revisión" }).click();
     await expect(editor.getByRole("status")).toContainText("En revisión");
     expect((await page.request.get(detail)).status()).toBe(404);

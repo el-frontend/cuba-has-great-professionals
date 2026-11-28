@@ -1,4 +1,4 @@
-import { Button } from "../../components/ui/button";
+import { Button, CheckboxField } from "../../components/ui";
 import { useEffect } from "react";
 import { Form, Link, redirect } from "react-router";
 import { readOwnProfile } from "../../../workers/modules/profiles/profiles";
@@ -129,10 +129,7 @@ export default function Privacy({ loaderData: p, actionData }: Route.ComponentPr
               <input type="hidden" name="accountScope" value={p.scope} />
               <input type="hidden" name="intent" value="removal" />
               <input type="hidden" name="expectedProfileId" value={p.profile.id} />
-              <label className="check">
-                <input required type="checkbox" name="confirm" value="yes" />
-                Quiero eliminar mi perfil profesional
-              </label>
+              <CheckboxField label="Quiero eliminar mi perfil profesional" name="confirm" value="yes" required />
               <Button type="submit" variant="secondary">Solicitar eliminación</Button>
             </Form>
           </section>

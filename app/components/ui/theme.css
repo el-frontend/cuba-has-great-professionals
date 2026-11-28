@@ -75,6 +75,44 @@
 .te-field[data-required="true"] label::after { content: " *" / ""; color: var(--te-error); }
 .te-field-feedback { color: var(--te-muted); font-size: .8125rem; line-height: 1.5; }
 .te-field-feedback[data-error="true"] { color: var(--te-error); }
+.te-checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  min-block-size: 44px;
+  padding-block: .65rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.te-checkbox, .te-checkbox-native {
+  flex: 0 0 1.25rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: .1rem 0 0;
+}
+.te-checkbox {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--te-control-line);
+  border-radius: .25rem;
+  background: var(--te-surface);
+}
+.te-checkbox[data-checked] {
+  border-color: var(--te-forest);
+  background: var(--te-forest);
+  color: var(--te-surface);
+}
+.te-checkbox-indicator { display: grid; place-items: center; }
+.te-checkbox:focus-visible {
+  outline: 2px solid var(--te-focus);
+  outline-offset: 3px;
+}
+.te-checkbox-native { accent-color: var(--te-forest); }
+.te-checkbox-field[data-disabled] { cursor: not-allowed; opacity: .6; }
+@media (forced-colors: active) {
+  .te-checkbox[data-checked] { border-color: CanvasText; color: CanvasText; }
+  .te-checkbox:focus-visible { outline-color: Highlight; }
+}
 .te-control {
   width: 100%;
   border: 1px solid var(--te-control-line);
