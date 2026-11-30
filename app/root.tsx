@@ -37,6 +37,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#235442" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon" />
+        <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <Meta />
         <Links />
       </head>
@@ -47,7 +51,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <header className="site-header">
           <div className="shell header-inner">
             <Link className="site-name" to="/" aria-label="ElFrontend Talento, inicio">
-              <span className="site-mark" aria-hidden="true">E<span>·</span></span>
+              <img className="site-mark" src="/favicon.svg" width={34} height={34} alt="" />
               <span>ElFrontend <strong>Talento</strong></span>
             </Link>
             <nav aria-label="Navegación principal">

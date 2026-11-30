@@ -53,3 +53,46 @@ test("las vistas con menú aprovechan todo el ancho disponible", async ({ page }
     }
   }
 });
+
+test("publica el icono del encabezado y los recursos del manifiesto", async ({ page, request }) => {
+  await page.goto("/empresas");
+  const brand = page.getByRole("link", { name: "ElFrontend Talento, inicio" });
+  const logo = brand.locator("img");
+  await expect(logo).toHaveAttribute("src", "/favicon.svg");
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/favicon.svg");
+  await expect(page.locator('link[rel="icon"][type="image/x-icon"]')).toHaveAttribute("href", "/favicon.ico");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+
+  const response = await request.get("/manifest.webmanifest");
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toContain("application/manifest+json");
+  const manifest = await response.json();
+  expect(manifest).toMatchObject({
+    id: "/", start_url: "/", scope: "/",
+    theme_color: await page.locator('meta[name="theme-color"]').getAttribute("content"),
+    icons: expect.arrayContaining([
+      expect.objectContaining({ sizes: "192x192", purpose: "any" }),
+      expect.objectContaining({ sizes: "512x512", purpose: "any" }),
+      expect.objectContaining({ sizes: "512x512", purpose: "maskable" }),
+    ]),
+  });
+
+  const assets = [
+    { src: "/favicon.svg", type: "image/svg+xml" },
+    { src: "/favicon.ico", type: /image\/(x-icon|vnd\.microsoft\.icon)/ },
+    { src: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+    ...manifest.icons as { src: string; type: string; sizes: string }[],
+  ];
+  await Promise.all(assets.map(async ({ src, type, sizes }) => {
+    await test.step(src, async () => {
+      const asset = await request.get(src);
+      expect(asset.ok()).toBe(true);
+      expect(asset.headers()["content-type"]).toMatch(type);
+      if (sizes) {
+        const png = await asset.body();
+        expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);
+      }
+    });
+  }));
+});

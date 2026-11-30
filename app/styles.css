@@ -82,18 +82,10 @@ a {
 .site-name strong { color: var(--forest); font-weight: 540; }
 
 .site-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  flex-shrink: 0;
   inline-size: 2.15rem;
-  aspect-ratio: 1;
-  border-radius: .57rem;
-  color: var(--surface);
-  background: var(--forest);
-  font: 700 1.2rem/1 var(--heading-font);
+  block-size: auto;
 }
-
-.site-mark span { align-self: center; margin-block-start: 0.45rem; }
 
 .site-header nav {
   display: flex;
