@@ -1,7 +1,7 @@
 .editorial-workspace {
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: clamp(12.5rem, 18vw, 15.7rem) minmax(0, 1fr);
-  min-height: calc(100svh - 9rem);
   background: #f7f6ef;
   line-height: 1.5;
 }
@@ -276,7 +276,7 @@
 }
 
 @media (max-width: 49rem) {
-  .editorial-workspace { display: block; min-height: 0; }
+  .editorial-workspace { display: block; }
   .editorial-workspace[data-enhanced="true"] .editorial-mobile-nav {
     display: flex;
     justify-content: space-between;

@@ -96,3 +96,40 @@ test("publica el icono del encabezado y los recursos del manifiesto", async ({ p
     });
   }));
 });
+
+test("el pie baja al fondo y deja crecer el contenido de las páginas largas", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto("/portafolios");
+  const footer = page.getByRole("contentinfo");
+  const credit = footer.getByText("Una iniciativa de ElFrontend");
+  const dedication = footer.getByText(/Hecho con amor .*para la comunidad cubana/);
+  const measure = () => footer.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const main = document.querySelector("main")!.getBoundingClientRect();
+    return { top: box.top, bottom: box.bottom, mainBottom: main.bottom };
+  });
+
+  expect(await measure()).toMatchObject({ bottom: 1000 });
+  await expect(credit).toBeVisible();
+  await expect(dedication).toBeVisible();
+  const left = (await credit.boundingBox())!;
+  const right = (await dedication.boundingBox())!;
+  expect(right.y).toBe(left.y);
+  expect(right.x).toBeGreaterThan(left.x + left.width);
+
+  await loginAs(page.request, "operator");
+  await page.goto("/perfil/evaluaciones");
+  const workspace = (await page.locator(".editorial-workspace").boundingBox())!;
+  const layout = await measure();
+  expect(layout.bottom).toBe(1000);
+  expect(workspace.y + workspace.height).toBeCloseTo(layout.top, 0);
+
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto("/aportar");
+  const mobile = await measure();
+  expect(mobile.top).toBeGreaterThan(480);
+  expect(mobile.top).toBeCloseTo(mobile.mainBottom, 0);
+  await footer.scrollIntoViewIfNeeded();
+  await expect(dedication).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

@@ -66,7 +66,8 @@ export function Layout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <footer className="shell site-footer">
-          <p>Una iniciativa de ElFrontend.</p>
+          <p>Una iniciativa de ElFrontend</p>
+          <p>Hecho con amor <span className="site-footer-heart" aria-hidden="true">♥</span> para la comunidad cubana</p>
         </footer>
         <ScrollRestoration />
         <Scripts />

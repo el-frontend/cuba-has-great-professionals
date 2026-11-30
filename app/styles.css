@@ -21,6 +21,16 @@
 
 body {
   margin: 0;
+  min-block-size: 100vh;
+  min-block-size: 100dvb;
+  display: flex;
+  flex-direction: column;
+}
+
+#contenido {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 a {
@@ -120,11 +130,18 @@ a {
 }
 
 .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.25rem;
   color: var(--muted);
   border-block-start: 1px solid var(--rule);
-  padding-block: 0.5rem 1rem;
+  padding-block: 1rem;
   font-size: 0.9rem;
 }
+
+.site-footer p { margin: 0; }
+.site-footer-heart { color: var(--te-error); }
 
 .error-page {
   padding-block: clamp(3rem, 9vw, 7rem);
