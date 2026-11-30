@@ -3,7 +3,7 @@
   overflow-wrap: anywhere;
 }
 
-.directory-narrow { max-width: 42rem; }
+.directory-contribution > .directory-card { max-inline-size: 42rem; }
 
 .directory-heading {
   display: flex;
@@ -146,7 +146,7 @@
 .directory-review summary { cursor: pointer; padding-block: 0.45rem; font-weight: 650; }
 .directory-review + section { margin-block-start: 2rem; }
 
-@media (max-width: 49rem) {
+@container workspace-content (inline-size < 40rem) {
   .directory-review { grid-template-columns: minmax(0, 1fr); }
 }
 

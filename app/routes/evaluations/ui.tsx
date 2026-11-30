@@ -85,9 +85,9 @@ export function EvaluationFrame({ title, subtitle, item, billing, interview, org
     {!!item?.criteria.length && <div className="ev-summary"><h3>Qué se revisa</h3><ul>{item.criteria.map((criterion) => <li key={criterion.id}>{criterion.text}</li>)}</ul></div>}
   </div>;
 
-  const content = <section className="talento-ui ev-frame">
+  const content = <section className={area ? "shell talento-ui ev-frame" : "shell talento-ui ev-frame ev-frame-public"}>
     <title>{`${title} | ElFrontend Talento`}</title>
-    <div className={area ? undefined : "ev-public-trail"}><PageTrail title={title} parent={parent} /></div>
+    <PageTrail title={title} parent={parent} />
     <header className="ev-hero">
       <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
       {status && <span className="ev-status" role="status">{status}</span>}

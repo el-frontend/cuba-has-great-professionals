@@ -34,7 +34,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
       <title>ElFrontend Talento</title>
       <meta name="description" content="Explora portafolios de profesionales cubanos y encuentra empresas que contratan desde Cuba o patrocinan visas." />
       <section className="landing-hero" aria-labelledby="portada-titulo">
-        <div className="public-shell landing-hero-layout">
+        <div className="shell landing-hero-layout">
           <div className="landing-hero-copy">
             <h1 id="portada-titulo">Talento cubano en acción.</h1>
             <p>Descubre proyectos de profesionales cubanos y conoce a las personas que los hicieron posibles.</p>
@@ -49,7 +49,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
             className="landing-hero-photo"
             src={heroPhoto}
             srcSet={`${heroPhotoSmall} 620w, ${heroPhoto} 1080w`}
-            sizes="(max-width: 48rem) 90vw, (max-width: 82rem) 45vw, 33rem"
+            sizes="(width < 48rem) calc(100vw - 2 * clamp(1rem, 3.45vw, 3.65rem)), (width < 96rem) 42vw, 40rem"
             alt=""
             width={1080}
             height={810}
@@ -58,7 +58,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <section className="public-shell landing-activity" aria-label="Actividad de ElFrontend Talento">
+      <section className="shell landing-activity" aria-label="Actividad de ElFrontend Talento">
         <dl className="landing-metrics">
           {Object.entries(metrics).map(([label, value]) => (
             <div key={label}>
@@ -69,7 +69,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
         </dl>
       </section>
 
-      <section className="public-shell public-section landing-recent" aria-labelledby="recientes-titulo">
+      <section className="shell public-section landing-recent" aria-labelledby="recientes-titulo">
         <header className="landing-section-header">
           <h2 id="recientes-titulo">Portafolios recientes</h2>
           <Link className="public-text-link" to="/portafolios">
@@ -79,7 +79,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
         <PortfolioGrid portfolios={latest} />
       </section>
 
-      <section className="public-shell landing-directory" aria-labelledby="directorio-titulo">
+      <section className="shell landing-directory" aria-labelledby="directorio-titulo">
         <div>
           <h2 id="directorio-titulo">Empresas que contratan desde Cuba</h2>
           <p>Consulta oportunidades de trabajo remoto y referencias de patrocinio de visa.</p>

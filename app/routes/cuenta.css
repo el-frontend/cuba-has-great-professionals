@@ -1,13 +1,16 @@
+.account-page {
+  padding-block: clamp(2rem, 6vw, 4.75rem);
+}
+
 .account {
-  max-width: 33rem;
-  margin-block: clamp(2rem, 7vw, 5.25rem);
+  max-inline-size: 33rem;
   padding: clamp(1.15rem, 4vw, 2.65rem);
   border: 1px solid var(--rule);
   border-block-start: 2px solid var(--forest);
   background: var(--surface);
 }
 
-.account h1 {
+.account-page h1 {
   margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
   color: var(--forest);
   font-family: var(--heading-font);

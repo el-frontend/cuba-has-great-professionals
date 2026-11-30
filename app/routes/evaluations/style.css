@@ -1,4 +1,5 @@
-.ev-frame { container-type: inline-size; width: min(100%, 1240px); margin-inline: auto; }
+.ev-frame { container-type: inline-size; }
+.ev-frame-public { padding-block-start: 1.3rem; }
 .ev-case-list { display: grid; gap: 0; padding: 0; list-style: none; }
 .ev-case-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 0; border-top: 1px solid var(--te-line); }
 .ev-case-list li > div { display: grid; gap: 4px; }
@@ -7,7 +8,7 @@
 .ev-frame .ev-panel .ev-findings h3 { font-size: .95rem; }
 .ev-hero {
   display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 28px;
-  padding: clamp(27px, 5cqw, 56px) clamp(16px, 4.4cqw, 58px) clamp(24px, 4cqw, 41px);
+  padding-block: clamp(27px, 5cqw, 56px) clamp(24px, 4cqw, 41px);
   background: var(--te-paper); color: var(--te-ink);
   border-block-end: 1px solid var(--forest);
 }
@@ -20,9 +21,10 @@
 
 .ev-workspace {
   display: grid; grid-template-columns: minmax(208px, .72fr) minmax(0, 2.05fr); align-items: start;
-  gap: clamp(15px, 3.2cqw, 42px); padding: clamp(18px, 3.3cqw, 40px) clamp(16px, 4.4cqw, 58px) 48px;
+  gap: clamp(15px, 3.2cqw, 42px); padding-block: clamp(18px, 3.3cqw, 40px) 48px;
 }
-.ev-workspace-single { grid-template-columns: minmax(0, 760px); justify-content: center; }
+.ev-workspace-single { grid-template-columns: minmax(0, 1fr); }
+.ev-frame-public .ev-workspace-single { grid-template-columns: minmax(0, 48rem); }
 .ev-main, .ev-content { display: grid; gap: 14px; min-width: 0; }
 .ev-mobile-summary { display: none; }
 .ev-sidebar { min-width: 0; border-block-start: 1px solid #b6c7b7; padding-top: 17px; }

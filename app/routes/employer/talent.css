@@ -1,4 +1,4 @@
-.portfolio-app { container-type: inline-size; max-width: 1344px; margin-inline: auto; background: var(--te-paper); }
+.portfolio-app { container-type: inline-size; background: var(--te-paper); }
 .portfolio-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem clamp(18px, 4cqw, 62px); }
 .portfolio-advanced { font-size: .875rem; }
 .portfolio-advanced summary { width: max-content; min-height: 44px; padding: .65rem 0; cursor: pointer; font-weight: 700; }

@@ -11,11 +11,6 @@
   padding-block-end: clamp(3rem, 7vw, 6rem);
 }
 
-.public-shell {
-  inline-size: min(74rem, calc(100% - 2 * clamp(1.125rem, 5vw, 5rem)));
-  margin-inline: auto;
-}
-
 .talent-public :is(h1, h2, h3, dd) {
   font-family: var(--public-display);
   margin: 0;
@@ -196,10 +191,6 @@
 .public-profile-projects,
 .public-profile-links {
   margin-block-start: 2rem;
-}
-
-.public-profile {
-  max-inline-size: 66rem;
 }
 
 .public-profile-header {

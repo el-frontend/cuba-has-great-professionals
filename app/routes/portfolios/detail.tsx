@@ -23,7 +23,7 @@ export default function PortfolioDetail({ loaderData: profile }: Route.Component
     return (
       <div className="talent-public">
         <title>Portafolio no disponible | ElFrontend Talento</title>
-        <section className="public-shell public-section">
+        <section className="shell public-section">
           <PageTrail title="Portafolio no disponible" />
           <header className="public-page-header">
             <h1>Portafolio no disponible</h1>
@@ -35,7 +35,7 @@ export default function PortfolioDetail({ loaderData: profile }: Route.Component
   return (
     <div className="talent-public">
       <title>{`${profile.displayName} | Portafolios de ElFrontend Talento`}</title>
-      <article className="public-shell public-section public-profile">
+      <article className="shell public-section public-profile">
         <PageTrail title={profile.displayName} />
         <header className="public-profile-header">
           <h1>{profile.displayName}</h1>

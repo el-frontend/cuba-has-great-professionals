@@ -23,7 +23,7 @@ export default function PortfolioList({ loaderData }: Route.ComponentProps) {
     <div className="talent-public">
       <title>Portafolios | ElFrontend Talento</title>
       <meta name="description" content="Explora portafolios públicos de profesionales cubanos." />
-      <section className="public-shell public-section">
+      <section className="shell public-section">
         <PageTrail title="Portafolios" />
         <header className="public-page-header">
           <div>

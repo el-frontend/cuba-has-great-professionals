@@ -11,7 +11,8 @@
   background: var(--paper);
   font-family: var(--body-font);
   line-height: 1.6;
-  --measure: 74rem;
+  --layout-max: 96rem;
+  --layout-gutter: clamp(1rem, 3.45vw, 3.65rem);
 }
 
 * {
@@ -49,7 +50,7 @@ a {
 }
 
 .shell {
-  width: min(var(--measure), calc(100% - clamp(2.25rem, 9vw, 8rem)));
+  inline-size: calc(min(100%, var(--layout-max)) - 2 * var(--layout-gutter));
   margin-inline: auto;
 }
 
@@ -60,8 +61,6 @@ a {
 }
 
 .header-inner {
-  inline-size: min(96rem, 100%);
-  padding-inline: clamp(1rem, 3.45vw, 3.65rem);
   min-height: 4.5rem;
   display: flex;
   align-items: center;

@@ -1,7 +1,3 @@
-.profile-page {
-  max-width: 69rem;
-  padding-block: clamp(1.5rem, 5vw, 4rem);
-}
 .profile-page h1,
 .profile-page h2 {
   font-family: var(--heading-font);

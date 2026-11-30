@@ -143,85 +143,87 @@ export default function Cuenta({ loaderData, actionData }: Route.ComponentProps)
   }
 
   return (
-    <section className="shell account" aria-labelledby="account-heading">
+    <section className="shell account-page" aria-labelledby="account-heading">
       <title>{`${heading} | ElFrontend Talento`}</title>
       <PageTrail title={heading} />
       <h1 id="account-heading">{heading}</h1>
-      {notice && (
-        <p className="account-notice" role="status">
-          {notice}{invalidRecovery && <> <Link to={forgotPasswordPath}>Solicitar otro enlace</Link></>}
-        </p>
-      )}
-      {actionData?.message && !actionData.field && <p className="account-error" role="alert">{actionData.message}</p>}
-      <Form className="account-form" key={view} method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-labelledby="account-heading">
-        <input type="hidden" name="intent" value={view} />
-        {invitation && <input type="hidden" name="invitation" value={invitation} />}
-        {token && <input type="hidden" name="token" value={token} />}
-
-        {view === "registro" && (
-          <div className="account-field">
-            <label htmlFor="account-name">Nombre</label>
-            <Input
-              id="account-name" name="name" autoComplete="name" maxLength={100}
-              defaultValue={actionData?.name} aria-invalid={invalidField("name")}
-              aria-describedby={invalidField("name") ? "account-name-error" : undefined} required
-            />
-            {fieldError("name")}
-          </div>
+      <div className="account">
+        {notice && (
+          <p className="account-notice" role="status">
+            {notice}{invalidRecovery && <> <Link to={forgotPasswordPath}>Solicitar otro enlace</Link></>}
+          </p>
         )}
-
-        {view !== "restablecer" && (
-          <div className="account-field">
-            <label htmlFor="account-email">Correo electrónico</label>
-            <Input
-              id="account-email" name="email" type="email" inputMode="email" maxLength={254}
-              autoComplete={view === "recuperar" ? "email" : "username"} autoCapitalize="none"
-              spellCheck={false} defaultValue={actionData?.email} aria-invalid={invalidField("email")}
-              aria-describedby={invalidField("email") ? "account-email-error" : undefined} required
-            />
-            {fieldError("email")}
-          </div>
-        )}
-
-        {view !== "recuperar" && (
-          <div className="account-field">
-            <label htmlFor="account-password">{view === "restablecer" ? "Nueva contraseña" : "Contraseña"}</label>
-            <Input
-              id="account-password" name="password" type="password"
-              autoComplete={isNewPassword ? "new-password" : "current-password"}
-              minLength={isNewPassword ? minimumPasswordLength : undefined} maxLength={maximumPasswordLength}
-              aria-invalid={invalidField("password")}
-              aria-describedby={invalidField("password") ? "account-password-error" : isNewPassword ? "account-password-length" : undefined}
-              required
-            />
-            {fieldError("password")}
-            {isNewPassword && !invalidField("password") && (
-              <p className="account-hint" id="account-password-length">Usa al menos {minimumPasswordLength} caracteres.</p>
-            )}
-          </div>
-        )}
-
-        <Button className="account-button" type="submit">{submitLabels[view]}</Button>
-      </Form>
-
-      {(view === "acceso" || view === "registro") && (
-        <Form className="account-google" method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-label="Acceso con Google" reloadDocument>
+        {actionData?.message && !actionData.field && <p className="account-error" role="alert">{actionData.message}</p>}
+        <Form className="account-form" key={view} method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-labelledby="account-heading">
+          <input type="hidden" name="intent" value={view} />
           {invitation && <input type="hidden" name="invitation" value={invitation} />}
-          <Button className="account-button" variant="secondary" type="submit" name="intent" value="google">
-            Continuar con Google
-          </Button>
-        </Form>
-      )}
+          {token && <input type="hidden" name="token" value={token} />}
 
-      <div className="account-links">
-        {view === "acceso" ? (
-          <>
-            <Link to={registerPath + invitationQuery}>Crear cuenta</Link>
-            {!invalidRecovery && <Link to={forgotPasswordPath}>Olvidé mi contraseña</Link>}
-          </>
-        ) : (
-          <Link to={accountPath}>Volver a iniciar sesión</Link>
+          {view === "registro" && (
+            <div className="account-field">
+              <label htmlFor="account-name">Nombre</label>
+              <Input
+                id="account-name" name="name" autoComplete="name" maxLength={100}
+                defaultValue={actionData?.name} aria-invalid={invalidField("name")}
+                aria-describedby={invalidField("name") ? "account-name-error" : undefined} required
+              />
+              {fieldError("name")}
+            </div>
+          )}
+
+          {view !== "restablecer" && (
+            <div className="account-field">
+              <label htmlFor="account-email">Correo electrónico</label>
+              <Input
+                id="account-email" name="email" type="email" inputMode="email" maxLength={254}
+                autoComplete={view === "recuperar" ? "email" : "username"} autoCapitalize="none"
+                spellCheck={false} defaultValue={actionData?.email} aria-invalid={invalidField("email")}
+                aria-describedby={invalidField("email") ? "account-email-error" : undefined} required
+              />
+              {fieldError("email")}
+            </div>
+          )}
+
+          {view !== "recuperar" && (
+            <div className="account-field">
+              <label htmlFor="account-password">{view === "restablecer" ? "Nueva contraseña" : "Contraseña"}</label>
+              <Input
+                id="account-password" name="password" type="password"
+                autoComplete={isNewPassword ? "new-password" : "current-password"}
+                minLength={isNewPassword ? minimumPasswordLength : undefined} maxLength={maximumPasswordLength}
+                aria-invalid={invalidField("password")}
+                aria-describedby={invalidField("password") ? "account-password-error" : isNewPassword ? "account-password-length" : undefined}
+                required
+              />
+              {fieldError("password")}
+              {isNewPassword && !invalidField("password") && (
+                <p className="account-hint" id="account-password-length">Usa al menos {minimumPasswordLength} caracteres.</p>
+              )}
+            </div>
+          )}
+
+          <Button className="account-button" type="submit">{submitLabels[view]}</Button>
+        </Form>
+
+        {(view === "acceso" || view === "registro") && (
+          <Form className="account-google" method="post" action={formPaths[view] ? formPaths[view] + invitationQuery : undefined} aria-label="Acceso con Google" reloadDocument>
+            {invitation && <input type="hidden" name="invitation" value={invitation} />}
+            <Button className="account-button" variant="secondary" type="submit" name="intent" value="google">
+              Continuar con Google
+            </Button>
+          </Form>
         )}
+
+        <div className="account-links">
+          {view === "acceso" ? (
+            <>
+              <Link to={registerPath + invitationQuery}>Crear cuenta</Link>
+              {!invalidRecovery && <Link to={forgotPasswordPath}>Olvidé mi contraseña</Link>}
+            </>
+          ) : (
+            <Link to={accountPath}>Volver a iniciar sesión</Link>
+          )}
+        </div>
       </div>
     </section>
   );

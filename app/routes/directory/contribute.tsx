@@ -133,7 +133,7 @@ export default function DirectoryContribution({ loaderData, actionData }: Route.
   }
 
   return (
-    <section className="shell directory directory-narrow">
+    <section className="shell directory directory-contribution">
       <title>Aportar una referencia | ElFrontend Talento</title>
       <PageTrail title="Aportar una referencia" />
       <header className="directory-heading">
