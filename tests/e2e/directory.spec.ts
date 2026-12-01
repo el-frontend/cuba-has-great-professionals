@@ -3,10 +3,11 @@ import { fixtureOrigin, loginAs } from "./fixtures";
 
 test("permite filtrar el directorio y abrir una ficha desde móvil", async ({ browser, page, request }) => {
   await loginAs(request, "operator");
+  const companyName = `Firma móvil ${crypto.randomUUID().slice(0, 8)}`;
   const created = await request.post("/api/admin/directory/companies", {
     headers: { Origin: fixtureOrigin },
     data: {
-      name: "Firma móvil", countryCode: "ES", sector: "Tecnología",
+      name: companyName, countryCode: "ES", sector: "Tecnología",
       siteUrl: "https://example.test", careersUrl: "https://example.test/empleo",
       modalities: [{
         kind: "remote_cuba", basis: "prior_hire", sourcePublic: true,
@@ -42,13 +43,15 @@ test("permite filtrar el directorio y abrir una ficha desde móvil", async ({ br
   await page.getByRole("option", { name: "Remoto desde Cuba", exact: true }).click();
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/countryCode=ES&sector=Tecnolog%C3%ADa&kind=remote_cuba/);
+  // El formulario navega a un documento nuevo y al hidratarse cambia el tamaño de los selectores.
+  await expect(country).toHaveAttribute("data-slot", "select-trigger");
   await page.getByRole("link", { name: "Quitar filtros" }).click();
   await expect(page).toHaveURL("/empresas");
   for (const [name, value] of [["País de la empresa", "Todos los países"], ["Sector", "Todos los sectores"], ["Modalidad", "Todas las modalidades"]]) {
     await expect(page.getByRole("combobox", { name, exact: true })).toHaveText(value);
   }
-  await page.getByRole("link", { name: "Firma móvil" }).click();
-  await expect(page.getByRole("heading", { name: "Firma móvil" })).toBeVisible();
+  await page.getByRole("link", { name: companyName, exact: true }).click();
+  await expect(page.getByRole("heading", { name: companyName })).toBeVisible();
   await expect(page.getByText("Antecedente de contratación")).toBeVisible();
   await expect(page.getByRole("link", { name: "Empleo oficial" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
@@ -60,7 +63,7 @@ test("permite filtrar el directorio y abrir una ficha desde móvil", async ({ br
     await fallback.getByLabel("País de la empresa").selectOption("ES");
     await fallback.getByRole("button", { name: "Aplicar filtros" }).click();
     await expect(fallback).toHaveURL(/countryCode=ES/);
-    await expect(fallback.getByRole("link", { name: "Firma móvil" })).toBeVisible();
+    await expect(fallback.getByRole("link", { name: companyName, exact: true })).toBeVisible();
   } finally {
     await withoutScripts.close();
   }
