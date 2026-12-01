@@ -191,7 +191,8 @@ async function deliver(env: Env, mail: ClaimedMail, now: () => number): Promise<
         "Idempotency-Key": mail.id,
       },
       body,
-      redirect: "error",
+      // Keep the Authorization header on the original request and support older Worker runtimes.
+      redirect: "manual",
       signal: AbortSignal.timeout(Math.min(requestTimeout, Math.floor(remaining))),
     });
     status = response.status;

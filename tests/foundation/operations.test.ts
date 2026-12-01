@@ -82,8 +82,10 @@ it("conserva el primer correo cifrado aunque se vuelva a usar la clave del event
 
 it("reintenta un timeout con la misma clave y el mismo cuerpo de envío", async () => {
   const bodies = new Map<string, string>();
-  const sends = vi.fn(async (_url: string, init: RequestInit) => {
-    const key = new Headers(init.headers).get("Idempotency-Key");
+  const sends = vi.fn(async (url: string, init: RequestInit) => {
+    const request = new Request(url, init);
+    expect(request.redirect).toBe("manual");
+    const key = request.headers.get("Idempotency-Key");
     if (!key) throw new Error("Falta la clave de idempotencia");
     const body = String(init.body);
     if (!bodies.has(key)) {
