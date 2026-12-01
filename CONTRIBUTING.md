@@ -4,9 +4,9 @@ Puedes colaborar reportando errores, mejorando la documentación o enviando camb
 
 ## Reportar un problema o proponer una mejora
 
-Revisa primero los issues abiertos. Para un error, indica la página o el flujo afectado, los pasos para reproducirlo, lo que esperabas y lo que ocurrió. Para cambios de interfaz, una captura sin datos personales puede ayudar. Si propones una mejora, describe a quién le sirve y qué problema resuelve. [Issues](https://github.com/el-frontend/cuba-have-good-professionals/issues)
+Revisa primero los issues abiertos. Para un error, indica la página o el flujo afectado, los pasos para reproducirlo, lo que esperabas y lo que ocurrió. Para cambios de interfaz, una captura sin datos personales puede ayudar. Si propones una mejora, describe a quién le sirve y qué problema resuelve. [Issues](https://github.com/el-frontend/cuba-has-great-professionals/issues)
 
-Si encuentras una vulnerabilidad o una posible exposición de información privada, usa el reporte privado de GitHub. Para los ejemplos y las capturas, usa datos ficticios y elimina tokens, contraseñas, CV y correos reales. [Reportar una vulnerabilidad en privado](https://github.com/el-frontend/cuba-have-good-professionals/security/advisories/new)
+Si encuentras una vulnerabilidad o una posible exposición de información privada, usa el reporte privado de GitHub. Para los ejemplos y las capturas, usa datos ficticios y elimina tokens, contraseñas, CV y correos reales. [Reportar una vulnerabilidad en privado](https://github.com/el-frontend/cuba-has-great-professionals/security/advisories/new)
 
 ## Preparar un cambio
 

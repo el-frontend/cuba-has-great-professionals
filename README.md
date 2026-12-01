@@ -11,8 +11,8 @@ ElFrontend Talento conecta a profesionales cubanos con empresas que buscan talen
 Necesitas Git, Node.js 24 o posterior y pnpm 10.33.0.
 
 ```sh
-git clone https://github.com/el-frontend/cuba-have-good-professionals.git
-cd cuba-have-good-professionals
+git clone https://github.com/el-frontend/cuba-has-great-professionals.git
+cd cuba-has-great-professionals
 pnpm install --frozen-lockfile
 cp .dev.vars.example .dev.vars
 pnpm db:local
