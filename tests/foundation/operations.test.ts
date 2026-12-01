@@ -221,7 +221,7 @@ it("registra un fallo de inserción en la cola sin agendar ni enviar el correo",
 });
 
 it("despacha los correos de registro y recuperación con enlaces que permiten verificar y restablecer la cuenta", async () => {
-  const deliveries: { endpoint: string; from: string; to: string[]; subject: string; text: string }[] = [];
+  const deliveries: { endpoint: string; from: string; to: string[]; subject: string; text: string; html: string }[] = [];
   const recipient = "verificacion-f03@example.test";
   const sends = vi.fn(async (endpoint: string, init: RequestInit) => {
     deliveries.push({ ...JSON.parse(String(init.body)), endpoint });
@@ -255,7 +255,12 @@ it("despacha los correos de registro y recuperación con enlaces que permiten ve
     endpoint: "https://api.resend.com/emails", from: "Talento <mail@example.test>", to: [recipient],
     subject: "Verifica tu correo en ElFrontend Talento",
   });
-  const verificationUrl = new URL(deliveries[0].text.split("\n\n")[1]);
+  const verificationLink = deliveries[0].text.split("\n\n")[1];
+  expect(deliveries[0].html).toContain('lang="es"');
+  expect(deliveries[0].html).toContain("Confirmar mi correo");
+  expect(deliveries[0].html).toContain(`href="${verificationLink.replaceAll("&", "&amp;")}"`);
+  expect(deliveries[0].text).toContain("caduca en una hora");
+  const verificationUrl = new URL(verificationLink);
   expect(verificationUrl.pathname).toBe("/api/auth/verify-email");
   expect((await auth.handler(new Request(verificationUrl))).status).toBe(302);
   expect(await DB.prepare('SELECT "emailVerified" FROM user WHERE email = ?').bind(recipient).first())
@@ -268,7 +273,11 @@ it("despacha los correos de registro y recuperación con enlaces que permiten ve
     endpoint: "https://api.resend.com/emails", from: "Talento <mail@example.test>", to: [recipient],
     subject: "Restablece tu contraseña en ElFrontend Talento",
   });
-  const recoveryUrl = new URL(deliveries[1].text.split("\n\n")[1]);
+  const recoveryLink = deliveries[1].text.split("\n\n")[1];
+  expect(deliveries[1].html).toContain("Cambiar mi contraseña");
+  expect(deliveries[1].html).toContain(`href="${recoveryLink.replaceAll("&", "&amp;")}"`);
+  expect(deliveries[1].text).toContain("tu contraseña seguirá siendo la misma");
+  const recoveryUrl = new URL(recoveryLink);
   expect(recoveryUrl.pathname).toMatch(/^\/api\/auth\/reset-password\//);
   const recovery = await auth.handler(new Request(recoveryUrl));
   expect(recovery.status).toBe(302);

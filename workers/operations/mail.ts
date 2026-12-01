@@ -1,3 +1,5 @@
+import { renderAccountMail } from "./account-mail.ts";
+
 export type MailMessage = {
   eventKey: string;
   to: string;
@@ -18,15 +20,8 @@ function renderMail(message: MailMessage) {
 
   switch (message.template) {
     case "verify-email":
-      return {
-        subject: "Verifica tu correo en ElFrontend Talento",
-        text: `Abre este enlace para verificar tu correo en ElFrontend Talento.\n\n${url}`,
-      };
     case "reset-password":
-      return {
-        subject: "Restablece tu contraseña en ElFrontend Talento",
-        text: `Abre este enlace para crear una contraseña nueva para tu cuenta.\n\n${url}`,
-      };
+      return renderAccountMail(message.template, url);
     case "organization-invite":
       return {
         subject: "Te invitaron a una empresa en ElFrontend Talento",
