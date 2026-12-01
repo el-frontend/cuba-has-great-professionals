@@ -42,7 +42,7 @@
       "triggers": { "crons": ["* * * * *"] },
       "vars": {
         "APP_ORIGIN": "https://talento.elfrontend.com",
-        "EMAIL_FROM": "Talento <notificaciones@talento.elfrontend.com>"
+        "EMAIL_FROM": "Talento <notificaciones@elfrontend.com>"
       },
       "secrets": {
         "required": [

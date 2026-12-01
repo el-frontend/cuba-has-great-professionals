@@ -1,5 +1,5 @@
 import { Form, Link, useNavigation } from "react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { accountPath, maximumPasswordLength, minimumPasswordLength } from "../../workers/auth/policy.ts";
 import { cloudflareContext } from "../worker-context.server";
 import { clearProfileDraftOnLogout } from "../profile-draft-storage";
@@ -44,12 +44,58 @@ const formPaths = {
 
 const submitLabels = { ...headings, recuperar: "Enviar enlace", restablecer: "Guardar contraseña" };
 
+function PasswordFields({ view, passwordError, confirmationError }: {
+  view: "acceso" | "registro" | "restablecer";
+  passwordError?: string;
+  confirmationError?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const isNewPassword = view !== "acceso";
+  const type = visible ? "text" : "password";
+
+  return <>
+    <div className="account-field">
+      <label htmlFor="account-password">{view === "restablecer" ? "Nueva contraseña" : "Contraseña"}</label>
+      <Input
+        id="account-password" name="password" type={type}
+        autoComplete={isNewPassword ? "new-password" : "current-password"}
+        spellCheck={false} autoCapitalize="none" autoCorrect="off"
+        minLength={isNewPassword ? minimumPasswordLength : undefined} maxLength={maximumPasswordLength}
+        aria-invalid={passwordError ? true : undefined}
+        aria-describedby={passwordError ? "account-password-error" : isNewPassword ? "account-password-length" : undefined}
+        required
+      />
+      {passwordError && <p className="account-error" id="account-password-error" role="alert">{passwordError}</p>}
+      {isNewPassword && !passwordError && (
+        <p className="account-hint" id="account-password-length">Usa al menos {minimumPasswordLength} caracteres.</p>
+      )}
+    </div>
+    {view === "registro" && <>
+      <div className="account-field">
+        <label htmlFor="account-password-confirmation">Confirmar contraseña</label>
+        <Input
+          id="account-password-confirmation" name="passwordConfirmation" type={type} autoComplete="new-password"
+          spellCheck={false} autoCapitalize="none" autoCorrect="off"
+          maxLength={maximumPasswordLength} aria-invalid={confirmationError ? true : undefined}
+          aria-describedby={confirmationError ? "account-password-confirmation-error" : undefined} required
+        />
+        {confirmationError && (
+          <p className="account-error" id="account-password-confirmation-error" role="alert">{confirmationError}</p>
+        )}
+      </div>
+      <Button className="account-password-toggle" variant="secondary" type="button" aria-pressed={visible}
+        aria-controls="account-password account-password-confirmation" onClick={() => setVisible(!visible)}>
+        Mostrar contraseñas
+      </Button>
+    </>}
+  </>;
+}
+
 export default function Cuenta({ loaderData, actionData }: Route.ComponentProps) {
   const { view, email, operator, overview, draftScope, notice, token, invitation, invalidRecovery } = loaderData;
   const invitationQuery = invitation ? `?invitacion=${invitation}` : "";
   const navigation = useNavigation();
   const loggingOut = useRef<string | null>(null);
-  const isNewPassword = view === "registro" || view === "restablecer";
   const heading = headings[view];
 
   useEffect(() => {
@@ -59,12 +105,12 @@ export default function Cuenta({ loaderData, actionData }: Route.ComponentProps)
     if (!email && !actionData?.message) clearProfileDraftOnLogout(scope);
   }, [actionData, email, navigation.state]);
 
-  function fieldError(field: "name" | "email" | "password") {
+  function fieldError(field: "name" | "email") {
     if (actionData?.field !== field) return null;
     return <p className="account-error" id={`account-${field}-error`} role="alert">{actionData.message}</p>;
   }
 
-  function invalidField(field: "name" | "email" | "password") {
+  function invalidField(field: "name" | "email") {
     return actionData?.field === field || undefined;
   }
 
@@ -185,21 +231,11 @@ export default function Cuenta({ loaderData, actionData }: Route.ComponentProps)
           )}
 
           {view !== "recuperar" && (
-            <div className="account-field">
-              <label htmlFor="account-password">{view === "restablecer" ? "Nueva contraseña" : "Contraseña"}</label>
-              <Input
-                id="account-password" name="password" type="password"
-                autoComplete={isNewPassword ? "new-password" : "current-password"}
-                minLength={isNewPassword ? minimumPasswordLength : undefined} maxLength={maximumPasswordLength}
-                aria-invalid={invalidField("password")}
-                aria-describedby={invalidField("password") ? "account-password-error" : isNewPassword ? "account-password-length" : undefined}
-                required
-              />
-              {fieldError("password")}
-              {isNewPassword && !invalidField("password") && (
-                <p className="account-hint" id="account-password-length">Usa al menos {minimumPasswordLength} caracteres.</p>
-              )}
-            </div>
+            <PasswordFields
+              view={view}
+              passwordError={actionData?.field === "password" ? actionData.message : undefined}
+              confirmationError={actionData?.field === "passwordConfirmation" ? actionData.message : undefined}
+            />
           )}
 
           <Button className="account-button" type="submit">{submitLabels[view]}</Button>

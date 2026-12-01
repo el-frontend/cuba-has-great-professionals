@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginAs } from "./fixtures";
+import { fixtureAccounts, fixturePassword, loginAs } from "./fixtures";
 
 test("la portada enlaza al acceso y al formulario de registro", async ({ page }) => {
   await page.goto("/");
@@ -10,7 +10,38 @@ test("la portada enlaza al acceso y al formulario de registro", async ({ page })
   await page.getByRole("link", { name: "Crear cuenta" }).click();
   await expect(page.getByRole("heading", { name: "Crear cuenta" })).toBeVisible();
   await expect(page.getByLabel("Correo electrónico")).toBeVisible();
-  await expect(page.getByLabel("Contraseña")).toHaveAttribute("autocomplete", "new-password");
+  await expect(page.getByLabel("Contraseña", { exact: true })).toHaveAttribute("autocomplete", "new-password");
+});
+
+test("el registro permite ver las contraseñas y exige que coincidan", async ({ page }) => {
+  await page.goto("/cuenta/registro");
+  await page.getByLabel("Nombre", { exact: true }).fill("Persona de prueba");
+  await page.getByLabel("Correo electrónico").fill(fixtureAccounts.professional.email);
+  const password = page.getByLabel("Contraseña", { exact: true });
+  const confirmation = page.getByLabel("Confirmar contraseña");
+  const toggle = page.getByRole("button", { name: "Mostrar contraseñas" });
+  await password.fill(fixturePassword);
+  await confirmation.fill(`${fixturePassword}-distinta`);
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(confirmation).toHaveAttribute("type", "password");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(confirmation).toHaveAttribute("type", "text");
+  await toggle.click();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(confirmation).toHaveAttribute("type", "password");
+
+  const submit = page.getByRole("button", { name: "Crear cuenta" });
+  await submit.click();
+  await expect(confirmation).toHaveAttribute("aria-invalid", "true");
+  await expect(confirmation).toHaveAccessibleDescription("Las contraseñas no coinciden.");
+
+  // La cuenta de prueba ya existe, así que este envío comprueba el flujo sin contactar a Resend.
+  await password.fill(fixturePassword);
+  await confirmation.fill(fixturePassword);
+  await submit.click();
+  await expect(page).toHaveURL("/cuenta?aviso=revisa-correo");
 });
 
 test("un enlace de recuperación inválido devuelve a la pantalla de acceso", async ({ page }) => {

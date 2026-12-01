@@ -197,14 +197,11 @@ it("registra un fallo de inserción en la cola sin agendar ni enviar el correo",
   }
 });
 
-it("persiste el correo de verificación antes de despacharlo y su enlace activa la cuenta", async () => {
-  let verificationUrl: URL | undefined;
+it("despacha los correos de registro y recuperación con enlaces que permiten verificar y restablecer la cuenta", async () => {
+  const deliveries: { endpoint: string; from: string; to: string[]; subject: string; text: string }[] = [];
   const recipient = "verificacion-f03@example.test";
-  const sends = vi.fn(async (_url: string, init: RequestInit) => {
-    const body: { text: string; to: string[] } = JSON.parse(String(init.body));
-    expect(body.to).toEqual([recipient]);
-    const link = body.text.split("\n").find((line) => line.startsWith(mailEnv.APP_ORIGIN));
-    if (link) verificationUrl = new URL(link);
+  const sends = vi.fn(async (endpoint: string, init: RequestInit) => {
+    deliveries.push({ ...JSON.parse(String(init.body)), endpoint });
     return deliveryResult();
   });
   vi.stubGlobal("fetch", sends);
@@ -217,20 +214,44 @@ it("persiste el correo de verificación antes de despacharlo y su enlace activa 
     },
   });
   const origin = mailEnv.APP_ORIGIN;
-  const signup = await auth.handler(new Request(`${origin}/api/auth/sign-up/email`, {
+  const post = (path: string, body: object) => auth.handler(new Request(`${origin}/api/auth${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ name: "Prueba de verificación", email: recipient, password: "fixture-seguro-para-verificar", callbackURL: "/cuenta" }),
+    body: JSON.stringify(body),
   }));
+  const signup = await post("/sign-up/email", {
+    name: "Prueba de verificación", email: recipient, password: "fixture-seguro-para-verificar", callbackURL: "/cuenta",
+  });
   expect(signup.status).toBe(200);
   expect(await queuedAtRegistration).toMatchObject({ event_key: expect.stringMatching(/^verify-email:/) });
   expect(tasks).toHaveLength(1);
   await Promise.all(tasks);
   expect(sends).toHaveBeenCalledTimes(1);
   expect(await queued()).toMatchObject({ status: "sent", provider_id: providerId, ciphertext: null });
-  expect(verificationUrl?.pathname).toBe("/api/auth/verify-email");
-  if (!verificationUrl) throw new Error("Falta el enlace de verificación");
+  expect(deliveries[0]).toMatchObject({
+    endpoint: "https://api.resend.com/emails", from: "Talento <mail@example.test>", to: [recipient],
+    subject: "Verifica tu correo en ElFrontend Talento",
+  });
+  const verificationUrl = new URL(deliveries[0].text.split("\n\n")[1]);
+  expect(verificationUrl.pathname).toBe("/api/auth/verify-email");
   expect((await auth.handler(new Request(verificationUrl))).status).toBe(302);
   expect(await DB.prepare('SELECT "emailVerified" FROM user WHERE email = ?').bind(recipient).first())
     .toMatchObject({ emailVerified: 1 });
+
+  expect((await post("/request-password-reset", { email: recipient, redirectTo: "/cuenta/restablecer" })).status).toBe(200);
+  await Promise.all(tasks);
+  expect(sends).toHaveBeenCalledTimes(2);
+  expect(deliveries[1]).toMatchObject({
+    endpoint: "https://api.resend.com/emails", from: "Talento <mail@example.test>", to: [recipient],
+    subject: "Restablece tu contraseña en ElFrontend Talento",
+  });
+  const recoveryUrl = new URL(deliveries[1].text.split("\n\n")[1]);
+  expect(recoveryUrl.pathname).toMatch(/^\/api\/auth\/reset-password\//);
+  const recovery = await auth.handler(new Request(recoveryUrl));
+  expect(recovery.status).toBe(302);
+  const resetPage = new URL(recovery.headers.get("Location") ?? origin);
+  expect(resetPage.pathname).toBe("/cuenta/restablecer");
+  const newPassword = "fixture-seguro-para-restablecer";
+  expect((await post("/reset-password", { token: resetPage.searchParams.get("token"), newPassword })).status).toBe(200);
+  expect((await post("/sign-in/email", { email: recipient, password: newPassword })).status).toBe(200);
 });
