@@ -1,42 +1,82 @@
-.landing-hero {
-  background: #ebece0;
-  border-block-end: 1px solid var(--rule);
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../assets/bricolage-grotesque-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
 }
 
-.landing-hero-layout {
+.landing-hero {
+  --hero-background: #132b24;
+  --hero-foreground: #fffdf4;
+  position: relative;
+  isolation: isolate;
   display: grid;
-  align-items: center;
-  gap: clamp(1.6rem, 5vw, 4rem);
-  padding-block: clamp(2rem, 5vw, 4rem);
+  align-items: end;
+  min-block-size: 35.5rem;
+  background: var(--hero-background);
+  color: var(--hero-foreground);
 }
+
+.landing-hero-photo,
+.landing-hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.landing-hero-photo {
+  inline-size: 100%;
+  block-size: 76%;
+  object-fit: cover;
+  object-position: center 39%;
+}
+
+.landing-hero::after {
+  content: "";
+  background: linear-gradient(0deg, var(--hero-background) 24%, #132b24eb 45%, #132b2447 73%, #132b240f);
+}
+
+.landing-hero-copy { padding-block: 11rem 2.2rem; }
 
 .landing-hero-copy h1 {
-  font-size: clamp(2.75rem, 1.6rem + 5vw, 6.1rem);
-  font-weight: 400;
-  letter-spacing: -0.065em;
+  max-inline-size: 10ch;
+  font: 720 clamp(2.8rem, 1.25rem + 4.7vw, 7rem)/.96 "Bricolage Grotesque", var(--body-font);
+  letter-spacing: -.066em;
   text-wrap: balance;
 }
 
 .landing-hero-copy p {
-  max-inline-size: 42ch;
-  margin-block: 1rem 0;
-  color: var(--muted);
-  font-size: clamp(1.05rem, .9rem + .45vw, 1.24rem);
+  max-inline-size: 38ch;
+  margin-block-start: 1.25rem;
+  color: #f2f4eb;
+  font-size: clamp(1.025rem, .9rem + .45vw, 1.25rem);
+  line-height: 1.52;
 }
 
 .landing-hero-copy .public-actions {
-  padding-block-start: clamp(2rem, 4vw, 2.75rem);
+  gap: .55rem 1rem;
+  margin-block-start: 1.65rem;
 }
 
-.landing-hero-photo {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 1.42;
-  object-fit: cover;
-  object-position: center 54%;
-  background: var(--linen);
+.landing-hero .te-button {
+  min-block-size: 3rem;
+  font-size: .935rem;
+  font-weight: 630;
 }
+
+.landing-hero .te-button[data-variant="primary"] {
+  color: var(--forest-hover);
+  background: #e1eacb;
+  border-color: transparent;
+}
+.landing-hero .te-button[data-variant="primary"]:hover { background: #f6f8ed; }
+.landing-hero .te-button[data-variant="secondary"] {
+  color: var(--hero-foreground);
+  background: var(--hero-background);
+  border-color: #d6e0d3;
+}
+.landing-hero .te-button[data-variant="secondary"]:hover { background: var(--forest); }
+.landing-hero .te-button:focus-visible { outline-color: var(--hero-foreground); }
 
 .landing-activity {
   margin-block-start: clamp(1.5rem, 4vw, 2.7rem);
@@ -111,8 +151,24 @@
   .landing-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-@media (min-width: 48rem) {
-  .landing-hero-layout { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+@media (min-width: 49rem) {
+  .landing-hero {
+    align-items: center;
+    min-block-size: clamp(32rem, 44vw, 42rem);
+  }
+
+  .landing-hero-photo {
+    inset-inline-start: auto;
+    inline-size: 77%;
+    block-size: 100%;
+    object-position: 61% 47%;
+  }
+
+  .landing-hero::after {
+    background: linear-gradient(90deg, var(--hero-background) 24%, #132b24f5 36%, #132b24ad 46%, transparent 66%);
+  }
+
+  .landing-hero-copy { padding-block: 4rem; }
 }
 
 @media (min-width: 55rem) {

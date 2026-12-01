@@ -133,3 +133,27 @@ test("el pie baja al fondo y deja crecer el contenido de las páginas largas", a
   await expect(dedication).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test("la portada superpone el mensaje a la foto y conserva ambas acciones", async ({ page }) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const hero = page.getByRole("region", { name: "Desde Cuba, creando." });
+    const title = hero.getByRole("heading", { level: 1 });
+    await expect(title).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Explorar portafolios" })).toHaveAttribute("href", "/portafolios");
+    await expect(hero.getByRole("link", { name: "Publicar mi portafolio" })).toHaveAttribute("href", "/perfil/portafolio");
+    const image = hero.locator("img");
+    await expect(image).toHaveAttribute("fetchpriority", "high");
+    expect(await image.evaluate(async (element) => {
+      await (element as HTMLImageElement).decode();
+      return element.getBoundingClientRect().right;
+    })).toBeCloseTo(width, 0);
+    const section = (await hero.boundingBox())!;
+    const heading = (await title.boundingBox())!;
+    const photo = (await image.boundingBox())!;
+    expect(section.width).toBe(width);
+    expect(heading.y).toBeGreaterThan(photo.y);
+    expect(heading.y + heading.height).toBeLessThan(photo.y + photo.height);
+  }
+});

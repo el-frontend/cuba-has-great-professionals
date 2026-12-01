@@ -34,27 +34,25 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
       <title>ElFrontend Talento</title>
       <meta name="description" content="Explora portafolios de profesionales cubanos y encuentra empresas que contratan desde Cuba o patrocinan visas." />
       <section className="landing-hero" aria-labelledby="portada-titulo">
-        <div className="shell landing-hero-layout">
-          <div className="landing-hero-copy">
-            <h1 id="portada-titulo">Talento cubano en acción.</h1>
-            <p>Descubre proyectos de profesionales cubanos y conoce a las personas que los hicieron posibles.</p>
-            <div className="public-actions">
-              <ButtonLink variant="primary" to="/portafolios">
-                Explorar portafolios <span aria-hidden="true">→</span>
-              </ButtonLink>
-              <ButtonLink to="/perfil/portafolio">Publicar mi portafolio</ButtonLink>
-            </div>
+        <img
+          className="landing-hero-photo"
+          src={heroPhoto}
+          srcSet={`${heroPhotoSmall} 620w, ${heroPhoto} 1080w`}
+          sizes="(min-width: 49rem) 77vw, 100vw"
+          alt=""
+          width={1080}
+          height={810}
+          fetchPriority="high"
+        />
+        <div className="shell landing-hero-copy">
+          <h1 id="portada-titulo">Desde Cuba, creando.</h1>
+          <p>Descubre qué están construyendo profesionales cubanos en diseño y tecnología.</p>
+          <div className="public-actions">
+            <ButtonLink variant="primary" to="/portafolios">
+              Explorar portafolios <span aria-hidden="true">→</span>
+            </ButtonLink>
+            <ButtonLink to="/perfil/portafolio">Publicar mi portafolio</ButtonLink>
           </div>
-          <img
-            className="landing-hero-photo"
-            src={heroPhoto}
-            srcSet={`${heroPhotoSmall} 620w, ${heroPhoto} 1080w`}
-            sizes="(width < 48rem) calc(100vw - 2 * clamp(1rem, 3.45vw, 3.65rem)), (width < 96rem) 42vw, 40rem"
-            alt=""
-            width={1080}
-            height={810}
-            fetchPriority="high"
-          />
         </div>
       </section>
 
