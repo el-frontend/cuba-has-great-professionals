@@ -52,7 +52,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="shell header-inner">
             <Link className="site-name" to="/" aria-label="Talento Cubano, inicio">
               <img className="site-mark" src="/favicon.svg" width={34} height={34} alt="" />
-              <span>Talento Cubano <strong>Talento</strong></span>
+              <span>Talento <strong>Cubano</strong></span>
             </Link>
             <nav aria-label="Navegación principal">
               <NavLink to="/portafolios">Portafolios</NavLink>
