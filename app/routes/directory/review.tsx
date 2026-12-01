@@ -96,7 +96,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 export async function action({ context, request }: Route.ActionArgs) {
   const { env } = context.get(cloudflareContext);
   const fail = (message: string, status: number) => data({ message }, { status, headers: directoryFormHeaders });
-  if (!isTrustedAuthOrigin(env, request)) return fail("Haz el cambio desde ElFrontend Talento.", 403);
+  if (!isTrustedAuthOrigin(env, request)) return fail("Haz el cambio desde Talento Cubano.", 403);
   const actor = await readActor(env, request.headers);
   if (!actor) return fail("Inicia sesión para continuar.", 401);
   const form = await readDirectoryForm(request);
@@ -411,7 +411,7 @@ export default function DirectoryReview({ loaderData, actionData }: Route.Compon
   const detail = focused?.companyName ?? draft?.name;
   const content = (
     <section className="shell directory directory-admin">
-      <title>{`${detail ?? title} | ElFrontend Talento`}</title>
+      <title>{`${detail ?? title} | Talento Cubano`}</title>
       <PageTrail title={detail ?? title} parent={detail ? { label: title, to: queuePath } : access ? { label: "Mi cuenta", to: "/cuenta" } : undefined} />
       <header className="editorial-heading directory-heading">
         <div>

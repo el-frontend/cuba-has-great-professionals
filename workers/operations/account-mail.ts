@@ -2,18 +2,18 @@ import { html } from "hono/html";
 
 const copy = {
   "verify-email": {
-    subject: "Verifica tu correo en ElFrontend Talento",
+    subject: "Verifica tu correo en Talento Cubano",
     preview: "Confirma tu dirección para activar tu cuenta.",
     heading: "Confirma tu correo",
-    intro: "Gracias por crear tu cuenta en ElFrontend Talento. Confirma tu dirección de correo para activarla.",
+    intro: "Gracias por crear tu cuenta en Talento Cubano. Confirma tu dirección de correo para activarla.",
     action: "Confirmar mi correo",
     note: "Si no creaste esta cuenta, puedes ignorar este correo.",
   },
   "reset-password": {
-    subject: "Restablece tu contraseña en ElFrontend Talento",
+    subject: "Restablece tu contraseña en Talento Cubano",
     preview: "Usa este enlace para elegir una nueva contraseña.",
     heading: "Restablece tu contraseña",
-    intro: "Recibimos una solicitud para cambiar la contraseña de tu cuenta en ElFrontend Talento.",
+    intro: "Recibimos una solicitud para cambiar la contraseña de tu cuenta en Talento Cubano.",
     action: "Cambiar mi contraseña",
     note: "Si no solicitaste el cambio, puedes ignorar este correo y tu contraseña seguirá siendo la misma.",
   },
@@ -39,7 +39,7 @@ export function renderAccountMail(template: keyof typeof copy, url: string) {
           style="max-width:560px;border:1px solid #d4d7ca;border-top:4px solid #235442;">
           <tr>
             <td align="left" bgcolor="#fffef8" style="padding:28px 24px;color:#192d25;font-family:Arial,sans-serif;">
-              <p style="margin:0 0 24px;color:#235442;font-size:16px;font-weight:bold;">ElFrontend Talento</p>
+              <p style="margin:0 0 24px;color:#235442;font-size:16px;font-weight:bold;">Talento Cubano</p>
               <h1 style="margin:0 0 12px;color:#192d25;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;font-weight:normal;">${heading}</h1>
               <p style="margin:0 0 20px;font-size:16px;line-height:1.6;">${intro}</p>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">

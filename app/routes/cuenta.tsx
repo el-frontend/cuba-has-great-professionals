@@ -120,7 +120,7 @@ export default function Cuenta({ loaderData, actionData }: Route.ComponentProps)
       : portfolioPublished ? "Publicado" : portfolioReview ? portfolioStatusLabels[portfolioReview] : "Sin publicar";
     return <Workspace area="account" operator={operator}>
       <section aria-labelledby="account-heading">
-        <title>Mi cuenta | ElFrontend Talento</title>
+        <title>Mi cuenta | Talento Cubano</title>
         <header className="editorial-heading">
           <div>
             <h1 id="account-heading">Mi cuenta</h1>
@@ -181,7 +181,7 @@ export default function Cuenta({ loaderData, actionData }: Route.ComponentProps)
               <ButtonLink to="/perfil/privacidad">Privacidad y visibilidad</ButtonLink>
             </Card>
             {operator && <EditorialShortcut to="/admin" icon="shield" label="Administración"
-              description="Abre las colas de revisión y las evaluaciones de ElFrontend." />}
+              description="Abre las colas de revisión y las evaluaciones de Talento Cubano." />}
           </aside>
         </div>
       </section>
@@ -190,7 +190,7 @@ export default function Cuenta({ loaderData, actionData }: Route.ComponentProps)
 
   return (
     <section className="shell account-page" aria-labelledby="account-heading">
-      <title>{`${heading} | ElFrontend Talento`}</title>
+      <title>{`${heading} | Talento Cubano`}</title>
       <PageTrail title={heading} />
       <h1 id="account-heading">{heading}</h1>
       <div className="account">

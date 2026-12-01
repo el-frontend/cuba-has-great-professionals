@@ -19,7 +19,7 @@ api.get("/health", (c) => c.json({ ok: true }));
 
 api.on(["GET", "POST"], ["/auth", "/auth/*"], async (c) => {
   if (c.req.method === "POST" && !isTrustedAuthOrigin(c.env, c.req.raw)) {
-    return problem(403, "forbidden", "Esta solicitud debe hacerse desde ElFrontend Talento.");
+    return problem(403, "forbidden", "Esta solicitud debe hacerse desde Talento Cubano.");
   }
 
   const response = await createAuth(c.env, c.executionCtx).handler(c.req.raw);

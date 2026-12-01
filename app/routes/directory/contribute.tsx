@@ -39,7 +39,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   const { env } = context.get(cloudflareContext);
   const failure = (message: string, status: number, draft?: Draft, conflict = false) =>
     data({ message, draft, conflict }, { status, headers: directoryFormHeaders });
-  if (!isTrustedAuthOrigin(env, request)) return failure("Envía el aporte desde ElFrontend Talento.", 403);
+  if (!isTrustedAuthOrigin(env, request)) return failure("Envía el aporte desde Talento Cubano.", 403);
   const form = await readDirectoryForm(request);
   if (!form) return failure("Revisa los datos e inténtalo de nuevo.", 400);
   const draft = formDraft(form);
@@ -134,12 +134,12 @@ export default function DirectoryContribution({ loaderData, actionData }: Route.
 
   return (
     <section className="shell directory directory-contribution">
-      <title>Aportar una referencia | ElFrontend Talento</title>
+      <title>Aportar una referencia | Talento Cubano</title>
       <PageTrail title="Aportar una referencia" />
       <header className="directory-heading">
         <div>
           <h1>Aportar una referencia</h1>
-          <p>Comparte una referencia de contratación para que ElFrontend la revise.</p>
+          <p>Comparte una referencia de contratación para que Talento Cubano la revise.</p>
         </div>
       </header>
       {received ? (

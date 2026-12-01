@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "./fixtures";
 
-test("sirve la portada de ElFrontend en el HTML inicial", async ({ request }) => {
+test("sirve la portada de Talento Cubano en el HTML inicial", async ({ request }) => {
   const response = await request.get("/");
 
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/html");
-  expect(await response.text()).toContain("<title>ElFrontend Talento</title>");
+  expect(await response.text()).toContain("<title>Talento Cubano</title>");
 });
 
 test("conserva las cabeceras HTML en HEAD", async ({ request }) => {
@@ -23,7 +23,7 @@ test("las vistas públicas comparten los márgenes del encabezado", async ({ pag
     for (const path of ["/", "/portafolios", "/empresas", "/aportar", "/cuenta", "/evaluaciones/invitacion/caso-inexistente", "/ruta-inexistente"]) {
       await test.step(`${path} a ${width}px`, async () => {
         await page.goto(path);
-        const brand = await page.getByRole("link", { name: "ElFrontend Talento, inicio" }).boundingBox();
+        const brand = await page.getByRole("link", { name: "Talento Cubano, inicio" }).boundingBox();
         const heading = await page.locator("main h1").boundingBox();
         const footer = await page.getByRole("contentinfo").boundingBox();
         expect(Math.abs(heading!.x - brand!.x)).toBeLessThan(1);
@@ -56,7 +56,7 @@ test("las vistas con menú aprovechan todo el ancho disponible", async ({ page }
 
 test("publica el icono del encabezado y los recursos del manifiesto", async ({ page, request }) => {
   await page.goto("/empresas");
-  const brand = page.getByRole("link", { name: "ElFrontend Talento, inicio" });
+  const brand = page.getByRole("link", { name: "Talento Cubano, inicio" });
   const logo = brand.locator("img");
   await expect(logo).toHaveAttribute("src", "/favicon.svg");
   await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/favicon.svg");
@@ -69,6 +69,7 @@ test("publica el icono del encabezado y los recursos del manifiesto", async ({ p
   expect(response.headers()["content-type"]).toContain("application/manifest+json");
   const manifest = await response.json();
   expect(manifest).toMatchObject({
+    name: "Talento Cubano",
     id: "/", start_url: "/", scope: "/",
     theme_color: await page.locator('meta[name="theme-color"]').getAttribute("content"),
     icons: expect.arrayContaining([
@@ -101,7 +102,7 @@ test("el pie baja al fondo y deja crecer el contenido de las páginas largas", a
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/portafolios");
   const footer = page.getByRole("contentinfo");
-  const credit = footer.getByText("Una iniciativa de ElFrontend");
+  const credit = footer.getByText("Talento Cubano", { exact: true });
   const dedication = footer.getByText(/Hecho con amor .*para la comunidad cubana/);
   const measure = () => footer.evaluate((element) => {
     const box = element.getBoundingClientRect();

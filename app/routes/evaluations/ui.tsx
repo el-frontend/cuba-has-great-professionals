@@ -86,7 +86,7 @@ export function EvaluationFrame({ title, subtitle, item, billing, interview, org
   </div>;
 
   const content = <section className={area ? "shell talento-ui ev-frame" : "shell talento-ui ev-frame ev-frame-public"}>
-    <title>{`${title} | ElFrontend Talento`}</title>
+    <title>{`${title} | Talento Cubano`}</title>
     <PageTrail title={title} parent={parent} />
     <header className="ev-hero">
       <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
@@ -134,7 +134,7 @@ export function DecisionForm({ label, intent, version, seed, children, secondary
 
 export function Proposal({ billing }: { billing: Billing }) {
   const { offer } = billing;
-  if (!offer) return <p>ElFrontend revisará el alcance y preparará una propuesta.</p>;
+  if (!offer) return <p>Talento Cubano revisará el alcance y preparará una propuesta.</p>;
   return <>
     <div className="ev-quote">
       <div><span>Tarifa de la evaluación</span><strong>{moneyLabel(offer.amountMinor, offer.currency)}</strong></div>
@@ -162,7 +162,7 @@ export function InterviewDetails({ interview, showLink = false }: { interview: I
 
 export function PublishedReport({ report, item }: { report: Report; item: CaseContext }) {
   return <Panel title="Informe de evaluación" aside={<Badge tone="success">Entregado</Badge>}>
-    <div className="ev-recommendation"><p>Recomendación de ElFrontend</p><strong>{optionLabel(recommendationOptions, report.recommendation)}</strong></div>
+    <div className="ev-recommendation"><p>Recomendación de Talento Cubano</p><strong>{optionLabel(recommendationOptions, report.recommendation)}</strong></div>
     {!!report.amendments?.length && <div>
       <h3>Rectificaciones publicadas</h3>
       <ul className="ev-list">{report.amendments.map((entry, index) => <li key={index}>

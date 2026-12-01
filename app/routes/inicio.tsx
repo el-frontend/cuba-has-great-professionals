@@ -31,7 +31,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
   };
   return (
     <div className="talent-public">
-      <title>ElFrontend Talento</title>
+      <title>Talento Cubano</title>
       <meta name="description" content="Explora portafolios de profesionales cubanos y encuentra empresas que contratan desde Cuba o patrocinan visas." />
       <section className="landing-hero" aria-labelledby="portada-titulo">
         <img
@@ -56,7 +56,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <section className="shell landing-activity" aria-label="Actividad de ElFrontend Talento">
+      <section className="shell landing-activity" aria-label="Actividad de Talento Cubano">
         <dl className="landing-metrics">
           {Object.entries(metrics).map(([label, value]) => (
             <div key={label}>

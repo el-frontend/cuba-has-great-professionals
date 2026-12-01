@@ -21,7 +21,7 @@ export default function PortfolioList({ loaderData }: Route.ComponentProps) {
   const { items, nextCursor, paginated } = loaderData;
   return (
     <div className="talent-public">
-      <title>Portafolios | ElFrontend Talento</title>
+      <title>Portafolios | Talento Cubano</title>
       <meta name="description" content="Explora portafolios públicos de profesionales cubanos." />
       <section className="shell public-section">
         <PageTrail title="Portafolios" />

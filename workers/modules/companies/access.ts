@@ -83,7 +83,7 @@ export const companyAuth: MiddlewareHandler<CompanyBindings> = async (c, next) =
   c.header("Cache-Control", "private, no-store");
   const request = c.req.raw;
   if (request.method !== "GET" && request.method !== "HEAD" && !isTrustedAuthOrigin(c.env, request)) {
-    return problem(403, "forbidden", "Haz el cambio desde ElFrontend Talento.");
+    return problem(403, "forbidden", "Haz el cambio desde Talento Cubano.");
   }
   const actor = await readActor(c.env, request.headers);
   if (!actor) return companyProblem(companyUnauthenticated());

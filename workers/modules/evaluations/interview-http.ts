@@ -29,7 +29,7 @@ const privateHeaders = createMiddleware<Bindings>(async (c, next) => {
 
 const sameOrigin = createMiddleware<Bindings>(async (c, next) => {
   if (!isTrustedAuthOrigin(c.env, c.req.raw)) {
-    return problem(403, "forbidden", "Haz el cambio desde ElFrontend Talento.");
+    return problem(403, "forbidden", "Haz el cambio desde Talento Cubano.");
   }
   await next();
 });

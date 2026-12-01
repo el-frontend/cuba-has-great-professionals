@@ -253,7 +253,7 @@ it("despacha los correos de registro y recuperación con enlaces que permiten ve
   expect(await queued()).toMatchObject({ status: "sent", provider_id: providerId, ciphertext: null });
   expect(deliveries[0]).toMatchObject({
     endpoint: "https://api.resend.com/emails", from: "Talento <mail@example.test>", to: [recipient],
-    subject: "Verifica tu correo en ElFrontend Talento",
+    subject: "Verifica tu correo en Talento Cubano",
   });
   const verificationLink = deliveries[0].text.split("\n\n")[1];
   expect(deliveries[0].html).toContain('lang="es"');
@@ -271,7 +271,7 @@ it("despacha los correos de registro y recuperación con enlaces que permiten ve
   expect(sends).toHaveBeenCalledTimes(2);
   expect(deliveries[1]).toMatchObject({
     endpoint: "https://api.resend.com/emails", from: "Talento <mail@example.test>", to: [recipient],
-    subject: "Restablece tu contraseña en ElFrontend Talento",
+    subject: "Restablece tu contraseña en Talento Cubano",
   });
   const recoveryLink = deliveries[1].text.split("\n\n")[1];
   expect(deliveries[1].html).toContain("Cambiar mi contraseña");

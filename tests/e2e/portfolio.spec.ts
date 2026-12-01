@@ -79,7 +79,7 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
     }
 
     await page.goto("/");
-    const activity = page.getByRole("region", { name: "Actividad de ElFrontend Talento" });
+    const activity = page.getByRole("region", { name: "Actividad de Talento Cubano" });
     await expect(activity.getByText("Perfiles públicos", { exact: true }).locator("..")).toContainText("1");
     for (const label of ["Empresas verificadas", "Entrevistas realizadas", "Contrataciones registradas"]) {
       await expect(activity.getByText(label, { exact: true })).toBeVisible();

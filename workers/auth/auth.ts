@@ -25,7 +25,7 @@ function authOptions(env: Env, sendMail?: SendMail) {
   const origin = new URL(env.APP_ORIGIN).origin;
 
   return {
-    appName: "ElFrontend Talento",
+    appName: "Talento Cubano",
     database: env.DB,
     baseURL: origin,
     basePath: authBasePath,

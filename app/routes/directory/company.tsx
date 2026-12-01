@@ -19,7 +19,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 export default function DirectoryCompany({ loaderData: company }: Route.ComponentProps) {
   return (
     <article className="shell directory">
-      <title>{`${company.name} | ElFrontend Talento`}</title>
+      <title>{`${company.name} | Talento Cubano`}</title>
       <PageTrail title={company.name} />
       <header className="directory-heading">
         <div>

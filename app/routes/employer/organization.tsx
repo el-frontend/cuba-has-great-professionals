@@ -56,7 +56,7 @@ export default function OrganizationRoute({ loaderData, actionData }: Route.Comp
         <div className="employer-grid">
           <Card className="employer-panel">
             <div className="employer-between"><h2>Verificación</h2><OrganizationBadge status={organization.status} /></div>
-            {organization.status === "pending" && <p>ElFrontend está revisando el dominio y la relación de tu cuenta con la empresa.</p>}
+            {organization.status === "pending" && <p>Talento Cubano está revisando el dominio y la relación de tu cuenta con la empresa.</p>}
             {organization.reviewReason && <p>{organization.reviewReason}</p>}
             <dl className="employer-details">
               <div><dt>Dominio</dt><dd>{organization.domain}</dd></div>

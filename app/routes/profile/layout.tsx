@@ -12,7 +12,7 @@ export function ProfilePage({ title, children, admin = false, intro, actions, pa
 }) {
   return <Workspace area={admin ? "admin" : "account"}>
     <section className="shell profile-page">
-      <title>{`${title} | ElFrontend Talento`}</title>
+      <title>{`${title} | Talento Cubano`}</title>
       <PageTrail title={title} parent={parent} />
       <header className="editorial-heading">
         <div><h1>{title}</h1>{intro && <p>{intro}</p>}</div>

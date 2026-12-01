@@ -27,7 +27,7 @@ export function RecoverEvaluation({ caseId }: { caseId: string }) {
     } finally { setBusy(false); }
   }
   return <Panel title="Solicitar un enlace de acceso">
-    <p>Usa el correo en el que recibiste la invitación. Si venció, ElFrontend puede enviarte una invitación nueva.</p>
+    <p>Usa el correo en el que recibiste la invitación. Si venció, Talento Cubano puede enviarte una invitación nueva.</p>
     {result ? <Notice tone="success">{result}</Notice> :
       <form className="ev-form" aria-label="Solicitar enlace de acceso" onSubmit={recover}>
         <TextField label="Correo de la invitación" name="email" type="email" autoComplete="email" maxLength={254} required />

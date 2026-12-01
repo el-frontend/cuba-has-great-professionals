@@ -36,7 +36,7 @@ export default function DirectoryList({ loaderData }: Route.ComponentProps) {
   const hasFilters = Boolean(filters.countryCode || filters.sector || filters.kind);
   return (
     <section className="shell directory">
-      <title>Directorio de empresas | ElFrontend Talento</title>
+      <title>Directorio de empresas | Talento Cubano</title>
         <PageTrail title="Directorio de empresas" />
       <header className="directory-heading">
         <div>
