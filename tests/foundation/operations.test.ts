@@ -31,7 +31,10 @@ beforeEach(async () => {
   ));
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 it("revierte la mutación, su auditoría y el correo si falla el lote", async () => {
   const event = {
@@ -100,6 +103,24 @@ it("reintenta un timeout con la misma clave y el mismo cuerpo de envío", async 
   expect(sends).toHaveBeenCalledTimes(2);
   expect(bodies.size).toBe(1);
   expect(await queued()).toMatchObject({ status: "sent", provider_id: providerId, ciphertext: null, iv: null });
+});
+
+it.each([
+  { result: new DOMException("fixture con datos privados", "TimeoutError"), expected: { stage: "request", error: "timeout" } },
+  { result: new Response("fixture con datos privados", { status: 503 }), expected: { stage: "http", status: 503 } },
+  { result: new Response("fixture con datos privados", { status: 200 }), expected: { stage: "response", status: 200 } },
+])("distingue fallos de Resend sin registrar datos del correo ($expected.stage)", async ({ result, expected }) => {
+  const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.stubGlobal("fetch", async () => {
+    if (result instanceof DOMException) throw result;
+    return result;
+  });
+  await (await prepareMail(mailEnv, message)).run();
+  const row = await queued();
+
+  expect(await dispatchMail(mailEnv, new Date())).toBe(0);
+  expect(await queued()).toMatchObject({ status: "pending", delivery_uncertain: 1 });
+  expect(log.mock.calls).toEqual([[{ event: "mail.resend_failed", mail_id: row?.id, ...expected }]]);
 });
 
 it("permite una sola entrega simultánea mientras el reclamo está activo", async () => {

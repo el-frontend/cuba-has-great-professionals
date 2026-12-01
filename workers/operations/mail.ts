@@ -161,6 +161,13 @@ function expiredResult(mail: ClaimedMail): DeliveryResult {
   return { kind: "failed", reason: mail.delivery_uncertain ? "delivery_uncertain" : "delivery_expired" };
 }
 
+function logResendFailure(mailId: string, details:
+  | { stage: "request"; error: "timeout" | "aborted" | "type_error" | "unknown" }
+  | { stage: "http" | "response"; status: number },
+) {
+  console.warn({ event: "mail.resend_failed", mail_id: mailId, ...details });
+}
+
 async function deliver(env: Env, mail: ClaimedMail, now: () => number): Promise<DeliveryResult> {
   let body: string;
   try {
@@ -174,6 +181,7 @@ async function deliver(env: Env, mail: ClaimedMail, now: () => number): Promise<
 
   const remaining = Math.min(Date.parse(mail.expires_at), Date.parse(mail.retry_until)) - now();
   if (remaining < 1) return expiredResult(mail);
+  let status: number | undefined;
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -186,12 +194,14 @@ async function deliver(env: Env, mail: ClaimedMail, now: () => number): Promise<
       redirect: "error",
       signal: AbortSignal.timeout(Math.min(requestTimeout, Math.floor(remaining))),
     });
+    status = response.status;
 
-    if (response.ok || response.status === 409) {
+    if (response.ok || status === 409) {
       const result = await response.json<{ id?: unknown; name?: unknown }>();
       if (response.ok && typeof result?.id === "string" && result.id.length > 0) {
         return { kind: "sent", providerId: result.id };
       }
+      logResendFailure(mail.id, { stage: response.ok ? "response" : "http", status });
       if (result?.name === "invalid_idempotent_request") {
         return { kind: "failed", reason: "delivery_uncertain" };
       }
@@ -199,10 +209,19 @@ async function deliver(env: Env, mail: ClaimedMail, now: () => number): Promise<
     }
 
     await response.body?.cancel();
-    if (response.status === 429) return { kind: "retry", uncertain: false };
-    if (response.status === 408 || response.status >= 500) return { kind: "retry", uncertain: true };
+    logResendFailure(mail.id, { stage: "http", status });
+    if (status === 429) return { kind: "retry", uncertain: false };
+    if (status === 408 || status >= 500) return { kind: "retry", uncertain: true };
     return { kind: "failed", reason: mail.delivery_uncertain ? "delivery_uncertain" : "provider_rejected" };
-  } catch {
+  } catch (error) {
+    if (status === undefined) {
+      const name = error instanceof Error ? error.name : undefined;
+      const category = name === "TimeoutError" ? "timeout" : name === "AbortError" ? "aborted"
+        : name === "TypeError" ? "type_error" : "unknown";
+      logResendFailure(mail.id, { stage: "request", error: category });
+    } else {
+      logResendFailure(mail.id, { stage: "response", status });
+    }
     return { kind: "retry", uncertain: true };
   }
 }
