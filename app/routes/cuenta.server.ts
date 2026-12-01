@@ -19,7 +19,7 @@ export const accountViews = ["registro", "recuperar", "restablecer"] as const;
 type AccountView = "acceso" | (typeof accountViews)[number];
 
 const notices = {
-  "revisa-correo": "Si la cuenta está pendiente de verificación, recibirás un enlace para confirmar tu correo.",
+  "revisa-correo": "Si la cuenta está pendiente de verificación, recibirás un enlace para confirmar tu correo. Si no lo recibes, inicia sesión para solicitar otro.",
   "correo-verificado": "Tu correo está verificado. Ya puedes iniciar sesión.",
   "verificacion-invalida": "El enlace de verificación ya no es válido. Inicia sesión con tu contraseña para solicitar otro.",
   "enlace-enviado": "Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña.",
@@ -95,7 +95,7 @@ function accountNotice(notice: Notice, invitation?: string | null) {
   return redirect(accountLocation(notice, invitation), { headers: accountHeaders });
 }
 
-function failure(message: string, status: number, field?: "name" | "email" | "password", email = "", name = "") {
+function failure(message: string, status: number, field?: "name" | "email" | "password" | "passwordConfirmation", email = "", name = "") {
   return data({ message, field, email, name }, { status, headers: accountHeaders });
 }
 
@@ -127,6 +127,9 @@ export async function submitAccount(env: Env, ctx: ExecutionContext, request: Re
   if ((intent === "registro" || intent === "restablecer") &&
       (password.length < minimumPasswordLength || password.length > maximumPasswordLength)) {
     return failure(`Usa entre ${minimumPasswordLength} y ${maximumPasswordLength} caracteres.`, 400, "password", email, name);
+  }
+  if (intent === "registro" && password !== text(form, "passwordConfirmation")) {
+    return failure("Las contraseñas no coinciden.", 400, "passwordConfirmation", email, name);
   }
 
   let endpoint: string;

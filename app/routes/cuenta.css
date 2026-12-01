@@ -38,6 +38,8 @@
   font-weight: 650;
 }
 
+.account-password-toggle { justify-self: start; }
+
 .account-button { width: 100%; }
 
 .account-google {
