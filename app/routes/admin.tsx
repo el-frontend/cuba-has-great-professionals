@@ -66,7 +66,7 @@ const priorityLinks = {
 export default function Administration({ loaderData: { counts, priority } }: Route.ComponentProps) {
   return <Workspace area="admin">
     <section aria-labelledby="admin-title">
-      <title>Administración | ElFrontend Talento</title>
+      <title>Administración | Talento Cubano</title>
       <PageTrail title="Administración" />
       <header className="editorial-heading editorial-hero">
         <div>

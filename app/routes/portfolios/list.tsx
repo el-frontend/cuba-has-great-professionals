@@ -2,10 +2,13 @@ import { PageTrail } from "../../components/editorial/navigation";
 import { Link } from "react-router";
 import { listPublicPortfolios } from "../../../workers/modules/profiles/public-portfolios";
 import { ButtonLink } from "../../components/ui/button";
+import { PageSeo } from "../../seo";
 import { cloudflareContext } from "../../worker-context.server";
 import type { Route } from "./+types/list";
 import { PortfolioGrid } from "./ui";
 import "./public.css";
+
+export const handle = { indexable: true };
 
 export function headers() {
   return { "Cache-Control": "no-store" };
@@ -14,15 +17,17 @@ export function headers() {
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const cursor = new URL(request.url).searchParams.get("antes");
-  return { ...await listPublicPortfolios(env, 24, cursor), paginated: Boolean(cursor) };
+  const { validCursor, ...result } = await listPublicPortfolios(env, 24, cursor);
+  return { ...result, paginated: Boolean(cursor), cursor: validCursor ? cursor : null };
 }
 
 export default function PortfolioList({ loaderData }: Route.ComponentProps) {
-  const { items, nextCursor, paginated } = loaderData;
+  const { items, nextCursor, paginated, cursor } = loaderData;
+  const path = cursor ? `/portafolios?antes=${encodeURIComponent(cursor)}` : "/portafolios";
   return (
     <div className="talent-public">
-      <title>Portafolios | ElFrontend Talento</title>
-      <meta name="description" content="Explora portafolios públicos de profesionales cubanos." />
+      <PageSeo path={path} title="Portafolios de profesionales cubanos | Talento Cubano"
+        description="Explora portafolios de profesionales cubanos en diseño y tecnología. Conoce sus proyectos, habilidades y contribuciones." />
       <section className="shell public-section">
         <PageTrail title="Portafolios" />
         <header className="public-page-header">

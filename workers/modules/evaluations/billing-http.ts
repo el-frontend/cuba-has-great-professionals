@@ -41,7 +41,7 @@ function view(audience: Audience) {
 function change(audience: Audience, action: Action) {
   return async (c: BillingContext) => {
     if (!isTrustedAuthOrigin(c.env, c.req.raw)) {
-      throw new EvaluationError(403, "forbidden", "Haz el cambio desde ElFrontend Talento.");
+      throw new EvaluationError(403, "forbidden", "Haz el cambio desde Talento Cubano.");
     }
     const access = await billingAccess(c, audience);
     const key = requireCommandKey(c.req.header("Idempotency-Key"));

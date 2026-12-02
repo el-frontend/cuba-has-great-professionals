@@ -25,7 +25,7 @@ export function EmployerSection({ title, children, intro, actions, organization,
   const area = isAdminLocation(pathname) ? "admin" : pathname.startsWith("/perfil") ? "account" : "company";
   const content = (
     <section className="talento-ui employer shell">
-      <title>{`${detail ?? title} | ElFrontend Talento`}</title>
+      <title>{`${detail ?? title} | Talento Cubano`}</title>
       {detail && parent
         ? <PageTrail title={detail} parent={parent} />
         : <PageTrail title={title} detail={detail} />}

@@ -2,10 +2,13 @@ import { PageTrail } from "../../components/editorial/navigation";
 import { data } from "react-router";
 import { readPublicPortfolio } from "../../../workers/modules/profiles/public-portfolios";
 import { Card } from "../../components/ui/card";
+import { PageSeo, portfolioPath } from "../../seo";
 import { cloudflareContext } from "../../worker-context.server";
 import type { Route } from "./+types/detail";
 import { PortfolioSkills } from "./ui";
 import "./public.css";
+
+export const handle = { indexable: true };
 
 const noCache = { "Cache-Control": "no-store" };
 export function headers() { return noCache; }
@@ -22,7 +25,7 @@ export default function PortfolioDetail({ loaderData: profile }: Route.Component
   if (!profile) {
     return (
       <div className="talent-public">
-        <title>Portafolio no disponible | ElFrontend Talento</title>
+        <title>Portafolio no disponible | Talento Cubano</title>
         <section className="shell public-section">
           <PageTrail title="Portafolio no disponible" />
           <header className="public-page-header">
@@ -34,7 +37,8 @@ export default function PortfolioDetail({ loaderData: profile }: Route.Component
   }
   return (
     <div className="talent-public">
-      <title>{`${profile.displayName} | Portafolios de ElFrontend Talento`}</title>
+      <PageSeo path={portfolioPath(profile.id)} title={`${profile.displayName} | Portafolios de Talento Cubano`}
+        description={`Conoce el portafolio de ${profile.displayName} (${profile.primaryRole}), con sus proyectos y habilidades en Talento Cubano.`} />
       <article className="shell public-section public-profile">
         <PageTrail title={profile.displayName} />
         <header className="public-profile-header">

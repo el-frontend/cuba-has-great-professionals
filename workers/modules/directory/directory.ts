@@ -113,6 +113,12 @@ const publishedRevisions = `
   WHERE c.status = 'published'
 `;
 
+export async function listPublishedCompanySlugs(env: Env, limit: number) {
+  const { results } = await env.DB.prepare(`SELECT c.slug ${publishedRevisions} ORDER BY c.slug LIMIT ?`)
+    .bind(limit).all<{ slug: string }>();
+  return results.map(({ slug }) => slug);
+}
+
 export async function listPublishedCompanies(
   env: Env, filters: DirectoryFilters, now: Date,
 ): Promise<{ items: PublishedCompany[]; nextCursor: string | null }> {

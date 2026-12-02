@@ -1,12 +1,57 @@
 import { expect, test } from "@playwright/test";
-import { loginAs } from "./fixtures";
+import { fixtureOrigin, loginAs } from "./fixtures";
 
-test("sirve la portada de ElFrontend en el HTML inicial", async ({ request }) => {
+test("sirve la portada de Talento Cubano en el HTML inicial", async ({ request }) => {
   const response = await request.get("/");
 
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/html");
-  expect(await response.text()).toContain("<title>ElFrontend Talento</title>");
+  const html = await response.text();
+  expect(html).toContain("<title>Trabajo remoto desde Cuba | Talento Cubano</title>");
+  expect(html).toContain("Cómo encontrar empleo desde Cuba");
+  const directory = await request.get("/empresas");
+  expect(await directory.text()).toContain("<h1>Empresas que contratan cubanos</h1>");
+});
+
+test("publica el sitemap y metadatos SEO en el HTML inicial", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain(`Sitemap: ${fixtureOrigin}/sitemap.xml`);
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(sitemap.headers()["content-type"]).toContain("application/xml");
+  const xml = await sitemap.text();
+  const descriptions = new Set<string>();
+  for (const path of ["/", "/portafolios", "/empresas", "/aportar"]) {
+    const url = `${fixtureOrigin}${path}`;
+    expect(xml).toContain(`<loc>${url}</loc>`);
+    const response = await request.get(`${path}?utm_source=prueba`);
+    const head = (await response.text()).split("</head>")[0];
+    expect(response.headers()["x-robots-tag"]).toBeUndefined();
+    expect(head).toContain(`<link rel="canonical" href="${url}"`);
+    expect(head).toContain(`<meta property="og:url" content="${url}"`);
+    const description = head.match(/<meta name="description" content="([^"]+)"/);
+    expect(description).not.toBeNull();
+    descriptions.add(description![1]);
+  }
+  expect(descriptions.size).toBe(4);
+
+  const login = await request.get("/cuenta");
+  expect(login.headers()["x-robots-tag"]).toBe("noindex");
+  expect(xml).not.toContain(`${fixtureOrigin}/cuenta`);
+  const missing = await request.get("/portafolios/inexistente");
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()["x-robots-tag"]).toBe("noindex");
+});
+
+test("permite rastrear las páginas del directorio y excluye las combinaciones de filtros", async ({ request }) => {
+  const paginated = await request.get("/empresas?cursor=primera-ficha&utm_source=prueba");
+  expect(await paginated.text()).toContain(`<link rel="canonical" href="${fixtureOrigin}/empresas?cursor=primera-ficha"`);
+  const filtered = await request.get("/empresas?countryCode=ES");
+  const head = (await filtered.text()).split("</head>")[0];
+  expect(head).toContain('<meta name="robots" content="noindex"');
+  expect(head).not.toContain('rel="canonical"');
 });
 
 test("conserva las cabeceras HTML en HEAD", async ({ request }) => {
@@ -23,7 +68,7 @@ test("las vistas públicas comparten los márgenes del encabezado", async ({ pag
     for (const path of ["/", "/portafolios", "/empresas", "/aportar", "/cuenta", "/evaluaciones/invitacion/caso-inexistente", "/ruta-inexistente"]) {
       await test.step(`${path} a ${width}px`, async () => {
         await page.goto(path);
-        const brand = await page.getByRole("link", { name: "ElFrontend Talento, inicio" }).boundingBox();
+        const brand = await page.getByRole("link", { name: "Talento Cubano, inicio" }).boundingBox();
         const heading = await page.locator("main h1").boundingBox();
         const footer = await page.getByRole("contentinfo").boundingBox();
         expect(Math.abs(heading!.x - brand!.x)).toBeLessThan(1);
@@ -56,7 +101,7 @@ test("las vistas con menú aprovechan todo el ancho disponible", async ({ page }
 
 test("publica el icono del encabezado y los recursos del manifiesto", async ({ page, request }) => {
   await page.goto("/empresas");
-  const brand = page.getByRole("link", { name: "ElFrontend Talento, inicio" });
+  const brand = page.getByRole("link", { name: "Talento Cubano, inicio" });
   const logo = brand.locator("img");
   await expect(logo).toHaveAttribute("src", "/favicon.svg");
   await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/favicon.svg");
@@ -69,6 +114,7 @@ test("publica el icono del encabezado y los recursos del manifiesto", async ({ p
   expect(response.headers()["content-type"]).toContain("application/manifest+json");
   const manifest = await response.json();
   expect(manifest).toMatchObject({
+    name: "Talento Cubano",
     id: "/", start_url: "/", scope: "/",
     theme_color: await page.locator('meta[name="theme-color"]').getAttribute("content"),
     icons: expect.arrayContaining([
@@ -101,7 +147,7 @@ test("el pie baja al fondo y deja crecer el contenido de las páginas largas", a
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/portafolios");
   const footer = page.getByRole("contentinfo");
-  const credit = footer.getByText("Una iniciativa de ElFrontend");
+  const credit = footer.getByText("Talento Cubano", { exact: true });
   const dedication = footer.getByText(/Hecho con amor .*para la comunidad cubana/);
   const measure = () => footer.evaluate((element) => {
     const box = element.getBoundingClientRect();

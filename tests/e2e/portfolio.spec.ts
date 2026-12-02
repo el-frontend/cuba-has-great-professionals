@@ -38,6 +38,9 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
     const hidden = await page.request.get(detail);
     expect(hidden.status()).toBe(404);
     expect(hidden.headers()["cache-control"]).toContain("no-store");
+    const sitemap = async () => (await page.request.get("/sitemap.xml")).text();
+    const sitemapEntry = `<loc>${fixtureOrigin}${detail}</loc>`;
+    expect(await sitemap()).not.toContain(sitemapEntry);
 
     const editor = await owner.newPage();
     await editor.goto("/perfil/portafolio");
@@ -79,13 +82,16 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
     }
 
     await page.goto("/");
-    const activity = page.getByRole("region", { name: "Actividad de ElFrontend Talento" });
+    const activity = page.getByRole("region", { name: "Actividad de Talento Cubano" });
     await expect(activity.getByText("Perfiles públicos", { exact: true }).locator("..")).toContainText("1");
     for (const label of ["Empresas verificadas", "Entrevistas realizadas", "Contrataciones registradas"]) {
       await expect(activity.getByText(label, { exact: true })).toBeVisible();
     }
     await page.getByRole("link", { name: "Luz Sierra" }).click();
     await expect(page.getByRole("heading", { name: "Luz Sierra" })).toBeVisible();
+    await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute("href", `${fixtureOrigin}${detail}`);
+    await expect(page.locator('head meta[name="description"]')).toHaveAttribute("content", /Luz Sierra.*Desarrolladora frontend/);
+    expect(await sitemap()).toContain(sitemapEntry);
     await expect(page.getByRole("link", { name: "Atlas abierto" })).toBeVisible();
     await expect(page.getByText("6000 EUR")).toHaveCount(0);
     await expect(page.getByText("portafolio@example.test")).toHaveCount(0);
@@ -100,6 +106,7 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
     await editor.goto("/perfil/portafolio");
     await expect(editor.getByRole("link", { name: "Ver mi portafolio público" })).toHaveCount(0);
     await expect.poll(async () => (await page.request.get(detail)).status()).toBe(404);
+    expect(await sitemap()).not.toContain(sitemapEntry);
   } finally {
     await owner.close();
   }

@@ -87,7 +87,7 @@ test("la empresa encuentra un portafolio y el profesional responde y cierra el c
   const profile = page.getByRole("dialog", { name: "Ana Lago" });
   await expect(profile).toBeVisible();
   await expect(profile.getByRole("link", { name: "Biblioteca Faro" })).toBeVisible();
-  await expect(profile.getByText("Revisado por ElFrontend", { exact: true })).toBeVisible();
+  await expect(profile.getByText("Revisado por Talento Cubano", { exact: true })).toBeVisible();
   await expect(profile.getByRole("link", { name: "Descargar CV (PDF)" })).toHaveAttribute("href", cvPath);
   const download = await page.request.get(cvPath);
   expect(download.status()).toBe(200);

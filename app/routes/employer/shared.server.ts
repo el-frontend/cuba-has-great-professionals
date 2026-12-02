@@ -22,7 +22,7 @@ export async function employerSession(args: RequestArgs, signInPath = "/cuenta")
 
 export async function employerForm(args: ActionFunctionArgs) {
   if (args.request.method !== "POST" || !isTrustedAuthOrigin(args.context.get(cloudflareContext).env, args.request)) {
-    throw data({ message: "Haz esta solicitud desde ElFrontend Talento." }, { status: 403, headers: privateHeaders });
+    throw data({ message: "Haz esta solicitud desde Talento Cubano." }, { status: 403, headers: privateHeaders });
   }
   const form = await readDirectoryForm(args.request);
   if (!form) throw data({ message: "Revisa los datos e inténtalo de nuevo." }, { status: 400, headers: privateHeaders });

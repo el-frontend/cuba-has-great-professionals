@@ -134,13 +134,18 @@ test("permite revisar un aporte y publicar o archivar su ficha", async ({ page, 
   const publicPage = await request.get(publicPath!);
   expect(publicPage.status()).toBe(200);
   const publicHtml = await publicPage.text();
+  expect(publicHtml).toContain(`<link rel="canonical" href="${fixtureOrigin}${publicPath}"`);
+  expect(publicHtml).toContain('<meta name="description" content="Firma de moderación');
   expect(publicHtml).not.toContain("referencia-confidencial");
   expect(publicHtml).toContain("Disponibilidad confirmada por el equipo editorial.");
+  const sitemapEntry = `<loc>${fixtureOrigin}${publicPath}</loc>`;
+  expect(await (await request.get("/sitemap.xml")).text()).toContain(sitemapEntry);
 
   await page.getByLabel("Motivo del retiro").fill("La referencia dejó de estar vigente");
   await page.getByRole("button", { name: "Archivar ficha" }).click();
   await expect(page.getByRole("status")).toHaveText("Archivaste la ficha.");
   expect((await request.get(publicPath!)).status()).toBe(404);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(sitemapEntry);
 });
 
 test("separa los cambios de un aporte que el servidor ya recibió", async ({ page, request }) => {

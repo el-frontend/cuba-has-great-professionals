@@ -95,7 +95,7 @@ export function ContactWorkspace({ organization, threads, selected, toContact, v
                 <details className="contact-report">
                   <summary>Reportar conversación</summary>
                   <Form method="post" action={action} className="employer-form" aria-label="Reportar conversación">
-                    <TextAreaField label="Motivo del reporte" name="reason" description="ElFrontend revisará la conversación. Si sigue abierta, se cerrará al enviar el reporte." maxLength={1000} required />
+                    <TextAreaField label="Motivo del reporte" name="reason" description="Talento Cubano revisará la conversación. Si sigue abierta, se cerrará al enviar el reporte." maxLength={1000} required />
                     <SubmitButton variant="secondary" name="intent" value="report">Enviar reporte</SubmitButton>
                   </Form>
                 </details>

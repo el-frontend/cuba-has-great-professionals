@@ -94,7 +94,7 @@ function Privacy({ data, run, pending }: { data: PrivateCase; run: Run; pending:
         <form className="ev-form" aria-label="Solicitar eliminación" onSubmit={(event) => submit("deletion", event)}>
           <FormSelect label="Qué quieres eliminar" name="scope" initialValue="materials"
             options={[{ value: "materials", label: "Materiales que compartí" }, { value: "case", label: "Mis datos en toda la evaluación" }]} />
-          <p>Si ElFrontend aprueba la eliminación de todos tus datos del caso, se retirarán el informe y tu acceso a la evaluación.</p>
+          <p>Si Talento Cubano aprueba la eliminación de todos tus datos del caso, se retirarán el informe y tu acceso a la evaluación.</p>
           <TextAreaField label="Motivo de la solicitud" name="reason" required maxLength={2000} />
           <Actions><Button type="submit" variant="secondary" disabled={pending}>Solicitar eliminación</Button></Actions>
         </form>
@@ -202,7 +202,7 @@ export default function Candidate({ loaderData }: Route.ComponentProps) {
     {result && <Notice tone="success">{result}</Notice>}
     <ErrorNotice message={error} />
     {open && item.participation === "invited" && <Panel title="Decide si quieres participar">
-      <p>{item.companyName} pidió a ElFrontend que revise tu experiencia y converse contigo para esta vacante.</p>
+      <p>{item.companyName} pidió a Talento Cubano que revise tu experiencia y converse contigo para esta vacante.</p>
       {item.vacancy.responsibilities && <p>{item.vacancy.responsibilities}</p>}
       <dl className="ev-details">
         <div><dt>Para qué se usa</dt><dd>Evaluar el encaje de tu experiencia con esta vacante.</dd></div>
@@ -212,7 +212,7 @@ export default function Candidate({ loaderData }: Route.ComponentProps) {
         <Button variant="secondary" disabled={pending} onClick={() => void run("respuesta", { response: "decline" })}>Rechazar invitación</Button></Actions>
     </Panel>}
     {open && item.participation === "expired" && <Panel title="La invitación venció">
-      <p>ElFrontend puede reenviar el acceso para esta vacante.</p>
+      <p>Talento Cubano puede reenviar el acceso para esta vacante.</p>
     </Panel>}
     {item.caseStatus === "cancelled" && <Panel title="Evaluación cancelada"><p>Este caso está cerrado.</p></Panel>}
     {item.participation === "withdrawn" && <Notice>La evaluación se detuvo y el acceso del evaluador a tus materiales quedó revocado.</Notice>}

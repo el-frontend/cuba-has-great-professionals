@@ -2,6 +2,8 @@ import { index, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
   index("routes/inicio.tsx"),
+  route("robots.txt", "routes/robots.ts"),
+  route("sitemap.xml", "routes/sitemap.ts"),
   route("portafolios", "routes/portfolios/list.tsx"),
   route("portafolios/:profileId", "routes/portfolios/detail.tsx"),
   route("cuenta/:vista?", "routes/cuenta.tsx"),

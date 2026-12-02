@@ -85,7 +85,7 @@ it("conserva un hilo, un mensaje y un aviso mínimo al reintentar el mismo prime
   expect(messages).toMatchObject([{ body: input.body, author: "company" }]);
   expect(await messageMail(messages[0].id)).toMatchObject({
     to: [actor.email],
-    text: `Inicia sesión en ElFrontend Talento para leer el mensaje.\n\n${env.APP_ORIGIN}/perfil/contactos/${first.id}`,
+    text: `Inicia sesión en Talento Cubano para leer el mensaje.\n\n${env.APP_ORIGIN}/perfil/contactos/${first.id}`,
   });
   const count = await env.DB.prepare("SELECT count(*) AS total FROM mail_outbox WHERE event_key LIKE 'contact-message:%'").first("total");
   expect(count).toBe(1);
@@ -196,7 +196,7 @@ it("reintenta una respuesta y avisa al dueño verificado sin incluir el texto co
   expect(messages[1]).toMatchObject({ id: reply.id, author: "professional", body: input.body });
   expect(await messageMail(reply.id)).toMatchObject({
     to: [owner.email],
-    text: `Inicia sesión en ElFrontend Talento para leer el mensaje.\n\n${env.APP_ORIGIN}/organizaciones/${org.id}/contactos/${thread.id}`,
+    text: `Inicia sesión en Talento Cubano para leer el mensaje.\n\n${env.APP_ORIGIN}/organizaciones/${org.id}/contactos/${thread.id}`,
   });
 });
 

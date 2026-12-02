@@ -43,7 +43,7 @@ evaluationCaseRoutes.onError(evaluationProblem);
 evaluationCaseRoutes.post(companyPath, jsonLimit, async (c) => {
   const request = c.req.raw;
   if (!isTrustedAuthOrigin(c.env, request)) {
-    return problem(403, "forbidden", "Haz el cambio desde ElFrontend Talento.");
+    return problem(403, "forbidden", "Haz el cambio desde Talento Cubano.");
   }
   const actor = await requireActor(c.env, request);
   const key = requireCommandKey(c.req.header("Idempotency-Key"));
@@ -83,7 +83,7 @@ evaluationCaseRoutes.get(`${operatorPath}/:caseId`, async (c) => {
 evaluationCaseRoutes.post(`${operatorPath}/:caseId/reclamar`, jsonLimit, async (c) => {
   const request = c.req.raw;
   if (!isTrustedAuthOrigin(c.env, request)) {
-    return problem(403, "forbidden", "Haz el cambio desde ElFrontend Talento.");
+    return problem(403, "forbidden", "Haz el cambio desde Talento Cubano.");
   }
   const actor = await requireActor(c.env, request);
   const key = requireCommandKey(c.req.header("Idempotency-Key"));

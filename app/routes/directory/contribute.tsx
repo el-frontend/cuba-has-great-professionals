@@ -5,11 +5,14 @@ import { isTrustedAuthOrigin } from "../../../workers/auth/auth";
 import { submitAnonymousContribution } from "../../../workers/modules/directory/contributions";
 import { DirectoryError } from "../../../workers/modules/directory/directory";
 import { Button, Card, SelectField } from "../../components/ui";
+import { PageSeo } from "../../seo";
 import { cloudflareContext } from "../../worker-context.server";
 import { readDirectoryForm } from "./forms.server";
 import type { Route } from "./+types/contribute";
 import { directoryFormHeaders, modalityLabels } from "./shared";
 import "./directory.css";
+
+export const handle = { indexable: true };
 
 const draftKey = "talento:directory-contribution";
 const genericError = "No pudimos enviar tu aporte. Vuelve a intentarlo.";
@@ -39,7 +42,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   const { env } = context.get(cloudflareContext);
   const failure = (message: string, status: number, draft?: Draft, conflict = false) =>
     data({ message, draft, conflict }, { status, headers: directoryFormHeaders });
-  if (!isTrustedAuthOrigin(env, request)) return failure("Envía el aporte desde ElFrontend Talento.", 403);
+  if (!isTrustedAuthOrigin(env, request)) return failure("Envía el aporte desde Talento Cubano.", 403);
   const form = await readDirectoryForm(request);
   if (!form) return failure("Revisa los datos e inténtalo de nuevo.", 400);
   const draft = formDraft(form);
@@ -134,12 +137,14 @@ export default function DirectoryContribution({ loaderData, actionData }: Route.
 
   return (
     <section className="shell directory directory-contribution">
-      <title>Aportar una referencia | ElFrontend Talento</title>
+      <PageSeo path="/aportar" title="Aportar una referencia | Talento Cubano"
+        description="Comparte una referencia de una empresa que contrata en remoto desde Cuba o patrocina visas. El equipo de Talento Cubano revisará tu aporte."
+        noindex={loaderData.received} />
       <PageTrail title="Aportar una referencia" />
       <header className="directory-heading">
         <div>
           <h1>Aportar una referencia</h1>
-          <p>Comparte una referencia de contratación para que ElFrontend la revise.</p>
+          <p>Comparte una referencia de contratación para que Talento Cubano la revise.</p>
         </div>
       </header>
       {received ? (

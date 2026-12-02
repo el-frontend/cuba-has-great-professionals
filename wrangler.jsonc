@@ -13,7 +13,7 @@
   },
   "vars": {
     "APP_ORIGIN": "http://127.0.0.1:5173",
-    "EMAIL_FROM": "ElFrontend Talento <talento@example.test>"
+    "EMAIL_FROM": "Talento Cubano <talento@example.test>"
   },
   "secrets": {
     "required": [
@@ -42,7 +42,7 @@
       "triggers": { "crons": ["* * * * *"] },
       "vars": {
         "APP_ORIGIN": "https://talento.elfrontend.com",
-        "EMAIL_FROM": "Talento <notificaciones@elfrontend.com>"
+        "EMAIL_FROM": "Talento Cubano <notificaciones@elfrontend.com>"
       },
       "secrets": {
         "required": [
@@ -70,7 +70,7 @@
       "secrets": { "required": [] },
       "vars": {
         "APP_ORIGIN": "http://127.0.0.1:4173",
-        "EMAIL_FROM": "ElFrontend Talento <talento@example.test>",
+        "EMAIL_FROM": "Talento Cubano <talento@example.test>",
         "BETTER_AUTH_SECRET": "test-fixture-for-elfrontend-talento-only",
         "GOOGLE_CLIENT_ID": "test-google-client",
         "GOOGLE_CLIENT_SECRET": "test-google-secret",

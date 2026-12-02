@@ -241,7 +241,7 @@ function MaterialList({ item, materials }: { item: BusinessCase; materials: Mate
 }
 
 export default function OperationsEvaluation({ loaderData, actionData }: Route.ComponentProps) {
-  if (loaderData.mode === "list") return <EvaluationFrame title="Evaluaciones de ElFrontend" single>
+  if (loaderData.mode === "list") return <EvaluationFrame title="Evaluaciones de Talento Cubano" single>
     <Panel title="Cola de evaluaciones"><CaseList base={base} items={loaderData.items} /></Panel>
   </EvaluationFrame>;
   if (loaderData.mode === "queue") return <EvaluationFrame title="Solicitud por asignar" single>

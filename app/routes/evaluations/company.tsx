@@ -145,7 +145,7 @@ export default function CompanyEvaluation({ loaderData, actionData }: Route.Comp
     </Panel>
   </EvaluationFrame>;
   if (mode === "new") return <EvaluationFrame title="Nueva evaluación"
-    subtitle="Pide a ElFrontend una entrevista y una recomendación para una vacante." organization={organization} single>
+    subtitle="Pide a Talento Cubano una entrevista y una recomendación para una vacante." organization={organization} single>
     <ErrorNotice message={actionData?.message} />
     <Panel title="Datos de la solicitud">
       {loaderData.vacancies.length === 0 ? <EmptyState title="Hace falta una vacante activa"
@@ -175,7 +175,7 @@ export default function CompanyEvaluation({ loaderData, actionData }: Route.Comp
         </DecisionForm>}
       </Panel>
     </> : item.caseStatus === "delivered" ? <Panel title="Informe de evaluación"><Notice>El informe ya no está disponible.</Notice></Panel> : <>
-      <Panel title="Propuesta de ElFrontend" aside={billing.offer && <Badge tone={billing.offer.approvedAt ? "success" : "neutral"}>
+      <Panel title="Propuesta de Talento Cubano" aside={billing.offer && <Badge tone={billing.offer.approvedAt ? "success" : "neutral"}>
         Versión {billing.offer.version}{billing.offer.approvedAt && " aprobada"}</Badge>}>
         <Proposal billing={billing} />
         {canApprove && billing.offer && !billing.offer.approvedAt && (owner
@@ -190,10 +190,10 @@ export default function CompanyEvaluation({ loaderData, actionData }: Route.Comp
     {(billing.payment || billing.offer?.approvedAt) && <Panel title="Factura y pago">
       <p>{billing.payment?.status === "paid" ? "Pago registrado."
         : billing.payment?.status === "refund_pending" ? "La revisión de la devolución está pendiente."
-        : billing.payment?.status === "refunded" ? "ElFrontend registró la devolución."
-        : billing.payment?.status === "retained" ? "ElFrontend registró la resolución del pago."
+        : billing.payment?.status === "refunded" ? "Talento Cubano registró la devolución."
+        : billing.payment?.status === "retained" ? "Talento Cubano registró la resolución del pago."
         : billing.payment?.status === "cancelled" ? "La solicitud de pago está cancelada."
-        : billing.payment ? "ElFrontend gestiona el cobro mediante factura. El pago se confirma en esta evaluación."
+        : billing.payment ? "Talento Cubano gestiona el cobro mediante factura. El pago se confirma en esta evaluación."
         : "Podrás recibir la factura cuando la persona confirme su participación."}</p>
       {billing.payment?.invoiceReference && <p>Referencia de factura {billing.payment.invoiceReference}</p>}
       {billing.payment?.resolutionReason && <p>{billing.payment.resolutionReason}</p>}

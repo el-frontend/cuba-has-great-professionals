@@ -24,18 +24,18 @@ function renderMail(message: MailMessage) {
       return renderAccountMail(message.template, url);
     case "organization-invite":
       return {
-        subject: "Te invitaron a una empresa en ElFrontend Talento",
-        text: `Abre este enlace para aceptar la invitación desde tu cuenta de ElFrontend Talento.\n\n${url}`,
+        subject: "Te invitaron a una empresa en Talento Cubano",
+        text: `Abre este enlace para aceptar la invitación desde tu cuenta de Talento Cubano.\n\n${url}`,
       };
     case "contact-message":
       return {
-        subject: "Tienes un mensaje en ElFrontend Talento",
-        text: `Inicia sesión en ElFrontend Talento para leer el mensaje.\n\n${url}`,
+        subject: "Tienes un mensaje en Talento Cubano",
+        text: `Inicia sesión en Talento Cubano para leer el mensaje.\n\n${url}`,
       };
     case "evaluation-invite": {
       const { companyName, jobTitle, purpose } = message.data;
       return {
-        subject: "Te invitaron a una evaluación en ElFrontend Talento",
+        subject: "Te invitaron a una evaluación en Talento Cubano",
         text: `${companyName} solicitó una evaluación para ${jobTitle}.
 ${purpose}
 
@@ -46,7 +46,7 @@ ${url}`,
     }
     case "evaluation-reaccess":
       return {
-        subject: "Enlace de acceso a tu evaluación en ElFrontend Talento",
+        subject: "Enlace de acceso a tu evaluación en Talento Cubano",
         text: `Abre este enlace para volver a tu evaluación.
 
 ${url}`,
@@ -54,7 +54,7 @@ ${url}`,
     case "evaluation-update":
       return {
         subject: "Hay una actualización en tu evaluación",
-        text: `Abre ElFrontend Talento para revisar el estado de la evaluación.
+        text: `Abre Talento Cubano para revisar el estado de la evaluación.
 
 ${url}`,
       };

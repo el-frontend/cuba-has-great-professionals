@@ -1,6 +1,6 @@
-# ElFrontend Talento
+# Talento Cubano
 
-ElFrontend Talento conecta a profesionales cubanos con empresas que buscan talento. Puedes explorar portafolios, consultar referencias de empresas que contratan en remoto desde Cuba o patrocinan visas y aportar nuevas referencias. [Visita ElFrontend Talento](https://talento.elfrontend.com/)
+Talento Cubano conecta a profesionales cubanos con empresas que buscan talento. Puedes explorar portafolios, consultar referencias de empresas que contratan en remoto desde Cuba o patrocinan visas y aportar nuevas referencias. [Visita Talento Cubano](https://talento.elfrontend.com/)
 
 - **Profesionales** pueden crear un perfil, enviar su portafolio a revisión y decidir si comparten su CV con empresas verificadas. [Mi cuenta](https://talento.elfrontend.com/cuenta)
 - **Empresas verificadas** pueden gestionar vacantes, buscar perfiles visibles, contactar a profesionales y solicitar evaluaciones.

@@ -147,6 +147,13 @@
   color: var(--muted);
 }
 
+.landing-job-guide ol {
+  display: grid;
+  gap: .75rem;
+  max-inline-size: 68ch;
+  padding-inline-start: 1.5rem;
+}
+
 @media (min-width: 42rem) {
   .landing-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

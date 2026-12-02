@@ -2,10 +2,13 @@ import { PageTrail } from "../../components/editorial/navigation";
 import { data } from "react-router";
 import { Card } from "../../components/ui/card";
 import { readPublishedCompanyBySlug } from "../../../workers/modules/directory/directory";
+import { companyPath, PageSeo } from "../../seo";
 import { cloudflareContext } from "../../worker-context.server";
 import type { Route } from "./+types/company";
 import { countryName, directoryDate, modalityLabels } from "./shared";
 import "./directory.css";
+
+export const handle = { indexable: true };
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 
@@ -17,9 +20,12 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 }
 
 export default function DirectoryCompany({ loaderData: company }: Route.ComponentProps) {
+  const modalities = company.modalities.map(({ kind }) => kind === "remote_cuba"
+    ? "trabajo remoto desde Cuba" : "patrocinio de visa").join(" y ");
   return (
     <article className="shell directory">
-      <title>{`${company.name} | ElFrontend Talento`}</title>
+      <PageSeo path={companyPath(company.slug)} title={`${company.name} | Directorio de Talento Cubano`}
+        description={`${company.name}, del sector ${company.sector} en ${countryName(company.countryCode)}. Consulta ${modalities ? `las referencias de ${modalities}` : "su ficha"} en Talento Cubano.`} />
       <PageTrail title={company.name} />
       <header className="directory-heading">
         <div>

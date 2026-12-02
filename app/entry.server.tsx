@@ -19,6 +19,11 @@ export default async function handleRequest(
   context: EntryContext,
 ) {
   headers.set("Content-Type", "text/html; charset=utf-8");
+  const page = context.staticHandlerContext.matches.at(-1);
+  const handle = page && context.routeModules[page.route.id]?.handle;
+  if (status >= 400 || (handle as { indexable?: boolean } | undefined)?.indexable !== true) {
+    headers.set("X-Robots-Tag", "noindex");
+  }
   if (request.method === "HEAD") {
     return new Response(null, { status, headers });
   }
@@ -42,5 +47,6 @@ export default async function handleRequest(
     await body.allReady;
   }
 
+  if (status >= 400) headers.set("X-Robots-Tag", "noindex");
   return new Response(body, { status, headers });
 }

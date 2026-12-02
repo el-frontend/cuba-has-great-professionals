@@ -15,6 +15,12 @@ const selection = "SELECT p.profile_id AS id, p.snapshot_json, p.published_at AS
 const cursorSchema = z.tuple([z.iso.datetime(), z.uuid()]);
 const publicId = z.uuid();
 
+export async function listPublicPortfolioIds(env: Env, limit: number) {
+  const { results } = await env.DB.prepare(`SELECT p.profile_id AS id ${publicProfiles} ORDER BY p.profile_id LIMIT ?`)
+    .bind(limit).all<{ id: string }>();
+  return results.map(({ id }) => id);
+}
+
 export async function listPublicPortfolios(env: Env, limit: number, cursor?: string | null) {
   const before = cursorSchema.safeParse(cursor?.split("~"));
   const params = before.success ? before.data : null;
@@ -35,6 +41,7 @@ export async function listPublicPortfolios(env: Env, limit: number, cursor?: str
   const last = items.at(-1);
   return {
     items,
+    validCursor: before.success,
     nextCursor: last && results.length > limit ? `${last.publishedAt}~${last.id}` : null,
   };
 }

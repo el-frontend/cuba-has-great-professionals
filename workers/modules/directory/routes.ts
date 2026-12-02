@@ -57,7 +57,7 @@ directoryRoutes.get("/directory/:slug/careers", async (c) => {
 });
 
 directoryRoutes.post("/directory/contributions", jsonLimit, async (c) => {
-  if (!isTrustedAuthOrigin(c.env, c.req.raw)) return problem(403, "forbidden", "Envía el aporte desde ElFrontend Talento.");
+  if (!isTrustedAuthOrigin(c.env, c.req.raw)) return problem(403, "forbidden", "Envía el aporte desde Talento Cubano.");
   try {
     const input = await c.req.json().catch(() => null);
     const result = await submitAnonymousContribution(c.env, input, c.req.raw.headers);
@@ -69,7 +69,7 @@ directoryRoutes.post("/directory/contributions", jsonLimit, async (c) => {
 
 directoryRoutes.use("/admin/directory/*", async (c, next) => {
   if (c.req.method !== "GET" && !isTrustedAuthOrigin(c.env, c.req.raw)) {
-    return problem(403, "forbidden", "Haz el cambio desde ElFrontend Talento.");
+    return problem(403, "forbidden", "Haz el cambio desde Talento Cubano.");
   }
   c.header("Cache-Control", noStore["Cache-Control"]);
   await next();

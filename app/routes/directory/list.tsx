@@ -2,10 +2,13 @@ import { PageTrail } from "../../components/editorial/navigation";
 import { data, Link } from "react-router";
 import { DirectoryError, directoryFilterOptions, directoryFilters, listPublishedCompanies, type DirectoryFilters } from "../../../workers/modules/directory/directory";
 import { Button, ButtonLink, Card, FormSelect } from "../../components/ui";
+import { PageSeo } from "../../seo";
 import { cloudflareContext } from "../../worker-context.server";
 import type { Route } from "./+types/list";
 import { countryName, modalityLabels } from "./shared";
 import "./directory.css";
+
+export const handle = { indexable: true };
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 
@@ -34,14 +37,17 @@ export default function DirectoryList({ loaderData }: Route.ComponentProps) {
   const countries = [...new Set([...options.countries, ...(filters.countryCode ? [filters.countryCode] : [])])];
   const sectors = [...new Set([...options.sectors, ...(filters.sector ? [filters.sector] : [])])];
   const hasFilters = Boolean(filters.countryCode || filters.sector || filters.kind);
+  const path = filters.cursor ? `/empresas?${new URLSearchParams({ cursor: filters.cursor })}` : "/empresas";
   return (
     <section className="shell directory">
-      <title>Directorio de empresas | ElFrontend Talento</title>
-        <PageTrail title="Directorio de empresas" />
+      <PageSeo path={path} title="Empresas que contratan cubanos | Talento Cubano"
+        description="Lista de empresas que contratan cubanos, con referencias de trabajo remoto desde Cuba o patrocinio de visa. Filtra por país, sector y modalidad."
+        noindex={hasFilters || filters.limit !== undefined || Boolean(message)} />
+      <PageTrail title="Directorio de empresas" />
       <header className="directory-heading">
         <div>
-          <h1>Directorio de empresas</h1>
-          <p>Consulta empresas con referencias de trabajo remoto desde Cuba o patrocinio de visa.</p>
+          <h1>Empresas que contratan cubanos</h1>
+          <p>Consulta la lista de empresas con referencias de trabajo remoto desde Cuba o patrocinio de visa. En cada ficha encontrarás la modalidad y la fecha de revisión.</p>
         </div>
         <ButtonLink to="/aportar">Aportar una referencia</ButtonLink>
       </header>

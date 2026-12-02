@@ -243,7 +243,7 @@ function ProfileDetails({ profile, criteria, orgId, cvAvailable }: {
               <li key={project.id}>
                 <a href={project.url} rel="noreferrer" target="_blank">{project.name}</a>
                 {profile.evidence.some((item) => item.field === `projects.${project.id}` && item.value === project.url)
-                  && <> <Badge tone="success">Revisado por ElFrontend</Badge></>}
+                  && <> <Badge tone="success">Revisado por Talento Cubano</Badge></>}
                 {project.contribution && <p>{project.contribution}</p>}
                 {project.outcome && <p>{project.outcome}</p>}
                 {project.technologies.length > 0 && <div className="te-tag-row">{[...new Set(project.technologies)].map((tag) => <Badge key={tag}>{tag}</Badge>)}</div>}
@@ -312,7 +312,7 @@ export default function TalentRoute({ loaderData, actionData }: Route.ComponentP
   return (
     <Workspace area="company" organization={organization}>
     <section className="talento-ui portfolio-app">
-      <title>Portafolios | ElFrontend Talento</title>
+      <title>Portafolios | Talento Cubano</title>
       <PageTrail title={saved ? "Perfiles guardados" : "Portafolios"}
         parent={saved ? { label: "Portafolios", to: base } : undefined} />
       <div className="portfolio-top">

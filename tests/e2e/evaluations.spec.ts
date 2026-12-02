@@ -276,7 +276,7 @@ test("el invitado recupera un envío, coordina la entrevista y la empresa recibe
 
   const strength = "Comprobó los resultados con consultas reproducibles";
   const privateFact = "Trabajó en el equipo de calidad de datos durante dos años";
-  const internalNotes = "Verificar en el seguimiento de ElFrontend";
+  const internalNotes = "Verificar en el seguimiento de Talento Cubano";
   for (const [index, criterion] of [requiredCriterion, customQuestion].entries()) {
     await expect(evaluator.getByRole("group", { name: criterion })).toBeVisible();
     await chooseOption(evaluator, `Resultado del criterio ${index + 1}`, "Cumple");

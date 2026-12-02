@@ -107,7 +107,7 @@ function text(form: FormData, name: string): string {
 }
 
 export async function submitAccount(env: Env, ctx: ExecutionContext, request: Request) {
-  if (!isTrustedAuthOrigin(env, request)) return failure("Esta solicitud debe hacerse desde ElFrontend Talento.", 403);
+  if (!isTrustedAuthOrigin(env, request)) return failure("Esta solicitud debe hacerse desde Talento Cubano.", 403);
 
   const form = await request.formData().catch(() => null);
   if (!form) return failure("Revisa los datos e inténtalo de nuevo.", 400);

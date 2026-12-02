@@ -153,7 +153,7 @@ it("concilia un pago concurrente y repite únicamente el recibo del mismo comand
   }, mailKey, bytes(mail[0].ciphertext));
   expect(JSON.parse(new TextDecoder().decode(plaintext))).toMatchObject({
     to: [fixture.owner.email],
-    text: `Abre ElFrontend Talento para revisar el estado de la evaluación.\n\n${env.APP_ORIGIN}/empresas/${fixture.organization.id}/evaluaciones/${fixture.caseId}`,
+    text: `Abre Talento Cubano para revisar el estado de la evaluación.\n\n${env.APP_ORIGIN}/empresas/${fixture.organization.id}/evaluaciones/${fixture.caseId}`,
   });
 });
 

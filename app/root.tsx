@@ -13,8 +13,14 @@ import type { Route } from "./+types/root";
 import { profileLogoutEvent, removeProfileDraft } from "./profile-draft-storage";
 import { PageTrail } from "./components/editorial/navigation";
 import { ButtonLink } from "./components/ui/button";
+import { cloudflareContext } from "./worker-context.server";
 import "./styles.css";
 import "./components/ui/theme.css";
+
+export function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  return { origin: new URL(env.APP_ORIGIN).origin };
+}
 
 export function Layout({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -50,9 +56,9 @@ export function Layout({ children }: { children: ReactNode }) {
         </a>
         <header className="site-header">
           <div className="shell header-inner">
-            <Link className="site-name" to="/" aria-label="ElFrontend Talento, inicio">
+            <Link className="site-name" to="/" aria-label="Talento Cubano, inicio">
               <img className="site-mark" src="/favicon.svg" width={34} height={34} alt="" />
-              <span>ElFrontend <strong>Talento</strong></span>
+              <span>Talento <strong>Cubano</strong></span>
             </Link>
             <nav aria-label="Navegación principal">
               <NavLink to="/portafolios">Portafolios</NavLink>
@@ -66,7 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <footer className="shell site-footer">
-          <p>Una iniciativa de ElFrontend</p>
+          <p>Talento Cubano</p>
           <p>Hecho con amor <span className="site-footer-heart" aria-hidden="true">♥</span> para la comunidad cubana</p>
         </footer>
         <ScrollRestoration />
@@ -87,7 +93,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <section className="shell error-page">
-      <title>{`${heading} | ElFrontend Talento`}</title>
+      <title>{`${heading} | Talento Cubano`}</title>
       <PageTrail title={heading} />
       <h1>{heading}</h1>
       <p>{status === 404 ? "Revisa la dirección o vuelve al inicio."
