@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
   Link,
@@ -8,14 +8,18 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { profileLogoutEvent, removeProfileDraft } from "./profile-draft-storage";
-import { PageTrail } from "./components/editorial/navigation";
-import { ButtonLink } from "./components/ui/button";
+import { Glyph, PageTrail } from "./components/editorial/navigation";
+import { Button, ButtonLink } from "./components/ui/button";
 import { cloudflareContext } from "./worker-context.server";
 import "./styles.css";
 import "./components/ui/theme.css";
+import "./public-redesign.css";
+
+const redesignedRoutes = new Set(["routes/inicio", "routes/portfolios/list", "routes/directory/list"]);
 
 export function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
@@ -23,6 +27,17 @@ export function loader({ context }: Route.LoaderArgs) {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
+  const publicRedesign = redesignedRoutes.has(useMatches().at(-1)?.id ?? "");
+  const navigation = useRef<HTMLElement>(null);
+  const closeMenu = () => navigation.current?.hidePopover?.();
+
+  useEffect(() => {
+    if (!publicRedesign) return;
+    const desktop = window.matchMedia("(min-width: 42rem)");
+    desktop.addEventListener("change", closeMenu);
+    return () => desktop.removeEventListener("change", closeMenu);
+  }, [publicRedesign]);
+
   useEffect(() => {
     function onStorage(event: StorageEvent) {
       if (event.key !== profileLogoutEvent || !event.newValue) return;
@@ -50,7 +65,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
+      <body data-public-redesign={publicRedesign || undefined}>
         <a className="skip-link" href="#contenido">
           Ir al contenido
         </a>
@@ -60,12 +75,25 @@ export function Layout({ children }: { children: ReactNode }) {
               <img className="site-mark" src="/favicon.svg" width={34} height={34} alt="" />
               <span>Talento <strong>Cubano</strong></span>
             </Link>
-            <nav aria-label="Navegación principal">
+            {publicRedesign ? <div className="public-header-actions">
+              <nav className="public-menu" id="public-menu" popover="auto" ref={navigation} aria-label="Navegación principal">
+                <ul>
+                  <li><NavLink to="/portafolios" onClick={closeMenu}>Portafolios</NavLink></li>
+                  <li><NavLink to="/empresas" onClick={closeMenu}>Empresas</NavLink></li>
+                  <li><NavLink to="/aportar" onClick={closeMenu}>Aportar</NavLink></li>
+                </ul>
+              </nav>
+              <ButtonLink className="site-account" to="/cuenta">Mi cuenta</ButtonLink>
+              <Button className="public-menu-toggle" variant="icon" aria-label="Menú principal"
+                aria-controls="public-menu" popoverTarget="public-menu">
+                <Glyph name="menu" />
+              </Button>
+            </div> : <nav aria-label="Navegación principal">
               <NavLink to="/portafolios">Portafolios</NavLink>
               <NavLink to="/empresas">Empresas</NavLink>
-              <Link to="/aportar">Aportar</Link>
+              <NavLink to="/aportar">Aportar</NavLink>
               <ButtonLink className="site-account" to="/cuenta">Mi cuenta</ButtonLink>
-            </nav>
+            </nav>}
           </div>
         </header>
         <main id="contenido" tabIndex={-1}>

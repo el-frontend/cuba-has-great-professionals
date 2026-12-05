@@ -1,11 +1,11 @@
 import { PageTrail } from "../../components/editorial/navigation";
 import { data, Link } from "react-router";
 import { DirectoryError, directoryFilterOptions, directoryFilters, listPublishedCompanies, type DirectoryFilters } from "../../../workers/modules/directory/directory";
-import { Button, ButtonLink, Card, FormSelect } from "../../components/ui";
-import { PageSeo } from "../../seo";
+import { Button, ButtonLink, Card, FormSelect, Icon } from "../../components/ui";
+import { companyPath, PageSeo } from "../../seo";
 import { cloudflareContext } from "../../worker-context.server";
 import type { Route } from "./+types/list";
-import { countryName, modalityLabels } from "./shared";
+import { countryName, directoryDate, modalityLabels } from "./shared";
 import "./directory.css";
 
 export const handle = { indexable: true };
@@ -39,17 +39,17 @@ export default function DirectoryList({ loaderData }: Route.ComponentProps) {
   const hasFilters = Boolean(filters.countryCode || filters.sector || filters.kind);
   const path = filters.cursor ? `/empresas?${new URLSearchParams({ cursor: filters.cursor })}` : "/empresas";
   return (
-    <section className="shell directory">
+    <section className="shell directory public-list-page">
       <PageSeo path={path} title="Empresas que contratan cubanos | Talento Cubano"
         description="Lista de empresas que contratan cubanos, con referencias de trabajo remoto desde Cuba o patrocinio de visa. Filtra por país, sector y modalidad."
         noindex={hasFilters || filters.limit !== undefined || Boolean(message)} />
-      <PageTrail title="Directorio de empresas" />
+      <PageTrail title="Directorio de empresas" compact />
       <header className="directory-heading">
         <div>
           <h1>Empresas que contratan cubanos</h1>
           <p>Consulta la lista de empresas con referencias de trabajo remoto desde Cuba o patrocinio de visa. En cada ficha encontrarás la modalidad y la fecha de revisión.</p>
         </div>
-        <ButtonLink to="/aportar">Aportar una referencia</ButtonLink>
+        <ButtonLink variant="primary" to="/aportar">Aportar una referencia</ButtonLink>
       </header>
       <search>
         <form key={JSON.stringify([filters.countryCode, filters.sector, filters.kind])} className="directory-filters" action="/empresas" method="get" aria-label="Filtros del directorio">
@@ -66,25 +66,51 @@ export default function DirectoryList({ loaderData }: Route.ComponentProps) {
         </form>
       </search>
       {message && <p className="directory-alert" role="alert">{message}</p>}
-      {!message && items.length === 0 && (
-        <section className="directory-empty">
-          <h2>{hasFilters ? "Sin coincidencias" : "El directorio aún no tiene fichas publicadas"}</h2>
+      {!message && (
+        <section className="directory-results" aria-labelledby="directory-results-title">
+          <header>
+            <h2 id="directory-results-title">Referencias verificadas</h2>
+            {items.length > 0 && <span>{items.length === 1 ? "1 empresa" : `${items.length} empresas`}{(filters.cursor || next) && " en esta página"}</span>}
+          </header>
+          {items.length === 0 ? (
+            <p className="directory-empty">{hasFilters ? "Sin coincidencias" : filters.cursor
+              ? "Ya viste todas las fichas disponibles" : "El directorio aún no tiene fichas publicadas"}</p>
+          ) : (
+            <ul className="directory-companies" aria-label="Empresas publicadas">
+              {items.map((company) => {
+                const reviewedAt = company.modalities.map((modality) => modality.reviewedAt).sort().at(-1);
+                const titleId = `company-${company.slug}`;
+                return (
+                  <Card as="li" key={company.id}>
+                    <Link to={companyPath(company.slug)} aria-labelledby={titleId}>
+                      <span className="directory-company-mark" aria-hidden="true">{Array.from(company.name.trim())[0]?.toLocaleUpperCase("es")}</span>
+                      <div className="directory-company-copy">
+                        <h3 id={titleId}>{company.name}</h3>
+                        <p>{countryName(company.countryCode)} · {company.sector}</p>
+                        {reviewedAt && <p className="directory-company-review">
+                          Última revisión <time dateTime={reviewedAt}>{directoryDate(reviewedAt)}</time>
+                        </p>}
+                        <ul aria-label="Modalidades">
+                          {company.modalities.map(({ kind }) => <li key={kind}>{modalityLabels[kind]}</li>)}
+                        </ul>
+                      </div>
+                      <Icon name="arrow" />
+                    </Link>
+                  </Card>
+                );
+              })}
+            </ul>
+          )}
+          {next && <ButtonLink to={next} rel="next">Ver más empresas</ButtonLink>}
         </section>
       )}
-      {items.length > 0 && (
-        <ul className="directory-companies" aria-label="Empresas publicadas">
-          {items.map((company) => (
-            <Card as="li" key={company.id}>
-              <h2><Link to={`/empresas/${company.slug}`}>{company.name}</Link></h2>
-              <p>{countryName(company.countryCode)} · {company.sector}</p>
-              <ul aria-label="Modalidades">
-                {company.modalities.map(({ kind }) => <li key={kind}>{modalityLabels[kind]}</li>)}
-              </ul>
-            </Card>
-          ))}
-        </ul>
-      )}
-      {next && <ButtonLink to={next} rel="next">Ver más empresas</ButtonLink>}
+      <aside className="directory-contribution-prompt">
+        <div>
+          <h2>¿Conoces otra empresa que contrate talento cubano?</h2>
+          <p>Comparte una referencia de trabajo remoto o reubicación para ampliar el directorio.</p>
+        </div>
+        <ButtonLink to="/aportar">Aportar una referencia</ButtonLink>
+      </aside>
     </section>
   );
 }

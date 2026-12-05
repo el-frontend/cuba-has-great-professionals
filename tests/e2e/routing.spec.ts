@@ -203,3 +203,26 @@ test("la portada superpone el mensaje a la foto y conserva ambas acciones", asyn
     expect(heading.y + heading.height).toBeLessThan(photo.y + photo.height);
   }
 });
+
+test.describe("menú público sin JavaScript", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
+
+  test("abre debajo del encabezado y devuelve el foco al cerrarse", async ({ page }) => {
+    await page.goto("/PORTAFOLIOS");
+    const header = page.getByRole("banner");
+    const menu = header.getByRole("button", { name: "Menú principal" });
+    const navigation = header.getByRole("navigation", { name: "Navegación principal" });
+    await expect(navigation).toBeHidden();
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(navigation).toBeVisible();
+    const headerBox = (await header.boundingBox())!;
+    const navigationBox = (await navigation.boundingBox())!;
+    expect(navigationBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+    await page.keyboard.press("Tab");
+    await expect(navigation.getByRole("link", { name: "Portafolios" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+});

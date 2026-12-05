@@ -14,6 +14,11 @@ export type PublicPortfolioCard = Omit<PublicCardRow, "skillsJson"> & { skills: 
 const selection = "SELECT p.profile_id AS id, p.snapshot_json, p.published_at AS publishedAt";
 const cursorSchema = z.tuple([z.iso.datetime(), z.uuid()]);
 const publicId = z.uuid();
+const skillAliases = new Map([
+  ["full stack", ["full-stack", "fullstack"]],
+  ["backend", ["back-end"]],
+  ["next.js", ["nextjs", "next"]],
+]);
 
 export async function listPublicPortfolioIds(env: Env, limit: number) {
   const { results } = await env.DB.prepare(`SELECT p.profile_id AS id ${publicProfiles} ORDER BY p.profile_id LIMIT ?`)
@@ -21,19 +26,36 @@ export async function listPublicPortfolioIds(env: Env, limit: number) {
   return results.map(({ id }) => id);
 }
 
-export async function listPublicPortfolios(env: Env, limit: number, cursor?: string | null) {
+export async function countPublicPortfolios(env: Env) {
+  return await env.DB.prepare(`SELECT COUNT(*) AS count ${publicProfiles}`).first<number>("count") ?? 0;
+}
+
+export async function listPublicPortfolios(env: Env, limit: number, cursor?: string | null, skill?: string) {
   const before = cursorSchema.safeParse(cursor?.split("~"));
-  const params = before.success ? before.data : null;
-  const paging = params ? "WHERE (p.published_at, p.profile_id) < (?, ?)" : "";
+  const conditions: string[] = [];
+  const params: string[] = [];
+  if (before.success) {
+    conditions.push("(p.published_at, p.profile_id) < (?, ?)");
+    params.push(...before.data);
+  }
+  if (skill) {
+    const aliases = skillAliases.get(skill.toLowerCase()) ?? [];
+    conditions.push(`(EXISTS (
+      SELECT 1 FROM json_each(p.snapshot_json, '$.skills') AS skill
+      WHERE skill.value COLLATE NOCASE IN (SELECT value FROM json_each(?))
+    ) OR instr(lower(json_extract(p.snapshot_json, '$.primaryRole')), lower(?)) > 0)`);
+    params.push(JSON.stringify([skill, ...aliases]), skill);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const { results } = await env.DB.prepare(
     `SELECT p.profile_id AS id, p.published_at AS publishedAt,
        json_extract(p.snapshot_json, '$.displayName') AS displayName,
        json_extract(p.snapshot_json, '$.primaryRole') AS primaryRole,
        json_extract(p.snapshot_json, '$.skills') AS skillsJson,
        json_extract(p.snapshot_json, '$.projects[0].name') AS projectName
-     ${publicProfiles} ${paging}
+     ${publicProfiles} ${where}
      ORDER BY p.published_at DESC, p.profile_id DESC LIMIT ?`,
-  ).bind(...(params ?? []), limit + 1).all<PublicCardRow>();
+  ).bind(...params, limit + 1).all<PublicCardRow>();
   const items: PublicPortfolioCard[] = results.slice(0, limit).map(({ skillsJson, ...row }) => ({
     ...row,
     skills: (JSON.parse(skillsJson) as string[]).slice(0, 4),

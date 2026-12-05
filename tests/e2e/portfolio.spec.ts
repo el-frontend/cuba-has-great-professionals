@@ -83,8 +83,7 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
 
     await page.goto("/");
     const activity = page.getByRole("region", { name: "Actividad de Talento Cubano" });
-    await expect(activity.getByText("Perfiles públicos", { exact: true }).locator("..")).toContainText("1");
-    for (const label of ["Empresas verificadas", "Entrevistas realizadas", "Contrataciones registradas"]) {
+    for (const label of ["1 portafolio activo", "Remoto y patrocinio de visa", "Comunidad abierta"]) {
       await expect(activity.getByText(label, { exact: true })).toBeVisible();
     }
     await page.getByRole("link", { name: "Luz Sierra" }).click();
@@ -95,6 +94,16 @@ test("el portafolio solo aparece tras la aprobación del operador y se retira al
     await expect(page.getByRole("link", { name: "Atlas abierto" })).toBeVisible();
     await expect(page.getByText("6000 EUR")).toHaveCount(0);
     await expect(page.getByText("portafolio@example.test")).toHaveCount(0);
+
+    await page.goto("/portafolios");
+    const filters = page.getByRole("navigation", { name: "Filtrar portafolios" });
+    await filters.getByRole("link", { name: "TypeScript" }).click();
+    await expect(page).toHaveURL(/\?habilidad=TypeScript$/);
+    await expect(filters.getByRole("link", { name: "TypeScript" })).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("link", { name: "Luz Sierra" })).toBeVisible();
+    await filters.getByRole("link", { name: "Next.js" }).click();
+    await expect(page.getByRole("heading", { name: "Sin coincidencias" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Luz Sierra" })).toHaveCount(0);
 
     await editor.goto("/perfil");
     const visibility = editor.getByRole("combobox", { name: "Visibilidad del perfil" });

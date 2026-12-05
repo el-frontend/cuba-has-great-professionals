@@ -22,7 +22,7 @@ it("el guardado del perfil jamás publica por medio de la bandera antigua", asyn
 it("pagina por publicación y excluye los campos que el profesional mantiene privados", async () => {
   const [firstOwner, secondOwner, privateOwner, operator] = await Promise.all([account(), account(), account(), account(true)]);
   const [first, second, hidden] = await Promise.all([
-    saveOwnProfile(env, firstOwner.userId, 0, { ...minimum, publishPublic: true }),
+    saveOwnProfile(env, firstOwner.userId, 0, { ...minimum, publishPublic: true, skills: [...minimum.skills, "Next"] }),
     saveOwnProfile(env, secondOwner.userId, 0, {
       ...minimum,
       publishPublic: true,
@@ -43,6 +43,13 @@ it("pagina por publicación y excluye los campos que el profesional mantiene pri
   await env.DB.prepare("UPDATE portfolio_publication SET published_at = ? WHERE profile_id = ?")
     .bind("2026-11-22T12:00:00.000Z", second.id).run();
   await saveOwnProfile(env, firstOwner.userId, first.revision, { ...minimum, expectedProfileId: first.id });
+
+  const filtered = await listPublicPortfolios(env, 1, null, "sql");
+  expect(filtered.items.map(({ id }) => id)).toEqual([second.id]);
+  expect(filtered.nextCursor).toBeTruthy();
+  expect((await listPublicPortfolios(env, 1, filtered.nextCursor, "sql")).items.map(({ id }) => id)).toEqual([first.id]);
+  expect((await listPublicPortfolios(env, 1, null, "TypeScript")).items).toEqual([]);
+  expect((await listPublicPortfolios(env, 2, null, "Next.js")).items.map(({ id }) => id)).toEqual([first.id]);
 
   const latest = await listPublicPortfolios(env, 1);
   expect(latest.items.map(({ id }) => id)).toEqual([second.id]);

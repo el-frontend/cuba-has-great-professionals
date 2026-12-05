@@ -173,11 +173,12 @@ function ancestors(pathname: string, organization?: WorkspaceOrganization): Dest
   return [home];
 }
 
-export function PageTrail({ title, parent, detail, children }: {
+export function PageTrail({ title, parent, detail, children, compact = false }: {
   title: string;
   parent?: Destination;
   detail?: string;
   children?: ReactNode;
+  compact?: boolean;
 }) {
   const location = useLocation();
   const organization = useContext(WorkspaceContext);
@@ -192,10 +193,11 @@ export function PageTrail({ title, parent, detail, children }: {
   return <div className="editorial-trail">
     <nav aria-label="Ruta de navegación">
       <ol>{trail.map(({ to, label }) => <li key={to}><Link to={to}>{label}</Link></li>)}
-        <li><Link to={location.pathname + location.search} aria-current="page">{detail ?? title}</Link></li>
+        <li>{compact ? <span aria-current="page">{detail ?? title}</span>
+          : <Link to={location.pathname + location.search} aria-current="page">{detail ?? title}</Link>}</li>
       </ol>
     </nav>
-    {back && <ButtonLink to={back.to} className="editorial-back"><Glyph name="back" /> Volver a {back.label}</ButtonLink>}
+    {back && !compact && <ButtonLink to={back.to} className="editorial-back"><Glyph name="back" /> Volver a {back.label}</ButtonLink>}
     {children}
   </div>;
 }
