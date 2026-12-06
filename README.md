@@ -1,5 +1,7 @@
 # Talento Cubano | Cuban Talent
 
+[![CI](https://github.com/el-frontend/cuba-has-great-professionals/actions/workflows/ci.yml/badge.svg)](https://github.com/el-frontend/cuba-has-great-professionals/actions/workflows/ci.yml)
+
 [English overview](#english-overview) · [Español](#arranque-local) · [Live application](https://talento.elfrontend.com/)
 
 Talento Cubano conecta a profesionales cubanos con empresas que buscan talento. Puedes explorar portafolios, consultar referencias de empresas que contratan en remoto desde Cuba o patrocinan visas y aportar nuevas referencias. [Visita Talento Cubano](https://talento.elfrontend.com/)
@@ -56,12 +58,19 @@ Use Node.js 24 or newer and pnpm 10.33.0. Follow the [setup commands above](#arr
 From the repository root, after installing dependencies:
 
 ```sh
+pnpm types:worker --check
 pnpm typecheck
 pnpm test
-pnpm build
+CLOUDFLARE_ENV=test pnpm build
 ```
 
 Browser tests use Playwright; see the [contribution guide](CONTRIBUTING.md) for setup and CI requirements before running `pnpm test:e2e`.
+
+### Privacy and responsible contributions
+
+Use synthetic data when testing profiles, CV access, company permissions and assessments. Never include real CVs, email addresses, credentials or access tokens in public issues or screenshots. Follow the [contribution guide](CONTRIBUTING.md) for reporting possible security vulnerabilities privately.
+
+The [CI workflow](.github/workflows/ci.yml) checks generated Worker types, TypeScript, unit tests, the production build in the test environment and Chromium end-to-end tests.
 
 ### Repository guide
 
