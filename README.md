@@ -1,4 +1,6 @@
-# Talento Cubano
+# Talento Cubano | Cuban Talent
+
+[English overview](#english-overview) · [Español](#arranque-local) · [Live application](https://talento.elfrontend.com/)
 
 Talento Cubano conecta a profesionales cubanos con empresas que buscan talento. Puedes explorar portafolios, consultar referencias de empresas que contratan en remoto desde Cuba o patrocinan visas y aportar nuevas referencias. [Visita Talento Cubano](https://talento.elfrontend.com/)
 
@@ -38,3 +40,33 @@ La interfaz usa React Router y TypeScript. Un Cloudflare Worker sirve las págin
 ## Colaborar
 
 La guía explica cómo reportar un problema, preparar un cambio y ejecutar las comprobaciones de CI antes de abrir un pull request. [Guía de colaboración](CONTRIBUTING.md)
+
+## English overview
+
+Talento Cubano is a community-driven platform connecting Cuban professionals with companies. Professionals can submit portfolios for review and choose whether to share their CV with verified companies. Companies can manage vacancies, discover visible profiles and request assessments. Community members can submit hiring references for review. A reference is not a guarantee of current hiring eligibility.
+
+**Architecture:** React Router and TypeScript power the interface; a Cloudflare Worker serves the application and Hono API on the same origin. D1 stores relational data and R2 stores private documents. Better Auth handles authentication.
+
+### Local development
+
+Use Node.js 24 or newer and pnpm 10.33.0. Follow the [setup commands above](#arranque-local). Public pages work with the example environment; manual email verification and Google sign-in need development service configuration.
+
+### Engineering checks
+
+From the repository root, after installing dependencies:
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Browser tests use Playwright; see the [contribution guide](CONTRIBUTING.md) for setup and CI requirements before running `pnpm test:e2e`.
+
+### Repository guide
+
+- [Application](app/): routes and UI components.
+- [Workers](workers/): API, authentication and business logic.
+- [Migrations](migrations/): D1 schema changes.
+- [Tests](tests/): Vitest and Playwright.
+- [Product documentation](docs/prd/): requirements and user journeys.
