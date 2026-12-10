@@ -9,7 +9,7 @@ import {
 } from "../../../workers/modules/profiles/privacy";
 import { profileStorageScope } from "../../../workers/modules/profiles/routes";
 import { invalid, ProfileError, requireProfileId } from "../../../workers/modules/profiles/model";
-import { profileContext, privateHeaders, formError } from "./shared.server";
+import { profileContext, privateHeaders, formError, profileForm } from "./shared.server";
 import { ProfilePage } from "./layout";
 import type { Route } from "./+types/privacy";
 export async function loader(args: Route.LoaderArgs) {
@@ -30,7 +30,7 @@ export async function loader(args: Route.LoaderArgs) {
 export async function action(args: Route.ActionArgs) {
   const { env, actor } = await profileContext(args);
   try {
-    const form = await args.request.formData();
+    const form = await profileForm(args.request);
     if (form.get("accountScope") !== (await profileStorageScope(actor.userId)))
       throw new ProfileError(403, "account_changed", "La cuenta cambió. Abre de nuevo tu perfil.");
     if (form.get("intent") === "removal" && form.get("confirm") === "yes")

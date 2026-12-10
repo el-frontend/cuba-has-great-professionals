@@ -3,6 +3,7 @@ import { isOperator, readActor, type Actor } from "../../workers/auth/actor.ts";
 import { authBasePath, createAuth, isTrustedAuthOrigin } from "../../workers/auth/auth.ts";
 import { accountPath, maximumPasswordLength, minimumPasswordLength, recoveryPath } from "../../workers/auth/policy.ts";
 import { profileStorageScope } from "../../workers/modules/profiles/routes.ts";
+import { readUrlEncodedForm } from "../form-data.server";
 import { listOrganizations } from "../../workers/modules/companies/organizations.ts";
 import { listThreads } from "../../workers/modules/contact/threads.ts";
 import { listCandidateInvitations } from "../../workers/modules/evaluations/candidates.ts";
@@ -109,7 +110,7 @@ function text(form: FormData, name: string): string {
 export async function submitAccount(env: Env, ctx: ExecutionContext, request: Request) {
   if (!isTrustedAuthOrigin(env, request)) return failure("Esta solicitud debe hacerse desde Talento Cubano.", 403);
 
-  const form = await request.formData().catch(() => null);
+  const form = await readUrlEncodedForm(request);
   if (!form) return failure("Revisa los datos e inténtalo de nuevo.", 400);
 
   const intent = text(form, "intent");

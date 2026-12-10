@@ -19,6 +19,7 @@ import saved from "../../migrations/0032_saved_profiles.sql?raw";
 import contact from "../../migrations/0033_contact.sql?raw";
 import cases from "../../migrations/0040_evaluation_cases.sql?raw";
 import invitations from "../../migrations/0041_evaluation_invitations.sql?raw";
+import invitationUsage from "../../migrations/0049_evaluation_invitation_usage.sql?raw";
 import { createAuth } from "../../workers/auth/auth";
 import { evaluationCaseRoutes } from "../../workers/modules/evaluations/cases-http";
 import { createCase } from "../../workers/modules/evaluations/cases";
@@ -31,7 +32,7 @@ const api = new Hono<{ Bindings: Env }>().basePath("/api").route("/", evaluation
 
 beforeAll(async () => {
   const migrations = [auth, platform, operations, directory, contributions, profiles, documents, privacy, portfolios, portfolioReviews,
-    companies, vacancies, saved, contact, cases, invitations];
+    companies, vacancies, saved, contact, cases, invitations, invitationUsage];
   for (const migration of migrations) {
     const statements = migration.match(/\s*CREATE TRIGGER[\s\S]*?\nEND;|[^;]+;/gi) ?? [];
     await env.DB.batch(statements.map((statement) => env.DB.prepare(statement.trim())));
@@ -107,7 +108,7 @@ async function setup() {
   const input = {
     vacancyId: vacancy.id,
     questions: ["¿Cómo revisa un pipeline?"],
-    candidate: { origin: "external", email: "persona@externa.test", name: "Ana Cabrera", referenceUrl: "https://example.test/cv" },
+    candidate: { origin: "external", email: `${crypto.randomUUID()}@externa.test`, name: "Ana Cabrera", referenceUrl: "https://example.test/cv" },
   };
   return { owner, operator, org, vacancy, cookie, path, input };
 }
@@ -211,6 +212,42 @@ it("devuelve el mismo recibo e invitación para una creación repetida", async (
   const mail = await env.DB.prepare("SELECT count(*) AS count FROM mail_outbox WHERE event_key = ?")
     .bind("evaluation-invite:" + first.caseId + ":initial").first<number>("count");
   expect(mail).toBe(1);
+});
+
+it("limita invitaciones por destinatario dentro de cada empresa y preserva los reintentos", async () => {
+  const fixture = await setup();
+  const keys = Array.from({ length: 4 }, () => crypto.randomUUID());
+  const responses = await Promise.all(keys.map((key, index) => request(fixture.path, fixture.cookie, {
+    ...fixture.input,
+    candidate: { ...fixture.input.candidate, email: index % 2 ? fixture.input.candidate.email.toUpperCase() : fixture.input.candidate.email },
+  }, key)));
+  expect(responses.map((response) => response.status).sort()).toEqual([201, 201, 201, 429]);
+  const success = responses.findIndex((response) => response.ok);
+  const replay = await request(fixture.path, fixture.cookie, fixture.input, keys[success]);
+  expect(await replay.json()).toEqual(await responses[success].json());
+
+  const other = await setup();
+  expect((await request(other.path, other.cookie, { ...other.input, candidate: fixture.input.candidate })).status).toBe(201);
+});
+
+it("limita la creación concurrente por empresa y recupera el cupo al vencer el plazo", async () => {
+  const fixture = await setup();
+  const send = (email: string) => request(fixture.path, fixture.cookie, {
+    ...fixture.input, candidate: { ...fixture.input.candidate, email },
+  });
+  const responses = await Promise.all(Array.from({ length: 11 }, (_, index) => send(`candidato-${index}@example.test`)));
+  expect(responses.filter((response) => response.status === 201)).toHaveLength(10);
+  const limited = responses.find((response) => !response.ok)!;
+  expect(limited.status).toBe(429);
+  expect(await limited.json()).toMatchObject({ error: { code: "evaluation_invitation_limit" } });
+  expect(await env.DB.prepare(`
+    SELECT COUNT(*) AS count FROM evaluation_case c JOIN mail_outbox m ON m.event_key = 'evaluation-invite:' || c.id || ':initial'
+    WHERE c.org_id = ?
+  `).bind(fixture.org.id).first("count")).toBe(10);
+
+  await env.DB.prepare("UPDATE evaluation_invitation_usage SET created_at = ? WHERE org_id = ?")
+    .bind(new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(), fixture.org.id).run();
+  expect((await send("candidato-nuevo@example.test")).status).toBe(201);
 });
 
 it("asigna el caso a un solo operador cuando dos intentan reclamarlo", async () => {

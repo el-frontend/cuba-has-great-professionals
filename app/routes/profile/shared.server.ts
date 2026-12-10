@@ -1,7 +1,8 @@
 import { data, redirect, type LoaderFunctionArgs, type ActionFunctionArgs } from "react-router";
 import { isOperator, readActor } from "../../../workers/auth/actor.ts";
 import { isTrustedAuthOrigin } from "../../../workers/auth/auth.ts";
-import { ProfileError } from "../../../workers/modules/profiles/model.ts";
+import { invalid, ProfileError } from "../../../workers/modules/profiles/model.ts";
+import { readUrlEncodedForm } from "../../form-data.server";
 import { cloudflareContext } from "../../worker-context.server";
 
 export const privateHeaders = { "Cache-Control": "private, no-store", "Referrer-Policy": "strict-origin" };
@@ -18,6 +19,13 @@ export async function profileContext(
     throw data("Solicitud de origen desconocido.", { status: 403, headers: privateHeaders });
   return { env, actor };
 }
+
+export async function profileForm(request: Request) {
+  const form = await readUrlEncodedForm(request);
+  if (!form) throw invalid("Revisa los datos del formulario.");
+  return form;
+}
+
 export function formError(error: unknown) {
   return data(
     {

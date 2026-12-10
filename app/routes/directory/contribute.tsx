@@ -7,7 +7,7 @@ import { DirectoryError } from "../../../workers/modules/directory/directory";
 import { Button, Card, SelectField } from "../../components/ui";
 import { PageSeo } from "../../seo";
 import { cloudflareContext } from "../../worker-context.server";
-import { readDirectoryForm } from "./forms.server";
+import { readUrlEncodedForm } from "../../form-data.server";
 import type { Route } from "./+types/contribute";
 import { directoryFormHeaders, modalityLabels } from "./shared";
 import "./directory.css";
@@ -43,7 +43,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   const failure = (message: string, status: number, draft?: Draft, conflict = false) =>
     data({ message, draft, conflict }, { status, headers: directoryFormHeaders });
   if (!isTrustedAuthOrigin(env, request)) return failure("Envía el aporte desde Talento Cubano.", 403);
-  const form = await readDirectoryForm(request);
+  const form = await readUrlEncodedForm(request);
   if (!form) return failure("Revisa los datos e inténtalo de nuevo.", 400);
   const draft = formDraft(form);
   if (form.get("intent") === "fresh") {

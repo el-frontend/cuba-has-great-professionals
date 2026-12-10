@@ -8,7 +8,7 @@ import { activeOperator } from "./access.ts";
 import {
   commandInputHash, commitCaseCommand, isCommandRace, readCommandReceipt, receiptStatement, requireCommandKey,
 } from "./commands.ts";
-import { inviteExpiresAt, prepareInitialInvite } from "./invitations.ts";
+import { invitationRecipientKey, invitationUsageWindow, inviteExpiresAt, prepareInitialInvite } from "./invitations.ts";
 import {
   conflict, effectiveParticipation, EvaluationError, invalid, missing,
   type CaseAccess, type CaseCriterion, type CaseRow, type CommandReceipt,
@@ -36,6 +36,16 @@ const createInputSchema = z.strictObject({
 });
 
 export type CreateCaseInput = z.input<typeof createInputSchema>;
+
+const dailyInvitationsPerOrganization = 10;
+const dailyInvitationsPerRecipient = 3;
+
+function invitationQuota(orgId: string, recipientKey: string, cutoff: string) {
+  return `
+    (SELECT COUNT(*) FROM evaluation_invitation_usage WHERE org_id = ${orgId} AND created_at > ${cutoff}) < ${dailyInvitationsPerOrganization}
+    AND (SELECT COUNT(*) FROM evaluation_invitation_usage
+      WHERE org_id = ${orgId} AND recipient_key = ${recipientKey} AND created_at > ${cutoff}) < ${dailyInvitationsPerRecipient}`;
+}
 
 const contactPin = `EXISTS (
   SELECT 1 FROM searchable_profile_fields s
@@ -94,6 +104,8 @@ export async function createCase(env: Env, actor: Actor, orgId: string, input: u
 
   const created = new Date();
   const at = created.toISOString();
+  const cutoff = new Date(created.getTime() - invitationUsageWindow).toISOString();
+  const recipientKey = await invitationRecipientKey(env.BETTER_AUTH_SECRET, orgId, contact.email);
   const expires = inviteExpiresAt(created);
   const receipt = { caseId: crypto.randomUUID(), commandId: crypto.randomUUID(), version: 1 };
   const criteria = buildCriteria(vacancy, questions);
@@ -111,10 +123,11 @@ export async function createCase(env: Env, actor: Actor, orgId: string, input: u
       AND o.name = ?16 AND json(v.data_json) = json(?17)
       AND ${verifiedCompanyMembership("v.org_id", "?18")}
       AND (?7 = 'external' OR ${contactPin})
+      AND (${invitationQuota("v.org_id", "?19", "?20")})
   `).bind(
     receipt.caseId, orgId, vacancyId, source.revision, JSON.stringify(vacancy), JSON.stringify(criteria),
     candidate.origin, contact.userId, contact.profileId, contact.email, contact.name, contact.reference,
-    expires, receipt.commandId, at, source.name, JSON.stringify(vacancyFields), actor.userId,
+    expires, receipt.commandId, at, source.name, JSON.stringify(vacancyFields), actor.userId, recipientKey, cutoff,
   );
   const invitation = await prepareInitialInvite(env, receipt.caseId, {
     origin: candidate.origin, email: contact.email,
@@ -126,6 +139,9 @@ export async function createCase(env: Env, actor: Actor, orgId: string, input: u
     await env.DB.batch([
       write,
       receiptStatement(env.DB, { ...scoped, receipt, at }),
+      env.DB.prepare(`
+        INSERT INTO evaluation_invitation_usage (id, org_id, recipient_key, created_at) VALUES (?, ?, ?, ?)
+      `).bind(receipt.caseId, orgId, recipientKey, at),
       ...invitation,
       auditStatement(env.DB, {
         actorId: actor.userId, action: "evaluation.created", entityType: "evaluation_case", entityId: receipt.caseId, at,
@@ -139,6 +155,10 @@ export async function createCase(env: Env, actor: Actor, orgId: string, input: u
     if (!await readActiveVacancy(env, orgId, vacancyId)) throw missing("No encontramos una vacante activa.");
     if (candidate.origin === "profile" && !await readProfileContactTarget(env, candidate.profileId)) {
       throw missing("No encontramos un perfil disponible para contacto.");
+    }
+    if (await env.DB.prepare(`SELECT 1 WHERE NOT (${invitationQuota("?1", "?2", "?3")})`)
+      .bind(orgId, recipientKey, cutoff).first()) {
+      throw new EvaluationError(429, "evaluation_invitation_limit", "Alcanzaste el límite de invitaciones. Inténtalo más tarde.");
     }
     throw conflict();
   }

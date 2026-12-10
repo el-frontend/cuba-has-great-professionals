@@ -5,6 +5,7 @@ import { purgeClosedContributionContacts } from "./modules/directory/contributio
 import { purgeDetachedProfileCvs } from "./modules/profiles/cv";
 import { dispatchMail } from "./operations/mail";
 import { applyRetention } from "./modules/evaluations/retention";
+import { purgeInvitationUsage } from "./modules/evaluations/invitations";
 
 const handleDocument = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -29,6 +30,7 @@ async function scheduled(_controller: ScheduledController, env: Env): Promise<vo
     { name: "mail", run: dispatchMail(env, now) },
     { name: "contribution_contacts", run: purgeClosedContributionContacts(env, now) },
     { name: "detached_cvs", run: purgeDetachedProfileCvs(env, now) },
+    { name: "evaluation_invitation_usage", run: purgeInvitationUsage(env.DB, now) },
     { name: "evaluation_retention", run: applyRetention(env, now,
       "EVALUATION_RETENTION_ENABLED" in env && env.EVALUATION_RETENTION_ENABLED === "true") },
   ];

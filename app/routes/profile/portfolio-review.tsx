@@ -7,7 +7,7 @@ import { decidePortfolio, listPortfolioReviews, readPortfolioReview, withdrawRev
 import type { Route } from "./+types/portfolio-review";
 import { ProfilePage } from "./layout";
 import { PortfolioContent, portfolioStatusLabels } from "./portfolio-content";
-import { formError, privateHeaders, profileContext } from "./shared.server";
+import { formError, privateHeaders, profileContext, profileForm } from "./shared.server";
 
 const base = "/admin/portafolios";
 const statuses = [
@@ -39,7 +39,7 @@ export async function loader(args: Route.LoaderArgs) {
 export async function action(args: Route.ActionArgs) {
   const { env, actor } = await profileContext(args, true);
   try {
-    const form = await args.request.formData();
+    const form = await profileForm(args.request);
     const id = args.params.requestId;
     if (!id) throw invalid("Abre una solicitud para tomar una decisión.");
     const intent = String(form.get("intent") ?? "");

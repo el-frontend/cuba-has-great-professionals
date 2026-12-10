@@ -11,7 +11,7 @@ import {
 import { DirectoryError, modalityKinds, type ModalityKind } from "../../../workers/modules/directory/directory";
 import { Badge, Button, ButtonLink, EmptyState, FormSelect } from "../../components/ui";
 import { cloudflareContext } from "../../worker-context.server";
-import { readDirectoryForm } from "./forms.server";
+import { readUrlEncodedForm } from "../../form-data.server";
 import type { Route } from "./+types/review";
 import { countryName, directoryDate, directoryFormHeaders, modalityLabels } from "./shared";
 import "./directory.css";
@@ -99,7 +99,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   if (!isTrustedAuthOrigin(env, request)) return fail("Haz el cambio desde Talento Cubano.", 403);
   const actor = await readActor(env, request.headers);
   if (!actor) return fail("Inicia sesión para continuar.", 401);
-  const form = await readDirectoryForm(request);
+  const form = await readUrlEncodedForm(request);
   if (!form) return fail("Revisa los datos e inténtalo de nuevo.", 400);
 
   const now = new Date();

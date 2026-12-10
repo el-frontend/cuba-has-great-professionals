@@ -9,6 +9,8 @@ import cases from "../../migrations/0040_evaluation_cases.sql?raw";
 import invitations from "../../migrations/0041_evaluation_invitations.sql?raw";
 import billing from "../../migrations/0042_evaluation_billing.sql?raw";
 import interviews from "../../migrations/0043_evaluation_interviews.sql?raw";
+import invitationUsage from "../../migrations/0049_evaluation_invitation_usage.sql?raw";
+import materialQuota from "../../migrations/0050_evaluation_material_quota.sql?raw";
 import { createAuth } from "../../workers/auth/auth.ts";
 import { createOrganization, reviewOrganization } from "../../workers/modules/companies/organizations.ts";
 import { createVacancy } from "../../workers/modules/companies/vacancies.ts";
@@ -25,7 +27,7 @@ import { account, migrate, minimum, upload } from "../profiles/fixture.ts";
 
 beforeAll(async () => {
   await migrate();
-  for (const migration of [directory, companies, vacancies, cases, invitations, billing, interviews]) {
+  for (const migration of [directory, companies, vacancies, cases, invitations, billing, interviews, invitationUsage, materialQuota]) {
     const statements = migration.match(/\s*CREATE TRIGGER[\s\S]*?\nEND;|[^;]+;/gi) ?? [];
     await env.DB.batch(statements.map((sql) => env.DB.prepare(sql.trim())));
   }
@@ -237,6 +239,43 @@ it("recibe el PDF multipart del candidato y lo sirve como adjunto autenticado", 
   expect(attachment.headers.get("Content-Disposition")).toContain("attachment;");
   expect(new TextDecoder().decode(await attachment.arrayBuffer())).toBe("%PDF-1.7 evidencia");
   expect((await evaluationInterviewRoutes.request(`${path}/${id}`, undefined, env)).status).toBe(404);
+});
+
+it("limita la cantidad de materiales por evaluación con solicitudes concurrentes", async () => {
+  const fixture = await assignedCase();
+  const candidate = await fixture.participant();
+  const writes = await Promise.allSettled(Array.from({ length: 21 }, (_, index) =>
+    shareCaseMaterial(env, candidate, { kind: "text", text: `Evidencia ${index + 1}` }),
+  ));
+  expect(writes.filter((write) => write.status === "fulfilled")).toHaveLength(20);
+  const rejected = writes.find((write) => write.status === "rejected");
+  expect(rejected?.reason).toMatchObject({ status: 429, code: "evaluation_material_limit" });
+  expect(await listCaseMaterials(env, candidate)).toHaveLength(20);
+});
+
+it("cuenta los adjuntos anteriores y los que tienen una reserva activa dentro del límite de bytes", async () => {
+  const fixture = await assignedCase();
+  const candidate = await fixture.participant();
+  const now = new Date().toISOString();
+  const reservation = new Date(Date.now() + 60_000).toISOString();
+  const reservedId = crypto.randomUUID();
+  await env.DB.batch(Array.from({ length: 5 }, (_, index) => {
+    const reserved = index === 4;
+    const id = reserved ? reservedId : crypto.randomUUID();
+    return env.DB.prepare(`
+      INSERT INTO evaluation_material (id, case_id, kind, state, object_key, file_name, consent_version,
+        consent_recorded_at, reservation_expires_at, created_at, available_at, attachment_bytes)
+      VALUES (?, ?, 'pdf', ?, ?, 'prueba.pdf', 'test', ?, ?, ?, ?, ?)
+    `).bind(id, fixture.caseId, reserved ? "reserved" : "available", `evaluation-materials/${id}`,
+      now, reserved ? reservation : null, now, reserved ? null : now, reserved ? 5 * 1024 * 1024 : null);
+  }));
+  const file = new File(["%PDF-1.7 evidencia"], "ejercicio.pdf", { type: "application/pdf" });
+  await expect(shareCaseMaterial(env, candidate, { kind: "pdf", file }))
+    .rejects.toMatchObject({ status: 429, code: "evaluation_material_limit" });
+  await env.DB.prepare("UPDATE evaluation_material SET state = 'abandoned' WHERE id = ?").bind(reservedId).run();
+  const uploaded = await shareCaseMaterial(env, candidate, { kind: "pdf", file });
+  expect(await env.DB.prepare("SELECT attachment_bytes FROM evaluation_material WHERE id = ?").bind(uploaded.id).first("attachment_bytes"))
+    .toBe(file.size);
 });
 
 it("impide publicar una carga concurrente con el retiro y conserva el cobro conciliado", async () => {

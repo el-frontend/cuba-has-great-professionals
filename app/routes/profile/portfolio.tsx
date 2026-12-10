@@ -5,7 +5,7 @@ import { readOwnPortfolio, submitPortfolio, withdrawOwnPortfolio } from "../../.
 import type { Route } from "./+types/portfolio";
 import { ProfilePage } from "./layout";
 import { PortfolioContent, portfolioStatusLabels } from "./portfolio-content";
-import { formError, privateHeaders, profileContext } from "./shared.server";
+import { formError, privateHeaders, profileContext, profileForm } from "./shared.server";
 
 export async function loader(args: Route.LoaderArgs) {
   const { env, actor } = await profileContext(args);
@@ -19,7 +19,7 @@ export async function loader(args: Route.LoaderArgs) {
 export async function action(args: Route.ActionArgs) {
   const { env, actor } = await profileContext(args);
   try {
-    const form = await args.request.formData();
+    const form = await profileForm(args.request);
     const profileId = String(form.get("profileId") ?? "");
     switch (form.get("intent")) {
       case "submit":

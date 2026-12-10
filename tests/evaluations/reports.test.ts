@@ -20,8 +20,12 @@ import evaluationBilling from "../../migrations/0042_evaluation_billing.sql?raw"
 import evaluationInterviews from "../../migrations/0043_evaluation_interviews.sql?raw";
 import evaluationReports from "../../migrations/0044_evaluation_reports.sql?raw";
 import evaluationDeletionScope from "../../migrations/0045_evaluation_deletion_scope.sql?raw";
+import invitationUsage from "../../migrations/0049_evaluation_invitation_usage.sql?raw";
+import materialQuota from "../../migrations/0050_evaluation_material_quota.sql?raw";
+import privacyUnlink from "../../migrations/0051_evaluation_privacy_unlink.sql?raw";
 import { account } from "../profiles/fixture";
 import { createCase, claimCase, readCaseCriteria } from "../../workers/modules/evaluations/cases";
+import { listCandidateInvitations } from "../../workers/modules/evaluations/candidates";
 import { createOrganization, reviewOrganization } from "../../workers/modules/companies/organizations";
 import { createVacancy } from "../../workers/modules/companies/vacancies";
 import type { CaseRow } from "../../workers/modules/evaluations/model";
@@ -37,6 +41,7 @@ beforeAll(async () => {
     auth, platform, operations, directory, directoryContributions, profiles, profileDocuments, profilePrivacy, portfolios, portfolioReviews,
     companies, vacancies, savedProfiles, contact,
     evaluationCases, evaluationInvitations, evaluationBilling, evaluationInterviews, evaluationReports, evaluationDeletionScope,
+    invitationUsage, materialQuota, privacyUnlink,
   ];
   for (const migration of migrations) {
     const statements = migration.match(/\s*CREATE TRIGGER[\s\S]*?\nEND;|[^;]+;/gi) ?? [];
@@ -250,6 +255,25 @@ it("reintenta el borrado R2 y conserva los materiales de casos vigentes", async 
   expect(await env.DB.prepare("SELECT state FROM evaluation_material WHERE id = ?").bind(currentFile).first("state")).toBe("available");
 });
 
+it("limpia las reservas de carga vencidas aunque la retención de materiales siga desactivada", async () => {
+  const { caseId } = await fixture();
+  const id = key();
+  const objectKey = `evaluation-materials/${id}`;
+  const expires = new Date();
+  const at = expires.toISOString();
+  await env.DB.prepare(`
+    INSERT INTO evaluation_material (id, case_id, kind, state, object_key, file_name, consent_version,
+      consent_recorded_at, reservation_expires_at, created_at, attachment_bytes)
+    VALUES (?, ?, 'pdf', 'reserved', ?, 'prueba.pdf', 'test', ?, ?, ?, 15)
+  `).bind(id, caseId, objectKey, at, at, at).run();
+  await env.DOCUMENTS.put(objectKey, "%PDF-1.7 prueba");
+
+  expect((await applyRetention(env, new Date(expires.getTime() - 1), false)).purged.materials).toBe(0);
+  expect((await applyRetention(env, expires, false)).purged.materials).toBe(1);
+  expect(await env.DOCUMENTS.get(objectKey)).toBeNull();
+  expect(await env.DB.prepare("SELECT id FROM evaluation_material WHERE id = ?").bind(id).first()).toBeNull();
+});
+
 it("revoca datos y credenciales al aprobar la eliminación de datos del caso", async () => {
   const { evaluator, company, professional, draft, row, caseId } = await fixture();
   const delivered = await publishReport(env, evaluator, draft, row.version, key(), "Análisis interno");
@@ -262,12 +286,28 @@ it("revoca datos y credenciales al aprobar la eliminación de datos del caso", a
   expect(await readCandidateFacts(env, professional)).toEqual([]);
   expect(await readPublishedReport(env, company)).toBeNull();
   expect(await readEvaluatorReport(env, evaluator)).toEqual({ draft: null, internalNotes: null, published: null });
-  expect(await listPrivacyRequests(env, professional)).toMatchObject([{ status: "accepted", reason: null, resolutionNote: null }]);
+  expect(await listPrivacyRequests(env, professional)).toEqual([]);
+  expect(await listCandidateInvitations(env, professional.actor)).toEqual([]);
+  expect(await listPrivacyRequests(env, evaluator)).toMatchObject([{ status: "accepted", reason: null, resolutionNote: null }]);
   expect(await env.DB.prepare(`
-    SELECT candidate_contact_email, candidate_reference_url, case_status FROM evaluation_case WHERE id = ?
+    SELECT candidate_user_id, candidate_contact_email, candidate_reference_url, case_status FROM evaluation_case WHERE id = ?
   `).bind(caseId).first()).toMatchObject({
-    candidate_contact_email: null, candidate_reference_url: null, case_status: "delivered",
+    candidate_user_id: null, candidate_contact_email: null, candidate_reference_url: null, case_status: "delivered",
   });
+});
+
+it("desvincula eliminaciones completas anteriores y conserva el acceso tras eliminar solo materiales", async () => {
+  const complete = await fixture();
+  const materials = await fixture();
+  for (const [record, scope] of [[complete, "case"], [materials, "materials"]] as const) {
+    await env.DB.prepare(`
+      INSERT INTO evaluation_privacy_request (id, case_id, kind, status, scope, requested_at, resolved_at)
+      VALUES (?, ?, 'deletion', 'accepted', ?, ?, ?)
+    `).bind(key(), record.caseId, scope, record.row.created_at, record.row.created_at).run();
+  }
+  await env.DB.prepare(privacyUnlink).run();
+  expect(await listCandidateInvitations(env, complete.professional.actor)).toEqual([]);
+  expect(await listCandidateInvitations(env, materials.professional.actor)).toMatchObject([{ id: materials.caseId }]);
 });
 
 it("purga solo las invitaciones vencidas sin respuesta y conserva el registro comercial", async () => {

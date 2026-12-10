@@ -398,7 +398,7 @@ function redactCandidateData(db: D1Database, caseId: string, at: string, actorId
       SELECT ?, ?, 'evaluation.participation.withdrawn', 'evaluation_case', ?, ? WHERE changes() > 0
     `).bind(crypto.randomUUID(), actorId, caseId, at),
     db.prepare(`
-      UPDATE evaluation_case SET candidate_profile_id = NULL, candidate_contact_email = NULL,
+      UPDATE evaluation_case SET candidate_user_id = NULL, candidate_profile_id = NULL, candidate_contact_email = NULL,
         candidate_name = NULL, candidate_reference_url = NULL, invitation_purged_at = ?
       WHERE id = ?
     `).bind(at, caseId),

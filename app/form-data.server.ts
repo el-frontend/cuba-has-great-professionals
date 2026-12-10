@@ -1,6 +1,6 @@
 const formLimit = 65_536;
 
-export async function readDirectoryForm(request: Request): Promise<FormData | null> {
+export async function readUrlEncodedForm(request: Request): Promise<FormData | null> {
   const type = request.headers.get("Content-Type")?.split(";", 1)[0]?.trim().toLowerCase();
   if (type !== "application/x-www-form-urlencoded" || !request.body ||
     Number(request.headers.get("Content-Length")) > formLimit) return null;

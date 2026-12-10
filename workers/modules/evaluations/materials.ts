@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { readOwnedCv } from "../profiles/cv.ts";
 import { casePermission } from "./access.ts";
-import { conflict, invalid, missing, type CaseAccess } from "./model.ts";
+import { conflict, EvaluationError, invalid, missing, type CaseAccess } from "./model.ts";
 import { materialRetentionPredicate } from "./retention.ts";
 
 const textMaterial = z.strictObject({
@@ -34,6 +34,8 @@ const canShare = `evaluation_case.participation = 'accepted' AND evaluation_case
 const canRead = `evaluation_case.participation = 'accepted'
   AND evaluation_case.case_status IN ('open', 'delivered') AND (${materialRetentionPredicate})`;
 export const maximumMaterialBytes = 5 * 1024 * 1024;
+const maximumCaseMaterials = 20;
+const maximumCaseAttachmentBytes = 25 * 1024 * 1024;
 const uploadLifetimeMs = 15 * 60_000;
 const nowSql = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
@@ -96,26 +98,41 @@ type StorageInput = {
   sourceCvVersion: number | null;
 };
 
-function insertMaterial(env: Env, access: CaseAccess, input: StorageInput) {
+async function insertMaterial(env: Env, access: CaseAccess, input: StorageInput, attachmentBytes = 0) {
   const permission = casePermission(access);
   const now = new Date();
   const createdAt = now.toISOString();
   const state = input.objectKey ? "reserved" : "available";
   const reservationExpiresAt = input.objectKey ? new Date(now.getTime() + uploadLifetimeMs).toISOString() : null;
-  return env.DB.prepare(`
+  const caseScope = `FROM evaluation_case JOIN evaluation_candidate_decision consent ON consent.case_id = evaluation_case.id
+    WHERE evaluation_case.id = ? AND (${permission.sql}) AND (${canShare})`;
+  const caseBindings = [access.case.id, ...(permission.bindings ?? [])];
+  // Attachments written before size tracking count at the per-file limit.
+  const quota = `EXISTS (
+    SELECT COUNT(*) FROM evaluation_material
+    WHERE case_id = evaluation_case.id AND state IN ('reserved', 'available')
+    HAVING COUNT(*) < ? AND COALESCE(SUM(CASE WHEN object_key IS NOT NULL
+      THEN COALESCE(attachment_bytes, ?) ELSE 0 END), 0) + ? <= ?
+  )`;
+  const quotaBindings = [maximumCaseMaterials, maximumMaterialBytes, attachmentBytes, maximumCaseAttachmentBytes];
+  const saved = await env.DB.prepare(`
     INSERT INTO evaluation_material (
       id, case_id, kind, state, object_key, file_name, reference_url, body_text, source_cv_id, source_cv_version,
-      consent_version, consent_recorded_at, reservation_expires_at, created_at, available_at, shared_by
+      consent_version, consent_recorded_at, reservation_expires_at, created_at, available_at, shared_by, attachment_bytes
     )
-    SELECT ?, evaluation_case.id, ?, ?, ?, ?, ?, ?, ?, ?, consent.disclosure_version, consent.recorded_at, ?, ?, ?, ?
-    FROM evaluation_case JOIN evaluation_candidate_decision consent ON consent.case_id = evaluation_case.id
-    WHERE evaluation_case.id = ? AND (${permission.sql}) AND (${canShare})
+    SELECT ?, evaluation_case.id, ?, ?, ?, ?, ?, ?, ?, ?, consent.disclosure_version, consent.recorded_at, ?, ?, ?, ?, ?
+    ${caseScope} AND ${quota}
     RETURNING id, kind, file_name AS fileName, reference_url AS url, body_text AS text, created_at AS createdAt
   `).bind(
     input.id, input.kind, state, input.objectKey, input.fileName, input.url, input.text, input.sourceCvId,
     input.sourceCvVersion, reservationExpiresAt, createdAt, input.objectKey ? null : createdAt,
-    access.actor?.userId ?? null, access.case.id, ...(permission.bindings ?? []),
+    access.actor?.userId ?? null, input.objectKey ? attachmentBytes : null, ...caseBindings, ...quotaBindings,
   ).first<CaseMaterialView>();
+  if (saved) return saved;
+  if (await env.DB.prepare(`SELECT 1 ${caseScope} AND NOT ${quota}`).bind(...caseBindings, ...quotaBindings).first()) {
+    throw new EvaluationError(429, "evaluation_material_limit", "Alcanzaste el límite de materiales de esta evaluación.");
+  }
+  throw conflict();
 }
 
 function promoteAttachment(env: Env, access: CaseAccess, id: string) {
@@ -196,15 +213,10 @@ export async function shareCaseMaterial(env: Env, access: CaseAccess, input: Mat
     if (parsed.data.kind === "reference") fields.url = parsed.data.url;
   }
 
-  if (!bytes) {
-    const saved = await insertMaterial(env, access, fields);
-    if (!saved) throw conflict();
-    return saved;
-  }
+  if (!bytes) return insertMaterial(env, access, fields);
 
   const objectKey = `evaluation-materials/${id}`;
-  const reserved = await insertMaterial(env, access, { ...fields, objectKey });
-  if (!reserved) throw conflict();
+  const reserved = await insertMaterial(env, access, { ...fields, objectKey }, bytes.byteLength);
   try {
     await env.DOCUMENTS.put(objectKey, bytes, { httpMetadata: { contentType: "application/pdf" } });
   } catch (error) {

@@ -4,7 +4,7 @@ import { api } from "../../../workers/api";
 import { readActor } from "../../../workers/auth/actor";
 import { isTrustedAuthOrigin } from "../../../workers/auth/auth";
 import { cloudflareContext } from "../../worker-context.server";
-import { readDirectoryForm } from "../directory/forms.server";
+import { readUrlEncodedForm } from "../../form-data.server";
 
 export const privateHeaders = {
   "Cache-Control": "private, no-store",
@@ -24,7 +24,7 @@ export async function employerForm(args: ActionFunctionArgs) {
   if (args.request.method !== "POST" || !isTrustedAuthOrigin(args.context.get(cloudflareContext).env, args.request)) {
     throw data({ message: "Haz esta solicitud desde Talento Cubano." }, { status: 403, headers: privateHeaders });
   }
-  const form = await readDirectoryForm(args.request);
+  const form = await readUrlEncodedForm(args.request);
   if (!form) throw data({ message: "Revisa los datos e inténtalo de nuevo." }, { status: 400, headers: privateHeaders });
   return form;
 }

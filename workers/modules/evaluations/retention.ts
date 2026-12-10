@@ -15,7 +15,7 @@ const expiredInvitation = `invitation_purged_at IS NULL AND participation IN ('i
   AND invitation_expires_at <= ?`;
 
 const expiredMaterial = `(evaluation_material.reservation_expires_at IS NULL OR evaluation_material.reservation_expires_at <= ?)
-  AND (evaluation_material.state IN ('reserved', 'abandoned') OR ${closedBy("?")})`;
+  AND (evaluation_material.state IN ('reserved', 'abandoned') OR (? = 1 AND ${closedBy("?")}))`;
 
 const expiredReport = `${closedBy("?")} AND (
   EXISTS (SELECT 1 FROM evaluation_report WHERE case_id = evaluation_case.id) OR
@@ -76,13 +76,13 @@ async function purgeReport(db: D1Database, id: string, cutoff: string): Promise<
   return report.meta.changes + draft.meta.changes + notes.meta.changes > 0;
 }
 
-async function purgeMaterial(env: Env, id: string, at: string, cutoff: string): Promise<number> {
+async function purgeMaterial(env: Env, id: string, at: string, cutoff: string, includeAvailable: boolean): Promise<number> {
   const row = await env.DB.prepare(`
     UPDATE evaluation_material SET state = 'abandoned', file_name = NULL, reference_url = NULL, body_text = NULL,
       source_cv_id = NULL, source_cv_version = NULL
     WHERE id = ? AND case_id IN (SELECT evaluation_case.id FROM evaluation_case WHERE ${expiredMaterial})
     RETURNING object_key
-  `).bind(id, at, cutoff).first<{ object_key: string | null }>();
+  `).bind(id, at, Number(includeAvailable), cutoff).first<{ object_key: string | null }>();
   if (!row) return 0;
   if (row.object_key) await env.DOCUMENTS.delete(row.object_key);
   const removed = await env.DB.prepare(`
@@ -118,29 +118,32 @@ export async function applyRetention(env: Env, at: Date, enabled: boolean): Prom
   const materialCutoff = cutoff(90);
   const reportCutoff = cutoff(180);
   const db = env.DB;
+  const eligibleMaterials = (includeAvailable: boolean) => db.prepare(`
+    SELECT evaluation_material.id FROM evaluation_material
+    JOIN evaluation_case ON evaluation_case.id = evaluation_material.case_id
+    WHERE ${expiredMaterial} ORDER BY evaluation_material.created_at, evaluation_material.id LIMIT ?
+  `).bind(now, Number(includeAvailable), materialCutoff, batchLimit);
   const [invites, materials, reports] = await db.batch<{ id: string }>([
     db.prepare(`SELECT id FROM evaluation_case WHERE ${expiredInvitation} ORDER BY invitation_expires_at, id LIMIT ?`)
       .bind(inviteCutoff, batchLimit),
-    db.prepare(`
-      SELECT evaluation_material.id FROM evaluation_material
-      JOIN evaluation_case ON evaluation_case.id = evaluation_material.case_id
-      WHERE ${expiredMaterial} ORDER BY evaluation_material.created_at, evaluation_material.id LIMIT ?
-    `).bind(now, materialCutoff, batchLimit),
+    eligibleMaterials(true),
     db.prepare(`SELECT id FROM evaluation_case WHERE ${expiredReport} ORDER BY updated_at, id LIMIT ?`)
       .bind(reportCutoff, batchLimit),
   ]);
   const eligible = { invitations: invites.results.length, materials: materials.results.length, reports: reports.results.length };
   const summary: RetentionSummary = { enabled, eligible, purged: zero(), failed: 0, approvedDeletions };
-  if (!enabled) return summary;
-  for (const { id } of invites.results) {
-    summary.purged.invitations += await purgeInvitation(db, id, inviteCutoff, now);
-  }
-  for (const { id } of materials.results) {
+  // Release expired upload reservations even while retention of shared material is disabled.
+  const materialCleanup = enabled ? materials : await eligibleMaterials(false).all<{ id: string }>();
+  for (const { id } of materialCleanup.results) {
     try {
-      summary.purged.materials += await purgeMaterial(env, id, now, materialCutoff);
+      summary.purged.materials += await purgeMaterial(env, id, now, materialCutoff, enabled);
     } catch {
       summary.failed++;
     }
+  }
+  if (!enabled) return summary;
+  for (const { id } of invites.results) {
+    summary.purged.invitations += await purgeInvitation(db, id, inviteCutoff, now);
   }
   for (const { id } of reports.results) {
     if (await purgeReport(db, id, reportCutoff)) summary.purged.reports++;

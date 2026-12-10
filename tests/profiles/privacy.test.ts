@@ -8,6 +8,7 @@ import cases from "../../migrations/0040_evaluation_cases.sql?raw";
 import invitations from "../../migrations/0041_evaluation_invitations.sql?raw";
 import billing from "../../migrations/0042_evaluation_billing.sql?raw";
 import interviews from "../../migrations/0043_evaluation_interviews.sql?raw";
+import invitationUsage from "../../migrations/0049_evaluation_invitation_usage.sql?raw";
 import { createVacancy } from "../../workers/modules/companies/vacancies";
 import { createCase } from "../../workers/modules/evaluations/cases";
 import { readCompanyAccess } from "../../workers/modules/companies/access";
@@ -29,7 +30,7 @@ import {
 import { account, migrate, minimum, upload } from "./fixture";
 beforeAll(async () => {
   await migrate();
-  for (const migration of [directory, companies, vacancies, contact, cases, invitations, billing, interviews]) {
+  for (const migration of [directory, companies, vacancies, contact, cases, invitations, billing, interviews, invitationUsage]) {
     const statements = migration.match(/\s*CREATE TRIGGER[\s\S]*?\nEND;|[^;]+;/gi) ?? [];
     await env.DB.batch(statements.map((statement) => env.DB.prepare(statement.trim())));
   }

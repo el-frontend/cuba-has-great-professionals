@@ -6,7 +6,7 @@ import {
   resolveProfileRemoval,
 } from "../../../workers/modules/profiles/privacy";
 import { invalid } from "../../../workers/modules/profiles/model";
-import { profileContext, privateHeaders, formError } from "./shared.server";
+import { profileContext, privateHeaders, formError, profileForm } from "./shared.server";
 import { Button, ButtonLink, CheckboxField, EmptyState, FormSelect, Notice, TextField, TextAreaField } from "../../components/ui";
 import { ProfilePage } from "./layout";
 import type { Route } from "./+types/review";
@@ -20,7 +20,7 @@ export async function loader(args: Route.LoaderArgs) {
 export async function action(args: Route.ActionArgs) {
   const { env, actor } = await profileContext(args, true);
   try {
-    const form = await args.request.formData();
+    const form = await profileForm(args.request);
     const value = (name: string) => String(form.get(name) ?? "");
     if (value("intent") === "resolve") {
       await resolveProfileRemoval(env, actor, value("id"), form.has("evaluationMaterialsReviewed"));

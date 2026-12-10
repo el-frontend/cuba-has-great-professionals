@@ -3,7 +3,9 @@ import { prepareMail } from "../../operations/mail.ts";
 import type { CandidateOrigin } from "./model.ts";
 
 const minute = 60_000;
-const sessionLifetime = 24 * 60 * minute;
+const day = 24 * 60 * minute;
+const sessionLifetime = day;
+export const invitationUsageWindow = day;
 const reaccessLifetime = 15 * minute;
 const reaccessAttemptsPerIp = 30;
 const reaccessAttemptsPerCaseAndEmail = 3;
@@ -128,13 +130,32 @@ export async function redeemInvite(
       WHERE case_id = ? AND token_hash <> ? AND revoked_at IS NULL
         AND EXISTS (SELECT 1 FROM evaluation_candidate_sessions WHERE token_hash = ?)
     `).bind(now, caseId, sessionHash, sessionHash),
+    env.DB.prepare(`
+      UPDATE evaluation_invitation_tokens SET revoked_at = ?
+      WHERE case_id = ? AND consumed_at IS NULL AND revoked_at IS NULL
+        AND EXISTS (SELECT 1 FROM evaluation_candidate_sessions WHERE token_hash = ?)
+    `).bind(now, caseId, sessionHash),
   ]);
   return consumed.meta.changes === 1 ? { sessionToken, expiresAt } : null;
 }
 
-async function reaccessKeys(secret: string, caseId: string, email: string, ip: string) {
+async function keyedDigest(secret: string) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sign = async (parts: string[]) => hex(await crypto.subtle.sign("HMAC", key, encoder.encode(JSON.stringify(parts))));
+  return async (parts: string[]) => hex(await crypto.subtle.sign("HMAC", key, encoder.encode(JSON.stringify(parts))));
+}
+
+export async function invitationRecipientKey(secret: string, orgId: string, email: string) {
+  const sign = await keyedDigest(secret);
+  return sign(["evaluation-invitation-recipient", orgId, email.trim().toLowerCase()]);
+}
+
+export function purgeInvitationUsage(db: D1Database, at: Date) {
+  const cutoff = new Date(at.getTime() - invitationUsageWindow).toISOString();
+  return db.prepare("DELETE FROM evaluation_invitation_usage WHERE created_at <= ?").bind(cutoff).run();
+}
+
+async function reaccessKeys(secret: string, caseId: string, email: string, ip: string) {
+  const sign = await keyedDigest(secret);
   return Promise.all([sign(["evaluation-reaccess-ip", ip]), sign(["evaluation-reaccess-case", caseId, email])]);
 }
 
@@ -186,11 +207,5 @@ export async function requestReaccess(env: Env, caseId: string, email: string, i
         AND EXISTS (SELECT 1 FROM evaluation_reaccess_limit WHERE bucket_key = ? AND last_request_id = ?)
     `).bind(tokenHash, expiresAt, expiresAt, caseId, normalizedEmail, now, caseKey, requestId),
     mail,
-    // Successful exchange replaces the current session after proof of mailbox access.
-    env.DB.prepare(`
-      UPDATE evaluation_invitation_tokens SET revoked_at = ?
-      WHERE case_id = ? AND token_hash <> ? AND consumed_at IS NULL AND revoked_at IS NULL
-        AND EXISTS (SELECT 1 FROM evaluation_invitation_tokens WHERE token_hash = ?)
-    `).bind(now, caseId, tokenHash, tokenHash),
   ]);
 }

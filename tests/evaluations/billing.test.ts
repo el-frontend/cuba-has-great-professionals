@@ -6,6 +6,7 @@ import vacancies from "../../migrations/0031_vacancies.sql?raw";
 import cases from "../../migrations/0040_evaluation_cases.sql?raw";
 import invitations from "../../migrations/0041_evaluation_invitations.sql?raw";
 import billing from "../../migrations/0042_evaluation_billing.sql?raw";
+import invitationUsage from "../../migrations/0049_evaluation_invitation_usage.sql?raw";
 import { createOrganization, reviewOrganization } from "../../workers/modules/companies/organizations.ts";
 import { createVacancy } from "../../workers/modules/companies/vacancies.ts";
 import { readBilling, updateBilling, type BillingCommand } from "../../workers/modules/evaluations/billing.ts";
@@ -18,7 +19,7 @@ import { account, migrate, minimum } from "../profiles/fixture.ts";
 
 beforeAll(async () => {
   await migrate();
-  for (const migration of [directory, companies, vacancies, cases, invitations, billing]) {
+  for (const migration of [directory, companies, vacancies, cases, invitations, billing, invitationUsage]) {
     const statements = migration.match(/\s*CREATE TRIGGER[\s\S]*?\nEND;|[^;]+;/gi) ?? [];
     await env.DB.batch(statements.map((sql) => env.DB.prepare(sql.trim())));
   }

@@ -7,6 +7,7 @@ import companies from "../../migrations/0030_companies.sql?raw";
 import vacancies from "../../migrations/0031_vacancies.sql?raw";
 import cases from "../../migrations/0040_evaluation_cases.sql?raw";
 import invitations from "../../migrations/0041_evaluation_invitations.sql?raw";
+import invitationUsage from "../../migrations/0049_evaluation_invitation_usage.sql?raw";
 import { createAuth, type AuthMailMessage } from "../../workers/auth/auth.ts";
 import { createOrganization, reviewOrganization } from "../../workers/modules/companies/organizations.ts";
 import { createVacancy } from "../../workers/modules/companies/vacancies.ts";
@@ -35,7 +36,7 @@ function request(path: string, method: string, body?: unknown, headers?: Headers
 
 beforeAll(async () => {
   await migrate();
-  for (const migration of [directory, companies, vacancies, cases, invitations]) {
+  for (const migration of [directory, companies, vacancies, cases, invitations, invitationUsage]) {
     // Keep trigger bodies together when sending statements to D1.
     const statements = migration.match(/\s*CREATE TRIGGER[\s\S]*?\nEND;|[^;]+;/gi) ?? [];
     await env.DB.batch(statements.map((sql) => env.DB.prepare(sql.trim())));
@@ -188,6 +189,16 @@ it("recupera un intercambio cuya respuesta se perdió sin ampliar el plazo origi
   expect(recovered.status).toBe(200);
   expect((await request(candidatePath(caseId), "GET", undefined, { Cookie: cookies(lost) })).status).toBe(404);
   expect(await env.DB.prepare("SELECT invitation_expires_at FROM evaluation_case WHERE id = ?").bind(caseId).first("invitation_expires_at")).toBe(expiresAt);
+});
+
+it.each(["invitación", "reacceso"])("permite confirmar primero por %s y revoca el otro enlace al confirmar", async (first) => {
+  const { caseId, email } = await fixture();
+  const [invitation] = await sentMail(caseId);
+  expect((await reaccess(caseId, email)).status).toBe(202);
+  const [recovery] = await sentMail(caseId, "evaluation-reaccess");
+  const [valid, sibling] = first === "invitación" ? [invitation, recovery] : [recovery, invitation];
+  expect((await exchange(caseId, valid.token)).status).toBe(200);
+  expect((await exchange(caseId, sibling.token)).status).toBe(404);
 });
 
 it("conserva el consentimiento y la identidad al recuperar acceso después del vencimiento", async () => {
